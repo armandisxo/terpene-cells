@@ -9,6 +9,7 @@ signal request_shop_modal(tier: int)
 signal request_cultivator_modal
 signal request_mutations_modal
 signal request_reforger_modal
+signal request_skill_slot_modal(gear: Dictionary, pickup_node: Node)
 signal biome_banner_requested(title: String, subtitle: String)
 signal boss_bar_updated(boss_name: String, cur_hp: int, max_hp: int)
 
@@ -272,10 +273,54 @@ func spawn_wall_rune_reward(pos: Vector2) -> void:
 		RunState.notify("SECRET WALL RUNE: Found Hidden Gold & Trichomes!", Color(1.0, 0.88, 0.32))
 
 
+func _find_safe_pickup_pos(pos: Vector2) -> Vector2:
+	if level_data.is_empty():
+		return pos
+	var tiles: PackedInt32Array = level_data.get("tiles", PackedInt32Array())
+	var w: int = int(level_data.get("width_tiles", 0))
+	var h: int = int(level_data.get("height_tiles", 0))
+	var ts: float = float(GameData.TILE_SIZE)
+	if tiles.is_empty() or w <= 0 or h <= 0:
+		return pos
+	var tx: int = clampi(int(pos.x / ts), 1, w - 2)
+	var ty: int = clampi(int(pos.y / ts), 1, h - 2)
+	# Scan downward a few tiles to check if there is a spike directly underneath
+	var on_spike: bool = false
+	for dy in range(0, 4):
+		var cy: int = mini(h - 1, ty + dy)
+		var tv: int = tiles[cy * w + tx]
+		if tv == BiomeGenerator.Tile.SPIKE:
+			on_spike = true
+			break
+		if tv == BiomeGenerator.Tile.SOLID:
+			break
+	if not on_spike:
+		return pos
+	# Nudge horizontally to nearest non-spike solid-supported column
+	for off in range(1, 6):
+		for dir_x in [-1, 1]:
+			var nx: int = clampi(tx + dir_x * off, 1, w - 2)
+			var safe_col: bool = true
+			for dy2 in range(0, 4):
+				var cy2: int = mini(h - 1, ty + dy2)
+				var tv2: int = tiles[cy2 * w + nx]
+				if tv2 == BiomeGenerator.Tile.SPIKE:
+					safe_col = false
+					break
+				if tv2 == BiomeGenerator.Tile.SOLID:
+					break
+			if safe_col and tiles[ty * w + nx] != BiomeGenerator.Tile.SOLID:
+				return Vector2((float(nx) + 0.5) * ts, pos.y)
+	return pos
+
+
 func _spawn_pickup(cfg: Dictionary) -> void:
+	var safe_cfg: Dictionary = cfg.duplicate(true)
+	if safe_cfg.has("pos"):
+		safe_cfg["pos"] = _find_safe_pickup_pos(safe_cfg["pos"])
 	var pk: Node2D = PICKUP_SCENE.instantiate() as Node2D
 	entities_root.add_child(pk)
-	pk.setup(cfg)
+	pk.setup(safe_cfg)
 
 
 func teleport_to_next_shrine(from_shrine: Node2D) -> void:
@@ -314,6 +359,11 @@ func open_mutations_modal() -> void:
 func open_reforger_modal() -> void:
 	player.set_controls_locked(true)
 	request_reforger_modal.emit()
+
+
+func open_skill_slot_modal(gear: Dictionary, pickup_node: Node) -> void:
+	player.set_controls_locked(true)
+	request_skill_slot_modal.emit(gear, pickup_node)
 
 
 func close_modals() -> void:

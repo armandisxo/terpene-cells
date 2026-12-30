@@ -262,23 +262,33 @@ func _physics_process(delta: float) -> void:
 	match _state:
 		"hover":
 			facing = 1 if to_player.x >= 0.0 else -1
-			var desired: Vector2 = Vector2(player.global_position.x - float(facing) * 95.0, player.global_position.y - 64.0 + sin(_anim_time * 5.0) * 14.0)
-			var spd: float = (115.0 if _phase == 1 else 148.0) * slow_mult
+			var desired: Vector2 = Vector2(player.global_position.x - float(facing) * 86.0, player.global_position.y - 46.0 + sin(_anim_time * 4.8) * 10.0)
+			var spd: float = (112.0 if _phase == 1 else 142.0) * slow_mult
 			velocity = (desired - global_position).limit_length(spd)
 			if _attack_cd <= 0.0:
 				if randf() < 0.55:
 					_state = "windup_dive"
-					_state_timer = 0.46 if _phase == 1 else 0.35
-					_dive_vel = to_player.normalized() * ((310.0 if _phase == 1 else 365.0) * slow_mult)
+					_state_timer = 0.56 if _phase == 1 else 0.44
+					_dive_vel = to_player.normalized() * ((290.0 if _phase == 1 else 340.0) * slow_mult)
 					SoundFX.play("alert", -5.0)
 				else:
 					_state = "windup_barrage"
-					_state_timer = 0.48
+					_state_timer = 0.60
 					SoundFX.play("alert", -5.0)
+
+		"perch":
+			# Low-altitude recovery window (~26px off ground) so melee & ground traps can punish!
+			facing = 1 if to_player.x >= 0.0 else -1
+			var low_target: Vector2 = Vector2(global_position.x, player.global_position.y - 24.0)
+			velocity = (low_target - global_position).limit_length(95.0)
+			_state_timer -= delta
+			if _state_timer <= 0.0:
+				_state = "hover"
+				_attack_cd = 0.95 if _phase == 1 else 0.70
 
 		"windup_dive":
 			facing = 1 if to_player.x >= 0.0 else -1
-			velocity = Vector2(-float(facing) * 45.0 * slow_mult, -35.0 * slow_mult)
+			velocity = Vector2(-float(facing) * 45.0 * slow_mult, -32.0 * slow_mult)
 			_state_timer -= cd_delta
 			if _state_timer <= 0.0:
 				_state = "dive"
@@ -290,18 +300,18 @@ func _physics_process(delta: float) -> void:
 			velocity = _dive_vel
 			_state_timer -= delta
 			if dist <= 30.0 and player.has_method("take_damage"):
-				player.take_damage(20, Vector2(float(facing) * 205.0, -135.0), self)
+				player.take_damage(16, Vector2(float(facing) * 195.0, -130.0), self)
 			if _state_timer <= 0.0 or is_on_wall() or is_on_floor():
-				_state = "hover"
-				_attack_cd = 1.15 if _phase == 1 else 0.80
+				_state = "perch"
+				_state_timer = 1.65 if _phase == 1 else 1.25
 
 		"windup_barrage":
 			velocity = velocity.move_toward(Vector2.ZERO, 320.0 * delta)
 			_state_timer -= cd_delta
 			if _state_timer <= 0.0:
 				_fire_brood_barrage(player)
-				_state = "hover"
-				_attack_cd = 1.35 if _phase == 1 else 0.95
+				_state = "perch"
+				_state_timer = 1.45 if _phase == 1 else 1.05
 
 	move_and_slide()
 	queue_redraw()

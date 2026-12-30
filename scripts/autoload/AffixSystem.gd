@@ -434,8 +434,8 @@ func _build_candidate_pool(item: Dictionary) -> Array:
 		# Avoid rolling redundant apply_poison on weapons that already poison natively.
 		if affix_id == "apply_poison" and native_poison:
 			continue
-		# Prefer parry_nova on shields and weapons rather than deployable traps/turrets.
-		if affix_id == "parry_nova" and (kind == "turret" or kind == "trap"):
+		# Restrict parry_nova strictly to shields so bows/turrets/traps never roll parry affixes.
+		if affix_id == "parry_nova" and kind != "shield":
 			continue
 		pool.append(affix_id)
 

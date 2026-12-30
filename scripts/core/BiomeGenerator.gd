@@ -316,8 +316,8 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 		if rooms.has(pos + Vector2i(-1, 0)):
 			node["exits"].append("left")
 
-		# Bottom neighbor (carve vertical drop shaft with stepping platforms!)
-		if rooms.has(pos + Vector2i(0, 1)):
+		# Bottom neighbor (carve vertical drop shaft with stepping platforms — never cut a hole in a Boss arena floor!)
+		if rooms.has(pos + Vector2i(0, 1)) and str(node["type"]) != "boss" and str(node["type"]) != "midboss":
 			node["exits"].append("down")
 			var shaft_x: int = ox + int(ROOM_W / 2) - 2
 			for dx in range(4):
@@ -333,7 +333,9 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 				_set_tile(tiles, width_tiles, shaft_x + dx, oy + ROOM_H + 9, Tile.PLATFORM)
 
 		if rooms.has(pos + Vector2i(0, -1)):
-			node["exits"].append("up")
+			var above_type: String = str(rooms[pos + Vector2i(0, -1)]["type"])
+			if above_type != "boss" and above_type != "midboss":
+				node["exits"].append("up")
 
 	# 4. Place spawns, scrolls, chests, cursed chest, shop, teleport shrines, and exit/boss
 	var combat_rooms: Array[Dictionary] = []
@@ -422,21 +424,27 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 			"midboss":
 				midboss_spawn = Vector2(float((o.x + ROOM_W - 6) * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE))
 
-	# Guarantee 1 Dual-Stat Landrace Scroll + 2 Secret Wall Runes in combat rooms!
+	# Guarantee 1 Dual-Stat Landrace Scroll + 2 floor-snapped Secret Wall Runes in combat rooms!
 	if not combat_rooms.is_empty():
 		var sroom: Dictionary = combat_rooms[rng.randi() % combat_rooms.size()]
 		var so: Vector2i = sroom["tile_origin"]
 		interactables.append({
 			"kind": "dual_scroll",
-			"pos": Vector2(float((so.x + int(ROOM_W / 2)) * GameData.TILE_SIZE), float((so.y + 3) * GameData.TILE_SIZE)),
+			"pos": Vector2(float((so.x + int(ROOM_W / 2)) * GameData.TILE_SIZE), float((so.y + ROOM_H - 2) * GameData.TILE_SIZE)),
 			"room": sroom["grid_pos"],
 		})
 		for r_idx in range(mini(2, combat_rooms.size())):
 			var wroom: Dictionary = combat_rooms[(r_idx + 1) % combat_rooms.size()]
 			var wo: Vector2i = wroom["tile_origin"]
+			# Place flush on solid floor near an interior wall edge (never floating in empty space!)
+			var rune_tx: int = wo.x + (2 if r_idx % 2 == 0 else ROOM_W - 3)
+			var rune_ty: int = wo.y + ROOM_H - 2
+			# Avoid spikes at rune tile
+			if _get_tile(tiles, width_tiles, height_tiles, rune_tx, rune_ty - 1) == Tile.SPIKE:
+				rune_tx = wo.x + int(ROOM_W / 2)
 			interactables.append({
 				"kind": "wall_rune",
-				"pos": Vector2(float((wo.x + 3 + r_idx * 14) * GameData.TILE_SIZE), float((wo.y + ROOM_H - 2) * GameData.TILE_SIZE)),
+				"pos": Vector2(float(rune_tx * GameData.TILE_SIZE), float(rune_ty * GameData.TILE_SIZE)),
 				"room": wroom["grid_pos"],
 			})
 

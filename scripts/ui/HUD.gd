@@ -62,6 +62,8 @@ func bind_world(world: Node) -> void:
 		world.request_mutations_modal.connect(open_mutations_modal)
 	if world.has_signal("request_reforger_modal"):
 		world.request_reforger_modal.connect(open_reforger_modal)
+	if world.has_signal("request_skill_slot_modal"):
+		world.request_skill_slot_modal.connect(open_skill_slot_modal)
 
 
 func _build_ui() -> void:
@@ -723,20 +725,67 @@ func _draw_hud() -> void:
 	c.draw_string(font, Vector2(980, 673), "WASD:Move  Space:Jump/2x  Shift:Roll", HORIZONTAL_ALIGNMENT_LEFT, 276, 11, Color(0.84, 0.92, 0.86, 0.95))
 	c.draw_string(font, Vector2(980, 693), "S+Space:Slam  F:Use  B:Bag  G:Recycle  M:Map", HORIZONTAL_ALIGNMENT_LEFT, 276, 11, Color(0.76, 0.90, 0.94, 0.95))
 
-	# === BOSS / MID-BOSS HEALTH BAR ===
+	# === BOSS / MID-BOSS HEALTH BAR (Consistent Top-Center Below Timer) ===
 	if _boss_max > 0 and _boss_hp > 0:
-		var bbar_w: float = 540.0
+		var bbar_w: float = 480.0
 		var bbar_x: float = (1280.0 - bbar_w) * 0.5
-		var bbar_y: float = 576.0
+		var bbar_y: float = 78.0
 		c.draw_rect(Rect2(bbar_x - 3, bbar_y - 3, bbar_w + 6, 24), Color(0.05, 0.03, 0.07, 0.94))
 		var bfrac: float = clampf(float(_boss_hp) / float(_boss_max), 0.0, 1.0)
 		c.draw_rect(Rect2(bbar_x, bbar_y, bbar_w * bfrac, 18), Color(0.92, 0.24, 0.56))
 		c.draw_rect(Rect2(bbar_x, bbar_y, bbar_w, 18), Color(1.0, 0.84, 0.34, 0.85), false, 2.0)
-		c.draw_string_outline(font, Vector2(bbar_x, bbar_y - 8), _boss_name, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 18, 4, outline_dark)
-		c.draw_string(font, Vector2(bbar_x, bbar_y - 8), _boss_name, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 18, Color(1.0, 0.88, 0.36))
+		c.draw_string_outline(font, Vector2(bbar_x, bbar_y - 6), _boss_name, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 16, 4, outline_dark)
+		c.draw_string(font, Vector2(bbar_x, bbar_y - 6), _boss_name, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 16, Color(1.0, 0.88, 0.36))
+		var bhp_txt: String = "%d / %d" % [_boss_hp, _boss_max]
+		c.draw_string_outline(font, Vector2(bbar_x, bbar_y + 14), bhp_txt, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 12, 3, outline_dark)
+		c.draw_string(font, Vector2(bbar_x, bbar_y + 14), bhp_txt, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 12, Color.WHITE)
 
 	# === TOP-RIGHT: LIVE DEAD CELLS MINIMAP ===
 	_draw_minimap(c, font)
+
+
+func open_skill_slot_modal(gear: Dictionary, pickup_node: Node) -> void:
+	_clear_modal()
+	var gname: String = "[%s] %s (Lv.%d)" % [str(gear.get("rarity", "Common")), str(gear.get("name", "Skill")), int(gear.get("tier", 1))]
+	_add_modal_header("EQUIP SKILL: %s" % gname, "Choose which active skill slot to replace, or recycle for Gold:")
+
+	var s1_name: String = "%s (Lv.%d)" % [str(RunState.skill_1.get("name", "Empty")), int(RunState.skill_1.get("tier", 1))]
+	var btn_q: Button = _make_styled_button("Replace [Q]: %s" % s1_name, Color(0.98, 0.84, 0.32))
+	btn_q.pressed.connect(func() -> void:
+		RunState.equip_item(gear, 1)
+		SoundFX.play("scroll", -4.0)
+		if is_instance_valid(pickup_node):
+			pickup_node.queue_free()
+		_close_modal()
+	)
+	_modal_vbox.add_child(btn_q)
+
+	var s2_name: String = "%s (Lv.%d)" % [str(RunState.skill_2.get("name", "Empty")), int(RunState.skill_2.get("tier", 1))]
+	var btn_e: Button = _make_styled_button("Replace [E]: %s" % s2_name, Color(0.40, 0.96, 0.62))
+	btn_e.pressed.connect(func() -> void:
+		RunState.equip_item(gear, 2)
+		SoundFX.play("scroll", -4.0)
+		if is_instance_valid(pickup_node):
+			pickup_node.queue_free()
+		_close_modal()
+	)
+	_modal_vbox.add_child(btn_e)
+
+	var rval: int = RunState.get_recycle_gold_value(gear)
+	var btn_rec: Button = _make_styled_button("Recycle for +%d Gold" % rval, Color(1.0, 0.82, 0.28))
+	btn_rec.pressed.connect(func() -> void:
+		RunState.recycle_item(gear)
+		SoundFX.play("coin", -4.0)
+		if is_instance_valid(pickup_node):
+			pickup_node.queue_free()
+		_close_modal()
+	)
+	_modal_vbox.add_child(btn_rec)
+
+	var btn_cancel: Button = _make_styled_button("Leave on Ground", Color(0.70, 0.74, 0.78))
+	btn_cancel.pressed.connect(_close_modal)
+	_modal_vbox.add_child(btn_cancel)
+	_modal_backdrop.visible = true
 
 
 func _draw_minimap(c: Control, font: Font) -> void:
@@ -746,41 +795,52 @@ func _draw_minimap(c: Control, font: Font) -> void:
 	var min_r: Vector2i = world_ref.level_data["min_room"]
 	var cell_w: float = 44.0 if _map_expanded else 26.0
 	var cell_h: float = 28.0 if _map_expanded else 16.0
-	var map_w: float = 420.0 if _map_expanded else 224.0
-	var map_h: float = 256.0 if _map_expanded else 136.0
+	var map_w: float = 440.0 if _map_expanded else 224.0
+	var map_h: float = 276.0 if _map_expanded else 136.0
 	var ox: float = 1280.0 - map_w - 18.0
 	var oy: float = 18.0
 
-	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.04, 0.06, 0.06, 0.86))
-	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.38, 0.86, 0.54, 0.85), false, 2.0)
+	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.04, 0.06, 0.06, 0.90))
+	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.38, 0.86, 0.54, 0.88), false, 2.0)
 
 	for pos in rooms.keys():
 		var rnode: Dictionary = rooms[pos]
 		var discovered: bool = bool(rnode.get("discovered", false))
 		var rtype: String = str(rnode["type"])
 		var rx: float = ox + 20.0 + float(pos.x - min_r.x) * (cell_w + 5.0)
-		var ry: float = oy + 22.0 + float(pos.y - min_r.y) * (cell_h + 5.0)
-		if rx + cell_w > ox + map_w - 8.0 or ry + cell_h > oy + map_h - 24.0:
+		var ry: float = oy + 20.0 + float(pos.y - min_r.y) * (cell_h + 5.0)
+		if rx + cell_w > ox + map_w - 8.0 or ry + cell_h > oy + map_h - (44.0 if _map_expanded else 24.0):
 			continue
 
 		var col: Color = Color(0.24, 0.44, 0.34, 0.88) if discovered else Color(0.14, 0.18, 0.18, 0.48)
+		var tag: String = ""
 		if discovered:
 			match rtype:
 				"start":
 					col = Color(0.36, 0.86, 0.54)
+					tag = "S"
 				"treasure", "scroll_shrine":
 					col = Color(0.98, 0.82, 0.24)
+					tag = "*"
 				"ldtk_secret":
 					col = Color(0.24, 0.96, 0.88)
+					tag = "+"
 				"cursed":
 					col = Color(0.84, 0.30, 0.94)
+					tag = "!"
 				"shop":
 					col = Color(0.32, 0.82, 0.96)
+					tag = "$"
 				"midboss":
 					col = Color(0.96, 0.38, 0.72)
+					tag = "M"
 				"exit", "boss":
 					col = Color(0.96, 0.32, 0.36)
+					tag = "B" if rtype == "boss" else "E"
 		c.draw_rect(Rect2(rx, ry, cell_w, cell_h), col)
+
+		if _map_expanded and tag != "":
+			c.draw_string(font, Vector2(rx + 6, ry + 19), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.04, 0.06, 0.08))
 
 		# Player indicator dot
 		if world_ref.player and is_instance_valid(world_ref.player):
@@ -788,4 +848,6 @@ func _draw_minimap(c: Control, font: Font) -> void:
 			if wr.has_point(world_ref.player.global_position):
 				c.draw_circle(Vector2(rx + cell_w * 0.5, ry + cell_h * 0.5), 4.5, Color.WHITE)
 
-	c.draw_string(font, Vector2(ox + 10, oy + map_h - 8), "[M] Biome Map", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.80, 0.96, 0.86))
+	if _map_expanded:
+		c.draw_string(font, Vector2(ox + 12, oy + map_h - 26), "S:Start  *:Loot  $:Shop  +:Secret  !:Curse  E/B:Exit/Boss", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.84, 0.94, 0.88))
+	c.draw_string(font, Vector2(ox + 10, oy + map_h - 8), "[M] Close Map" if _map_expanded else "[M] Biome Map", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.80, 0.96, 0.86))

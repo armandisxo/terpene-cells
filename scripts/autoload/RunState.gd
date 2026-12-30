@@ -4,6 +4,7 @@ extends Node
 signal stats_changed
 signal inventory_changed
 signal notification_requested(text: String, color: Color)
+signal extra_life_revived
 
 var biome_index: int = 0
 var in_greenhouse: bool = false
@@ -431,7 +432,8 @@ func take_damage(amount: int) -> int:
 		_extra_life_used = true
 		hp = int(round(float(max_hp) * 0.5))
 		rally_hp = 0.0
-		notify("ASSIST MODE: EXTRA LIFE ACTIVATED!", Color(0.42, 1.0, 0.64))
+		notify("ASSIST MODE: EXTRA LIFE ACTIVATED! (+2s Shield)", Color(0.42, 1.0, 0.64))
+		extra_life_revived.emit()
 
 	stats_changed.emit()
 	return dmg

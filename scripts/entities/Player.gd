@@ -96,6 +96,8 @@ func _setup_sprite_and_light() -> void:
 	_head_light.height = 24.0
 	_head_light.position = Vector2(0.0, -24.0)
 	add_child(_head_light)
+	if RunState and RunState.has_signal("extra_life_revived") and not RunState.extra_life_revived.is_connected(_on_extra_life_revived):
+		RunState.extra_life_revived.connect(_on_extra_life_revived)
 
 
 func _init_scarf() -> void:
@@ -227,8 +229,9 @@ func _handle_inputs() -> void:
 				velocity.y = 65.0
 				return
 			elif not _is_slamming and not _is_rolling:
-				# Dead Cells Dive Smash!
+				# Dead Cells Dive Smash — passes straight through one-way wooden platforms to solid floor!
 				_is_slamming = true
+				collision_mask = 1
 				_slam_start_y = global_position.y
 				_attack_timer = 0.0
 				velocity = Vector2(0.0, SLAM_SPEED)
@@ -367,6 +370,7 @@ func _start_roll() -> void:
 		facing = 1 if dir > 0.0 else -1
 	_is_rolling = true
 	_is_slamming = false
+	collision_mask = 1 | 8
 	_attack_timer = 0.0
 	_roll_timer = ROLL_DURATION
 	_roll_cd = ROLL_COOLDOWN * RunState.get_cooldown_multiplier()
@@ -396,6 +400,7 @@ func _start_roll() -> void:
 
 func _finish_dive_slam() -> void:
 	_is_slamming = false
+	collision_mask = 1 | 8
 	_squash = Vector2(1.26, 0.76)
 	var drop_dist: float = maxf(0.0, global_position.y - _slam_start_y)
 	SoundFX.play("slam", -3.0)
@@ -660,9 +665,27 @@ func _cast_skill(skill: Dictionary, slot_num: int) -> void:
 
 func _check_door_smash() -> void:
 	for door in get_tree().get_nodes_in_group("breakable_doors"):
-		if is_instance_valid(door) and door.global_position.distance_to(global_position) <= 34.0:
+		if is_instance_valid(door) and door.global_position.distance_to(global_position) <= 42.0:
 			if door.has_method("smash"):
 				door.smash(facing)
+
+
+func _on_extra_life_revived() -> void:
+	_invuln_timer = 2.0
+	_spawn_burst(global_position + Vector2(0, -14), Color(0.42, 1.0, 0.68), 26)
+	SoundFX.play("heal", -2.0)
+	if world_ref and world_ref.has_method("add_camera_shake"):
+		world_ref.add_camera_shake(0.50)
+	for proj in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if is_instance_valid(proj) and proj.global_position.distance_to(global_position) <= 165.0:
+			proj.queue_free()
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= 145.0:
+			if enemy.has_method("take_hit"):
+				var kb_dir: float = signf(enemy.global_position.x - global_position.x)
+				if kb_dir == 0.0:
+					kb_dir = float(facing)
+				enemy.take_hit(18, Vector2(kb_dir * 240.0, -140.0), false, 1.2, false)
 
 
 func take_damage(amount: int, knockback: Vector2, attacker: Node = null) -> void:

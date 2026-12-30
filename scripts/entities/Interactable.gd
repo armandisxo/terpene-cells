@@ -211,7 +211,8 @@ func _process(delta: float) -> void:
 
 	var player: Node2D = _get_player()
 	if player:
-		_player_near = global_position.distance_to(player.global_position) <= 34.0
+		var reach: float = 54.0 if kind in ["biome_exit", "next_biome_gate", "victory_portal"] else (42.0 if kind == "wall_rune" else 36.0)
+		_player_near = global_position.distance_to(player.global_position) <= reach
 		if _player_near and Input.is_action_just_pressed("interact"):
 			_trigger(player)
 	queue_redraw()

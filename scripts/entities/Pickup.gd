@@ -79,11 +79,11 @@ func _physics_process(delta: float) -> void:
 
 	var dist: float = global_position.distance_to(player.global_position + Vector2(0, -10))
 	if kind == "trichome" or kind == "gold":
-		if dist < 68.0 and _time > 0.25:
+		if dist < 96.0 and _time > 0.22:
 			var pull: Vector2 = ((player.global_position + Vector2(0, -12)) - global_position).normalized()
-			global_position += pull * 220.0 * delta
+			global_position += pull * 260.0 * delta
 			_on_floor = true
-		if dist < 16.0 and _time > 0.18:
+		if dist < 18.0 and _time > 0.16:
 			if kind == "trichome":
 				RunState.add_currency(amount, 0)
 				SoundFX.play("pickup", -7.0)
@@ -93,7 +93,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	elif kind == "food":
-		if dist < 18.0 and _time > 0.25:
+		if dist < 20.0 and _time > 0.25:
 			var food_mult: float = 1.0
 			var ms: Node = get_node_or_null("/root/MutationSystem")
 			if ms and ms.has_method("get_food_heal_mult"):
@@ -105,11 +105,16 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	elif kind == "gear":
-		_player_near = dist < 30.0
+		_player_near = dist < 34.0
 		if _player_near and Input.is_action_just_pressed("interact"):
-			RunState.equip_item(gear_data)
-			SoundFX.play("scroll", -5.0)
-			queue_free()
+			var is_skill: bool = not gear_data.has("slot")
+			var wnode: Node = get_parent().get_parent() if get_parent() else null
+			if is_skill and not RunState.skill_1.is_empty() and not RunState.skill_2.is_empty() and wnode and wnode.has_method("open_skill_slot_modal"):
+				wnode.open_skill_slot_modal(gear_data, self)
+			else:
+				RunState.equip_item(gear_data)
+				SoundFX.play("scroll", -5.0)
+				queue_free()
 			return
 		elif _player_near and Input.is_action_just_pressed("recycle_gear"):
 			RunState.recycle_item(gear_data)
