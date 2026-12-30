@@ -70,17 +70,26 @@ func _physics_process(delta: float) -> void:
 			return
 	elif kind == "food":
 		if dist < 18.0 and _time > 0.25:
-			var heal_amt: int = int(round(float(RunState.max_hp) * 0.35))
+			var food_mult: float = 1.0
+			var ms: Node = get_node_or_null("/root/MutationSystem")
+			if ms and ms.has_method("get_food_heal_mult"):
+				food_mult = float(ms.get_food_heal_mult())
+			var heal_amt: int = int(round(float(RunState.max_hp) * 0.35 * food_mult))
 			RunState.heal(heal_amt)
 			RunState.notify("Herbal Infusion +%d HP" % heal_amt, Color(0.42, 0.98, 0.56))
 			SoundFX.play("heal", -5.0)
 			queue_free()
 			return
 	elif kind == "gear":
-		_player_near = dist < 26.0
+		_player_near = dist < 30.0
 		if _player_near and Input.is_action_just_pressed("interact"):
 			RunState.equip_item(gear_data)
 			SoundFX.play("scroll", -5.0)
+			queue_free()
+			return
+		elif _player_near and Input.is_action_just_pressed("recycle_gear"):
+			RunState.recycle_item(gear_data)
+			SoundFX.play("coin", -4.0)
 			queue_free()
 			return
 
@@ -122,18 +131,40 @@ func _draw() -> void:
 		if _player_near:
 			var font: Font = ThemeDB.fallback_font
 			var rtag: String = str(gear_data.get("rarity", "Common"))
-			var title: String = "[F] [%s] %s Lv.%d" % [rtag, gear_data.get("name", "Gear"), int(gear_data.get("tier", 1))]
+			var title: String = "[%s] %s Lv.%d" % [rtag, gear_data.get("name", "Gear"), int(gear_data.get("tier", 1))]
+			var new_dps: float = RunState.get_item_dps(gear_data)
+			var cur_item: Dictionary = RunState.get_equipped_for_comparison(gear_data)
+			var cur_dps: float = maxf(1.0, RunState.get_item_dps(cur_item))
+			var pct: int = int(round(((new_dps - cur_dps) / cur_dps) * 100.0))
+			var cmp_txt: String = "DPS %d (%s%d%%)" % [int(round(new_dps)), "+" if pct >= 0 else "", pct]
+			var cmp_col: Color = Color(0.42, 0.98, 0.56) if pct >= 0 else Color(0.98, 0.44, 0.44)
+			var rec_val: int = RunState.get_recycle_gold_value(gear_data)
+			var act_txt: String = "[F] Equip   [G] Recycle (+%dg)" % rec_val
 			var aff: String = AffixSystem.get_affix_summary(gear_data, true)
-			var t_w: float = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-			var a_w: float = font.get_string_size(aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x if aff != "" else 0.0
-			var box_w: float = maxf(t_w, a_w) + 12.0
-			var box_h: float = 26.0 if aff != "" else 15.0
+			var max_w: float = maxf(
+				font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x,
+				maxf(
+					font.get_string_size(cmp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x,
+					maxf(
+						font.get_string_size(act_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x,
+						font.get_string_size(aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x if aff != "" else 0.0
+					)
+				)
+			)
+			var box_w: float = max_w + 14.0
+			var box_h: float = 48.0 if aff != "" else 37.0
 			var bx: float = -box_w * 0.5
-			var by: float = -48.0 if aff != "" else -38.0
-			draw_rect(Rect2(bx, by, box_w, box_h), Color(0.04, 0.06, 0.08, 0.90))
-			draw_rect(Rect2(bx, by, box_w, box_h), c, false, 0.9)
-			draw_string_outline(font, Vector2(bx + 6.0, by + 11.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 2, Color(0.02, 0.03, 0.04, 0.95))
-			draw_string(font, Vector2(bx + 6.0, by + 11.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, c)
+			var by: float = -box_h - 24.0
+			draw_rect(Rect2(bx, by, box_w, box_h), Color(0.04, 0.06, 0.08, 0.92))
+			draw_rect(Rect2(bx, by, box_w, box_h), c, false, 1.0)
+			draw_string_outline(font, Vector2(bx + 7.0, by + 11.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 2, Color(0.02, 0.03, 0.04, 0.95))
+			draw_string(font, Vector2(bx + 7.0, by + 11.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, c)
+			draw_string_outline(font, Vector2(bx + 7.0, by + 22.0), cmp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0.02, 0.03, 0.04, 0.95))
+			draw_string(font, Vector2(bx + 7.0, by + 22.0), cmp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, cmp_col)
+			var next_y: float = by + 33.0
 			if aff != "":
-				draw_string_outline(font, Vector2(bx + 6.0, by + 22.0), aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0.02, 0.03, 0.04, 0.95))
-				draw_string(font, Vector2(bx + 6.0, by + 22.0), aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.80, 0.98, 0.86))
+				draw_string_outline(font, Vector2(bx + 7.0, next_y), aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0.02, 0.03, 0.04, 0.95))
+				draw_string(font, Vector2(bx + 7.0, next_y), aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.82, 0.98, 0.88))
+				next_y += 11.0
+			draw_string_outline(font, Vector2(bx + 7.0, next_y), act_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0.02, 0.03, 0.04, 0.95))
+			draw_string(font, Vector2(bx + 7.0, next_y), act_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.92, 0.56))

@@ -7,10 +7,13 @@ const HUD_SCENE: PackedScene = preload("res://scenes/HUD.tscn")
 
 const LOADING_TIPS: Array = [
 	"Timed parries with the Woven Hemp Buckler reflect toxic pesticide bolts and restore +8 HP.",
-	"Dodge-rolling through wooden doors shatters them and stuns pests hiding on the other side.",
+	"Equip the Resin Shell mutation with a shield in your Backpack [B] to auto-parry during Dodge Rolls!",
+	"Coat pests in Resin Oil then ignite them with Burn to trigger Blue Flame (+40% DoT).",
+	"5 stacks of Bleed trigger an instant Hemorrhage burst — stack Serrated Trim with fast weapons!",
+	"Press [G] over unwanted floor gear to Recycle it into Gold, or [B] to swap your Backpack weapon.",
+	"Beat biomes fast or rack up a Flawless Kill Streak to unlock the Global Greenhouse Vault Doors!",
 	"Sativa, Indica, and Hybrid Terpene Scrolls scale weapon damage exponentially (+15% each).",
-	"Press S + Space in mid-air to perform a Dive Slam shockwave that stuns nearby enemies.",
-	"Cursed Chests grant high-tier gear and a free Scroll — survive 5 flawless kills to lift the curse.",
+	"Cursed Chests grant Colorless gear and a free Scroll — survive 5 flawless kills to lift the curse.",
 	"After taking damage, land melee strikes quickly to recover the orange Rally HP bar.",
 ]
 
@@ -18,6 +21,7 @@ var _world: Node2D = null
 var _hud: CanvasLayer = null
 var _overlay_layer: CanvasLayer
 var _title_panel: Control
+var _bc_badge_lbl: Label
 var _loading_panel: Control
 var _load_title: Label
 var _load_sub: Label
@@ -127,9 +131,11 @@ func _on_run_ended(victory: bool) -> void:
 	var b: Dictionary = GameData.get_biome(RunState.biome_index)
 	var mins: int = int(RunState.run_time) / 60
 	var secs: int = int(RunState.run_time) % 60
+	var bc_cfg: Dictionary = RunState.get_bc_config()
+	var mut_count: int = MutationSystem.active_mutations.size() if MutationSystem else 0
 	_end_stats.text = (
-		"Reached: %s (%s)\n" % [b["name"], b["region"]] +
-		"Time: %02d:%02d   |   Enemies Vanquished: %d\n" % [mins, secs, RunState.kills] +
+		"Reached: %s (%s)  |  %s\n" % [b["name"], b["region"], str(bc_cfg.get("name", "0 BC"))] +
+		"Time: %02d:%02d   |   Enemies Vanquished: %d   |   Mutations: %d/3\n" % [mins, secs, RunState.kills, mut_count] +
 		"Sativa: %d   Indica: %d   Hybrid: %d\n" % [
 			int(RunState.stat_levels[GameData.StatType.SATIVA]),
 			int(RunState.stat_levels[GameData.StatType.INDICA]),
@@ -146,6 +152,12 @@ func _toggle_pause() -> void:
 	SoundFX.play("ui_click", -6.0)
 
 
+func _refresh_bc_badge() -> void:
+	if _bc_badge_lbl:
+		var bc_cfg: Dictionary = RunState.get_bc_config()
+		_bc_badge_lbl.text = "  DIFFICULTY: %s  (Unlocked: %d/3 BC)  " % [str(bc_cfg.get("name", "0 BC")), RunState.boss_cells_unlocked]
+
+
 func _show_title_screen() -> void:
 	_in_game = false
 	_loading = false
@@ -155,6 +167,7 @@ func _show_title_screen() -> void:
 	_sub_modal.visible = false
 	_end_panel.visible = false
 	_pause_panel.visible = false
+	_refresh_bc_badge()
 	_set_menu_focus(0, false)
 	MusicPlayer.play_track("title")
 
@@ -202,7 +215,19 @@ func _open_submodal(title: String) -> void:
 
 
 func _open_options_submodal() -> void:
-	_open_submodal("OPTIONS & CONTROLS")
+	_open_submodal("OPTIONS, BOSS CELLS & ASSIST MODE")
+	var bc_cfg: Dictionary = RunState.get_bc_config()
+	var bc_btn: Button = _make_btn(
+		"Boss Stem Cells: %s  (Unlocked: %d/3 — Click to Cycle)" % [str(bc_cfg.get("name", "0 BC")), RunState.boss_cells_unlocked],
+		Color(0.98, 0.42, 0.92)
+	)
+	bc_btn.pressed.connect(func() -> void:
+		RunState.cycle_boss_cells()
+		_refresh_bc_badge()
+		call_deferred("_open_options_submodal")
+	)
+	_sub_vbox.add_child(bc_btn)
+
 	var mute_btn: Button = _make_btn("Sound Effects: %s (Toggle)" % ("OFF" if SoundFX.muted else "ON"), Color(0.38, 0.96, 0.54))
 	mute_btn.pressed.connect(func() -> void:
 		SoundFX.muted = not SoundFX.muted
@@ -217,10 +242,46 @@ func _open_options_submodal() -> void:
 	)
 	_sub_vbox.add_child(music_btn)
 
+	var sec_btn: Button = _make_btn(
+		"Assist Mode — Secret Wall Runes Glow: %s" % ("ON" if RunState.assist_reveal_secrets else "OFF"),
+		Color(0.98, 0.84, 0.34)
+	)
+	sec_btn.pressed.connect(func() -> void:
+		RunState.assist_reveal_secrets = not RunState.assist_reveal_secrets
+		call_deferred("_open_options_submodal")
+	)
+	_sub_vbox.add_child(sec_btn)
+
+	var dmg_pct: int = int(round(RunState.assist_enemy_dmg_mult * 100.0))
+	var dmg_btn: Button = _make_btn(
+		"Assist Mode — Enemy Damage: %d%% (Click: 100%% / 75%% / 50%%)" % dmg_pct,
+		Color(0.98, 0.62, 0.30)
+	)
+	dmg_btn.pressed.connect(func() -> void:
+		if RunState.assist_enemy_dmg_mult > 0.85:
+			RunState.assist_enemy_dmg_mult = 0.75
+		elif RunState.assist_enemy_dmg_mult > 0.60:
+			RunState.assist_enemy_dmg_mult = 0.50
+		else:
+			RunState.assist_enemy_dmg_mult = 1.0
+		call_deferred("_open_options_submodal")
+	)
+	_sub_vbox.add_child(dmg_btn)
+
+	var life_btn: Button = _make_btn(
+		"Assist Mode — Extra Life (Respawn 50%% HP): %s" % ("ON" if RunState.assist_extra_life else "OFF"),
+		Color(0.42, 0.98, 0.72)
+	)
+	life_btn.pressed.connect(func() -> void:
+		RunState.assist_extra_life = not RunState.assist_extra_life
+		call_deferred("_open_options_submodal")
+	)
+	_sub_vbox.add_child(life_btn)
+
 	var ctrl_lbl: Label = Label.new()
-	ctrl_lbl.text = "WASD/Arrows Move • Space Jump/2x • S+Space Slam • Shift Roll\nJ/LMB Melee • K/RMB Parry/Bow • Q/E Skills • H Flask • F Use • M Map"
+	ctrl_lbl.text = "WASD Move • Space Jump/2x • S+Space Slam • Shift Roll • B Backpack • G Recycle\nJ/LMB Melee • K/RMB Parry/Bow • Q/E Skills • H Flask • F Use • M Map"
 	ctrl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ctrl_lbl.add_theme_font_size_override("font_size", 14)
+	ctrl_lbl.add_theme_font_size_override("font_size", 13)
 	_sub_vbox.add_child(ctrl_lbl)
 
 	var close_btn: Button = _make_btn("Back to Start HUD", Color(0.65, 0.72, 0.78))
@@ -229,16 +290,17 @@ func _open_options_submodal() -> void:
 
 
 func _open_patch_submodal() -> void:
-	_open_submodal("PATCH NOTES — WORLD HARVEST v1.2 HD")
+	_open_submodal("PATCH NOTES — WORLD HARVEST v2.0 (DEAD CELLS ED.)")
 	var lbl: Label = Label.new()
 	lbl.text = (
-		"• Crisp 1280x720 HD canvas_items UI & 2x Pixel-Snapped Pixel Art\n" +
-		"• 7 Procedural Regional Soundtracks (Sitar, Kingston Dub, Synthwave, Boss)\n" +
-		"• Biome 2 Mid-Boss: The Fungus Gnat Matriarch (2-Phase Airborne Fight)\n" +
-		"• 10 Dead Cells Weapon Affixes & 4 Rarity Tiers + Bespoke Melee VFX\n" +
-		"• LDtk Secret Heritage Vaults (Lore Tablets + Secret Chests) & Elixir Fountain"
+		"• 12 Dead Cells Mutations (The Terpene Alchemist) — up to 3 active + Reset for Gold\n" +
+		"• Backpack [B] (with Resin Shell Roll-Parry!), Gear Recycling [G], & DPS Comparison\n" +
+		"• Full Elemental Combos: Bleed Hemorrhage, Oil+Burn Blue Flame, Frost, Shock & Poison\n" +
+		"• Global Greenhouse Timed & Flawless Vault Doors + Minor Forge (Resin Reforger)\n" +
+		"• Elite Enemies (Laser Cage / Orbit Crystals / Blink), Secret Wall Runes & Explorer's Instinct\n" +
+		"• Boss Stem Cells (0-3 BC), 3 BC Blight Malaise, Dual-Stat Scrolls & Official Assist Mode"
 	)
-	lbl.add_theme_font_size_override("font_size", 15)
+	lbl.add_theme_font_size_override("font_size", 14)
 	_sub_vbox.add_child(lbl)
 	var close_btn: Button = _make_btn("Close", Color(0.65, 0.72, 0.78))
 	close_btn.pressed.connect(func() -> void: _sub_modal.visible = false)
@@ -306,10 +368,26 @@ func _build_menus() -> void:
 	logo_box.add_child(banner_panel)
 
 	var banner_lbl: Label = Label.new()
-	banner_lbl.text = "  WORLD HARVEST   [ED. 1]  "
+	banner_lbl.text = "  WORLD HARVEST  v2.0  [DEAD CELLS ED.]  "
 	banner_lbl.add_theme_font_size_override("font_size", 18)
 	banner_lbl.add_theme_color_override("font_color", Color(0.72, 1.0, 0.80))
 	banner_panel.add_child(banner_lbl)
+
+	var bc_panel: PanelContainer = PanelContainer.new()
+	var bcsb: StyleBoxFlat = StyleBoxFlat.new()
+	bcsb.bg_color = Color(0.11, 0.05, 0.14, 0.88)
+	bcsb.border_color = Color(0.96, 0.44, 0.90, 0.85)
+	bcsb.set_border_width_all(2)
+	bcsb.set_corner_radius_all(4)
+	bcsb.set_content_margin_all(5)
+	bc_panel.add_theme_stylebox_override("panel", bcsb)
+	logo_box.add_child(bc_panel)
+
+	_bc_badge_lbl = Label.new()
+	_bc_badge_lbl.text = "  DIFFICULTY: 0 BC — Sprout  (Unlocked: 0/3 BC)  "
+	_bc_badge_lbl.add_theme_font_size_override("font_size", 14)
+	_bc_badge_lbl.add_theme_color_override("font_color", Color(0.98, 0.72, 0.98))
+	bc_panel.add_child(_bc_badge_lbl)
 
 	# Left Vertical Dead Cells Menu Stack
 	var menu_vbox: VBoxContainer = VBoxContainer.new()
@@ -352,7 +430,7 @@ func _build_menus() -> void:
 	promo.add_child(pvbox)
 
 	var phdr: Label = Label.new()
-	phdr.text = "World Harvest Edition is live!"
+	phdr.text = "v2.0 Dead Cells Edition is live!"
 	phdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	phdr.add_theme_font_size_override("font_size", 17)
 	pvbox.add_child(phdr)
@@ -365,7 +443,7 @@ func _build_menus() -> void:
 	pvbox.add_child(pimg)
 
 	var pcap: Label = Label.new()
-	pcap.text = "Journey 4 global biomes & best The Blight Exterminator!"
+	pcap.text = "12 Mutations, Backpack, Elites, Minor Forge & 0-3 Boss Cells!"
 	pcap.autowrap_mode = TextServer.AUTOWRAP_WORD
 	pcap.add_theme_font_size_override("font_size", 13)
 	pcap.add_theme_color_override("font_color", Color(0.86, 0.92, 0.98))
@@ -374,7 +452,7 @@ func _build_menus() -> void:
 	# Bottom-Left Classic Crimson-Ember Tip
 	var tip_lbl: Label = Label.new()
 	tip_lbl.position = Vector2(52, 666)
-	tip_lbl.text = "We recommend playing Terpene Cells with keyboard + mouse or gamepad (Roll through doors to stun pests!)"
+	tip_lbl.text = "We recommend playing Terpene Cells with keyboard + mouse or gamepad (Press [B] Backpack, [G] Recycle!)"
 	tip_lbl.add_theme_font_size_override("font_size", 16)
 	tip_lbl.add_theme_color_override("font_color", Color(0.95, 0.24, 0.20))
 	tip_lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
@@ -453,10 +531,10 @@ func _build_menus() -> void:
 
 	var spanel: PanelContainer = PanelContainer.new()
 	spanel.set_anchors_preset(Control.PRESET_CENTER)
-	spanel.offset_left = -360
-	spanel.offset_right = 360
-	spanel.offset_top = -220
-	spanel.offset_bottom = 220
+	spanel.offset_left = -390
+	spanel.offset_right = 390
+	spanel.offset_top = -285
+	spanel.offset_bottom = 285
 	var sstyle: StyleBoxFlat = StyleBoxFlat.new()
 	sstyle.bg_color = Color(0.07, 0.10, 0.09, 0.97)
 	sstyle.border_color = Color(0.95, 0.80, 0.30, 0.95)

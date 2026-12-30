@@ -81,7 +81,7 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
         <span class="font-bold text-sm sm:text-base tracking-wide truncate">TERPENE CELLS: WORLD HARVEST</span>
-        <span class="hidden md:inline text-xs sm:text-sm text-[var(--muted-foreground)]">Playable HD Web Preview (All 34 Godot 4 Pixel-Art Assets)</span>
+        <span class="hidden md:inline text-xs sm:text-sm text-[var(--muted-foreground)]">v2.0 Dead Cells Parity Edition (All 34 Godot 4 Pixel-Art Assets)</span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
         <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
@@ -117,6 +117,8 @@
         <!-- Right Action Cluster -->
         <div class="absolute bottom-4 right-4 flex flex-col items-end gap-2 pointer-events-auto">
           <div class="flex items-center gap-1.5">
+            <button type="button" data-tkey="KeyB" class="touch-btn px-2.5 h-10 rounded-lg font-bold text-xs flex items-center justify-center border-sky-400/70">BAG</button>
+            <button type="button" data-tkey="KeyG" class="touch-btn px-2.5 h-10 rounded-lg font-bold text-xs flex items-center justify-center border-yellow-400/70">GOLD</button>
             <button type="button" data-tkey="KeyQ" class="touch-btn w-11 h-10 sm:w-12 sm:h-10 rounded-lg font-bold text-xs flex items-center justify-center border-amber-300/65">Q</button>
             <button type="button" data-tkey="KeyE" class="touch-btn w-11 h-10 sm:w-12 sm:h-10 rounded-lg font-bold text-xs flex items-center justify-center border-emerald-300/65">E</button>
             <button type="button" data-tkey="KeyF" class="touch-btn px-3 h-10 rounded-lg font-bold text-xs flex items-center justify-center border-cyan-300/65">USE</button>
@@ -138,9 +140,9 @@
         <!-- Animated drifting sunset embers & water shimmer (HD 1280x720) -->
         <canvas id="titleFx" width="1280" height="720" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
         <!-- Subtle left vignette for crisp text readability -->
-        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(12,6,20,0.62) 0%, rgba(12,6,20,0.20) 46%, rgba(12,6,20,0.10) 100%);"></div>
+        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(12,6,20,0.66) 0%, rgba(12,6,20,0.22) 48%, rgba(12,6,20,0.10) 100%);"></div>
 
-        <!-- TOP-LEFT: Iconic Glowing TERPENE [Leaf-Flame] CELLS Logo + WORLD HARVEST Banner -->
+        <!-- TOP-LEFT: Iconic Glowing TERPENE [Leaf-Flame] CELLS Logo + WORLD HARVEST v2.0 Banner -->
         <div class="absolute top-[6%] left-[4%] z-10 flex flex-col items-start pointer-events-none">
           <div class="flex items-center gap-2 sm:gap-2.5">
             <span class="dc-logo-text text-4xl sm:text-5xl lg:text-6xl leading-none font-black">TERPENE</span>
@@ -159,20 +161,23 @@
             <span class="dc-logo-text text-4xl sm:text-5xl lg:text-6xl leading-none font-black">CELLS</span>
           </div>
 
-          <!-- WORLD HARVEST Dark Battlement & Emerald-Flame Subtitle Banner -->
-          <div class="relative mt-2 px-5 sm:px-7 py-1.5 sm:py-2 bg-[#0b1020]/94 border-y-2 border-emerald-400/85 shadow-[0_0_20px_rgba(72,245,148,0.45)] flex items-center gap-2.5">
+          <!-- WORLD HARVEST v2.0 Dark Battlement & Emerald-Flame Subtitle Banner -->
+          <div class="relative mt-2 px-4 sm:px-6 py-1.5 sm:py-2 bg-[#0b1020]/94 border-y-2 border-emerald-400/85 shadow-[0_0_20px_rgba(72,245,148,0.45)] flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_8px_#c084fc]"></span>
-            <span class="font-bold tracking-[0.22em] text-xs sm:text-sm md:text-base text-emerald-200 uppercase" style="text-shadow: 0 0 8px rgba(82,255,155,0.75);">WORLD HARVEST</span>
-            <span class="px-2 py-0.5 rounded-sm bg-emerald-400/20 border border-emerald-300/75 text-[11px] sm:text-xs font-extrabold text-cyan-200 tracking-wider">ED. 1</span>
+            <span class="font-bold tracking-[0.16em] text-xs sm:text-sm md:text-base text-emerald-200 uppercase" style="text-shadow: 0 0 8px rgba(82,255,155,0.75);">WORLD HARVEST v2.0 — DEAD CELLS EDITION</span>
           </div>
+          <!-- Clickable Boss Stem Cell Difficulty Selector right below banner -->
+          <button id="titleBcBtn" type="button" class="pointer-events-auto mt-2 px-3 py-1 rounded bg-[#150c24]/92 border border-purple-400/80 hover:border-amber-300 text-xs sm:text-sm font-bold text-purple-200 shadow-md transition">
+            Boss Stem Cells: 0 BC — Normal Harvest (Click to Cycle)
+          </button>
         </div>
 
         <!-- LEFT: Authentic Dead Cells Vertical Menu Stack with Cyan Fade Highlight -->
         <nav id="dcMenu" class="absolute left-[4.2%] top-[41%] z-10 flex flex-col items-start w-[240px] sm:w-[300px] space-y-1">
           <button data-idx="0" data-action="play" class="dc-menu-btn active w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-semibold text-white rounded-l-sm">Play</button>
-          <button data-idx="1" data-action="options" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-100 rounded-l-sm">Options</button>
+          <button data-idx="1" data-action="options" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-100 rounded-l-sm">Options &amp; Assist Mode</button>
           <button data-idx="2" data-action="save" id="menuSaveBtn" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-100 rounded-l-sm">Save: Slot 1</button>
-          <button data-idx="3" data-action="patch" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-100 rounded-l-sm">Patch notes</button>
+          <button data-idx="3" data-action="patch" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-100 rounded-l-sm">Patch notes (v2.0)</button>
           <button data-idx="4" data-action="biomes" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-semibold text-[#f7dc3c] rounded-l-sm">Global Biomes</button>
           <button data-idx="5" data-action="quit" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-200 rounded-l-sm">Quit game</button>
         </nav>
@@ -180,24 +185,24 @@
         <!-- TOP-RIGHT: Authentic Dead Cells Feature / DLC Promo Card -->
         <div id="promoCard" class="hidden sm:flex flex-col absolute top-[4%] right-[2.8%] z-10 w-[260px] md:w-[320px] rounded-md bg-[#0a162a]/94 border border-sky-300/35 shadow-2xl overflow-hidden cursor-pointer hover:border-emerald-300/80 transition">
           <div class="px-3 py-2 text-center text-sm md:text-base font-semibold text-white leading-tight">
-            World Harvest Edition is live!
+            v2.0 Dead Cells Edition is live!
           </div>
           <div class="relative w-full aspect-[16/9] bg-black overflow-hidden">
             <img id="titlePromoImg" alt="Purple Haze Cultivator vs Blight Exterminator" class="w-full h-full object-cover hd-img" style="image-rendering: auto;" />
             <div class="absolute bottom-1.5 right-2 text-right pointer-events-none">
               <div class="dc-logo-text text-sm leading-none font-black">TERPENE CELLS</div>
-              <div class="text-[10px] font-bold tracking-widest text-emerald-300" style="text-shadow:0 1px 4px #000;">WORLD HARVEST</div>
+              <div class="text-[10px] font-bold tracking-widest text-emerald-300" style="text-shadow:0 1px 4px #000;">WORLD HARVEST v2.0</div>
             </div>
           </div>
           <div class="px-3 py-2 text-xs md:text-sm text-slate-100/95 leading-snug">
-            4 regional biomes, Kingston Mid-Boss, LDtk Secret Lore Vaults, 10-Affix Gear &amp; Regional Procedural Soundtrack!
+            12 Mutations, Backpack &amp; Recycle, 18 Elemental Affixes, Minor Forge, Timed/Streak Doors, Elites, 0–3 BC Malaise &amp; Assist Mode!
           </div>
         </div>
 
         <!-- BOTTOM-LEFT: Classic Dead Cells Red-Ember Tip Text -->
         <div class="absolute bottom-[4%] left-[4.2%] right-[4%] z-10 pointer-events-none">
           <span class="dc-tip-red inline-block px-3 py-1 rounded bg-black/45 text-sm sm:text-base font-bold">
-            Play with Keyboard + Mouse, Gamepad, or Touch! (Roll through doors to stun pests &amp; hunt cyan-gold Secret Vaults!)
+            v2.0: Press [B] to swap Backpack, [G] to Recycle gear for Gold, and visit the Terpene Alchemist &amp; Resin Reforger in the Greenhouse!
           </span>
         </div>
       </div>
@@ -222,9 +227,9 @@
         </div>
       </div>
 
-      <!-- Interactive Modal Overlay (Scrolls / Shop / Cultivator / Options / Patch Notes / Biomes / End / Pause) -->
+      <!-- Interactive Modal Overlay (Scrolls / Shop / Cultivator / Alchemist / Reforger / Options / Patch Notes / Biomes / End / Pause) -->
       <div id="modalOverlay" class="hidden absolute inset-0 flex items-center justify-center p-4 sm:p-6 bg-black/78 z-30">
-        <div class="w-full max-w-xl rounded-xl bg-[#0e1715] border-2 border-amber-400/90 p-5 sm:p-6 text-slate-100 shadow-2xl space-y-3 max-h-full overflow-y-auto">
+        <div class="w-full max-w-2xl rounded-xl bg-[#0e1715] border-2 border-amber-400/90 p-5 sm:p-6 text-slate-100 shadow-2xl space-y-3 max-h-full overflow-y-auto">
           <div id="modalTitle" class="text-center font-bold text-xl sm:text-2xl text-amber-300 tracking-wide"></div>
           <div id="modalSub" class="text-center text-sm sm:text-base text-emerald-200/90 leading-snug"></div>
           <div id="modalBody" class="space-y-2.5 pt-1.5"></div>
@@ -241,7 +246,9 @@
         <strong class="text-[var(--foreground)]">Roll:</strong> Shift/L ·
         <strong class="text-[var(--foreground)]">Attack:</strong> J/LMB ·
         <strong class="text-[var(--foreground)]">Parry/Bow:</strong> K/RMB ·
-        <strong class="text-[var(--foreground)]">Skills:</strong> Q / E ·
+        <strong class="text-[var(--foreground)]">Skills:</strong> Q/E ·
+        <strong class="text-[var(--foreground)]">Bag:</strong> B ·
+        <strong class="text-[var(--foreground)]">Recycle:</strong> G ·
         <strong class="text-[var(--foreground)]">Flask:</strong> H ·
         <strong class="text-[var(--foreground)]">Use:</strong> F ·
         <strong class="text-[var(--foreground)]">Map:</strong> M
@@ -1367,33 +1374,160 @@ const STAT_META = {
   2: { name: 'Hybrid', short: 'HYB', color: '#52e085', terpene: 'Pinene', desc: '+15% Hybrid & skill dmg, +18% Max HP, -5% CD' },
 };
 
-// === 10-AFFIX + 4-RARITY GEAR SYSTEM (mirrors AffixSystem.gd) ===
+const TIMED_DOOR_SECONDS = [120, 330, 540, 900];
+const KILL_DOOR_TARGETS = [15, 22, 30, 30];
+
+const BOSS_CELL_CONFIG = [
+  { bc: 0, name: '0 BC — Normal Harvest',             short: '0 BC', color: '#6bf598', hpMult: 1.00, dmgMult: 1.00, cellMult: 1.0, fountain: 'full',          malaise: false, tierBonus: 0, eliteCount: 1 },
+  { bc: 1, name: '1 BC — Hard (Potent Blight)',       short: '1 BC', color: '#66d9ff', hpMult: 1.35, dmgMult: 1.25, cellMult: 1.5, fountain: 'single_charge', malaise: false, tierBonus: 1, eliteCount: 2 },
+  { bc: 2, name: '2 BC — Very Hard (Overgrown)',      short: '2 BC', color: '#d075ff', hpMult: 1.75, dmgMult: 1.50, cellMult: 2.0, fountain: 'none',          malaise: false, tierBonus: 2, eliteCount: 2 },
+  { bc: 3, name: '3 BC — Nightmare (Blight Malaise)', short: '3 BC', color: '#ff527a', hpMult: 2.20, dmgMult: 1.75, cellMult: 3.0, fountain: 'none',          malaise: true,  tierBonus: 3, eliteCount: 3 },
+];
+
+// === 12-MUTATION SYSTEM (mirrors MutationSystem.gd 1:1) ===
+const MUTATION_ORDER = [
+  'chain_harvest', 'serrated_trim', 'trim_runner',
+  'resin_shell', 'root_leech', 'counter_strain',
+  'frost_resin', 'spore_caltrops', 'botanical_support',
+  'cull_blight', 'second_wind', 'gastronomy',
+];
+
+const MUTATIONS = {
+  chain_harvest:     { id: 'chain_harvest',     name: 'Chain Harvest',       short: 'Combo +8%/hit',    category: 'sativa',    color: '#fac73d', desc: 'Each melee hit stacks +8% damage for 3.0s (max 6 stacks = +48%).' },
+  serrated_trim:     { id: 'serrated_trim',     name: 'Serrated Trim',       short: 'Melee Bleed',      category: 'sativa',    color: '#f57547', desc: 'All melee strikes inflict Bleed (5 stacks erupt for instant hemorrhage damage).' },
+  trim_runner:       { id: 'trim_runner',       name: 'Trim Runner',         short: 'Kill +35% Spd',    category: 'sativa',    color: '#ffdb57', desc: 'Kills grant +35% movement speed & brief spectral shimmer for 3.0s.' },
+  resin_shell:       { id: 'resin_shell',       name: 'Resin Shell',         short: 'Roll Parry',       category: 'indica',    color: '#b86bf5', desc: 'Carrying a shield in your Backpack automatically parries melee attacks & reflects projectiles whenever you Dodge Roll!' },
+  root_leech:        { id: 'root_leech',        name: 'Root Leech',          short: 'Kill +3% HP',      category: 'indica',    color: '#d661c2', desc: 'Slaying an enemy restores 3% Max HP (up to 60% HP).' },
+  counter_strain:    { id: 'counter_strain',    name: 'Counter-Strain',      short: 'Parry +10% HP',    category: 'indica',    color: '#a385fa', desc: 'Successful parries heal +10% Max HP and reduce active skill cooldowns by 3.0s.' },
+  frost_resin:       { id: 'frost_resin',       name: 'Frost Resin',         short: 'CC Hit -1.2s CD',  category: 'hybrid',    color: '#5cdbf0', desc: 'Hitting stunned, rooted, or slowed/frozen enemies reduces skill cooldowns by 1.2s.' },
+  spore_caltrops:    { id: 'spore_caltrops',    name: 'Spore Caltrops',      short: 'Roll Caltrops',    category: 'hybrid',    color: '#52e085', desc: 'Dodge-rolling drops sticky resin caltrops that damage and Slow pursuing pests.' },
+  botanical_support: { id: 'botanical_support', name: 'Botanical Support',   short: '+30% Near Turret', category: 'hybrid',    color: '#73f59e', desc: '+30% weapon damage while standing within 140px of your deployed Turret or Trap.' },
+  cull_blight:       { id: 'cull_blight',       name: 'Cull the Blight',     short: 'Execute <18%',     category: 'colorless', color: '#ebe6d1', desc: 'Instantly EXECUTES non-boss enemies below 18% HP (bosses below 10% HP).' },
+  second_wind:       { id: 'second_wind',       name: 'Second Wind',         short: '4s Barrier <20%',  category: 'colorless', color: '#c2e0fa', desc: 'Dropping below 20% HP triggers a 4.0s invulnerable Indica Barrier (60s cooldown).' },
+  gastronomy:        { id: 'gastronomy',        name: 'Botanical Gastronomy',short: '+65% Food / +20%', category: 'colorless', color: '#f5d1a3', desc: 'Food heals +65% more HP; recycling gear grants +20% damage for 45s.' },
+};
+
+const MutationSys = {
+  MAX_SLOTS: 3,
+  active: [],
+  comboStacks: 0,
+  comboTimer: 0,
+  runnerTimer: 0,
+  gastroTimer: 0,
+  barrierTimer: 0,
+  barrierCd: 0,
+  reset() {
+    this.active = [];
+    this.comboStacks = 0; this.comboTimer = 0;
+    this.runnerTimer = 0; this.gastroTimer = 0;
+    this.barrierTimer = 0; this.barrierCd = 0;
+  },
+  update(dt) {
+    if (this.comboTimer > 0) {
+      this.comboTimer = Math.max(0, this.comboTimer - dt);
+      if (this.comboTimer <= 0) this.comboStacks = 0;
+    }
+    if (this.runnerTimer > 0) this.runnerTimer = Math.max(0, this.runnerTimer - dt);
+    if (this.gastroTimer > 0) this.gastroTimer = Math.max(0, this.gastroTimer - dt);
+    if (this.barrierTimer > 0) this.barrierTimer = Math.max(0, this.barrierTimer - dt);
+    if (this.barrierCd > 0) this.barrierCd = Math.max(0, this.barrierCd - dt);
+  },
+  has(id) { return !!id && this.active.includes(id); },
+  canAdd() { return this.active.length < this.MAX_SLOTS; },
+  add(id) {
+    if (!MUTATIONS[id] || !this.canAdd() || this.has(id)) return false;
+    this.active.push(id);
+    return true;
+  },
+  clear() {
+    this.active = [];
+    this.comboStacks = 0; this.comboTimer = 0;
+    this.runnerTimer = 0; this.gastroTimer = 0;
+    this.barrierTimer = 0;
+  },
+  onMeleeHit() {
+    if (this.has('chain_harvest')) {
+      this.comboStacks = Math.min(6, this.comboStacks + 1);
+      this.comboTimer = 3.0;
+    }
+  },
+  onKill() {
+    if (this.has('trim_runner')) this.runnerTimer = 3.0;
+  },
+  onRecycle() {
+    if (this.has('gastronomy')) {
+      this.gastroTimer = 45.0;
+      showToast('Botanical Gastronomy: +20% Damage for 45s!', '#f5d1a3');
+    }
+  },
+  tryTriggerSecondWind(hpFrac) {
+    if (this.has('second_wind') && hpFrac <= 0.20 && this.barrierCd <= 0) {
+      this.barrierTimer = 4.0;
+      this.barrierCd = 60.0;
+      return true;
+    }
+    return false;
+  },
+  isBarrierActive() { return this.barrierTimer > 0; },
+  getDamageMult(nearDeployable = false) {
+    let m = 1.0;
+    if (this.has('chain_harvest') && this.comboStacks > 0 && this.comboTimer > 0) {
+      m *= 1.0 + this.comboStacks * 0.08;
+    }
+    if (nearDeployable && this.has('botanical_support')) m *= 1.30;
+    if (this.gastroTimer > 0) m *= 1.20;
+    return m;
+  },
+  getSpeedMult() { return this.runnerTimer > 0 ? 1.35 : 1.0; },
+  getExecuteThreshold(isBoss) {
+    if (!this.has('cull_blight')) return 0;
+    return isBoss ? 0.10 : 0.18;
+  },
+  getFoodHealMult() { return this.has('gastronomy') ? 1.65 : 1.0; },
+};
+
+// === 18-AFFIX + 4-RARITY + COLORLESS/LEGENDARY GEAR SYSTEM (mirrors AffixSystem.gd) ===
 const AFFIX_DEFS = {
-  bonus_poison:     { id: 'bonus_poison',     short: '+60% vs Poison',     desc: '+60% dmg to poisoned targets',                   color: '#6bf57a', multPoison: 1.60 },
-  bonus_stun:       { id: 'bonus_stun',       short: '+50% vs Stun',       desc: '+50% dmg to stunned targets',                    color: '#fad64d', multStun: 1.50 },
-  bonus_root:       { id: 'bonus_root',       short: '+50% vs Root',       desc: '+50% dmg to rooted targets',                     color: '#c780fa', multRoot: 1.50 },
-  apply_poison:     { id: 'apply_poison',     short: 'Poisons on hit',     desc: 'Attacks inflict Poison DoT',                     color: '#5ceb8a' },
-  explode_on_death: { id: 'explode_on_death', short: 'Toxic explosion',    desc: 'Slain foes erupt in toxic burst',                color: '#adfa52' },
-  crit_heal:        { id: 'crit_heal',        short: 'Crit +3% HP',        desc: 'Critical hits restore 3% Max HP',                color: '#f56b8f' },
-  roll_cloud:       { id: 'roll_cloud',       short: 'Roll toxic cloud',   desc: 'Dodge-roll leaves toxic terpene cloud',          color: '#59e0b8' },
-  kill_haste:       { id: 'kill_haste',       short: '+25% Haste 4s',      desc: 'Kills grant +25% movement speed for 4s',         color: '#fac73d' },
-  greed_harvest:    { id: 'greed_harvest',    short: '+40% Gold/+25% Cells', desc: '+40% Gold & +25% Cells from kills',            color: '#ffdb52' },
-  parry_nova:       { id: 'parry_nova',       short: 'Parry Stun Nova',    desc: 'Parrying triggers an Indica stun nova',          color: '#9ec7ff' },
+  bonus_poison:     { id: 'bonus_poison',     short: '+60% vs Poison',      desc: '+60% dmg to poisoned targets',                   color: '#6bf57a', multPoison: 1.60 },
+  bonus_stun:       { id: 'bonus_stun',       short: '+60% vs Stun',        desc: '+60% dmg to stunned targets',                    color: '#fad64d', multStun: 1.60 },
+  bonus_root:       { id: 'bonus_root',       short: '+50% vs Root',        desc: '+50% dmg to rooted targets',                     color: '#c780fa', multRoot: 1.50 },
+  bonus_bleed:      { id: 'bonus_bleed',      short: '+60% vs Bleed',       desc: '+60% dmg to bleeding targets',                   color: '#fa4d61', multBleed: 1.60 },
+  bonus_burn:       { id: 'bonus_burn',       short: '+40% vs Burn',        desc: '+40% dmg to burning targets',                    color: '#ff8f2e', multBurn: 1.40 },
+  bonus_slow:       { id: 'bonus_slow',       short: '+50% vs Frost/Slow',  desc: '+50% dmg to slowed or chilled targets',          color: '#6bdbff', multSlow: 1.50 },
+  apply_poison:     { id: 'apply_poison',     short: 'Poisons on hit',      desc: 'Poisons targets on hit',                         color: '#5ceb8a', appliesStatus: 'poison' },
+  apply_bleed:      { id: 'apply_bleed',      short: 'Bleeds on hit',       desc: 'Inflicts Bleed (5 stacks burst!)',               color: '#f54761', appliesStatus: 'bleed' },
+  apply_burn:       { id: 'apply_burn',       short: 'Ignites on hit',      desc: 'Sets targets ablaze (+Blue Flame on Oil)',       color: '#ff8529', appliesStatus: 'burn' },
+  apply_oil:        { id: 'apply_oil',        short: 'Coats in Rosin Oil',  desc: 'Coats foes in flammable Rosin Oil',              color: '#db9e42', appliesStatus: 'oil' },
+  apply_slow:       { id: 'apply_slow',       short: 'Chills on hit',       desc: 'Slows enemy movement & attacks',                 color: '#75e0ff', appliesStatus: 'slow' },
+  apply_shock:      { id: 'apply_shock',      short: 'Shocks nearby foes',  desc: 'Inflicts chain-lightning Shock DoT',             color: '#94b8ff', appliesStatus: 'shock' },
+  explode_on_death: { id: 'explode_on_death', short: 'Toxic spore blast',   desc: 'Victims explode into toxic spores on death',     color: '#adfa52' },
+  crit_heal:        { id: 'crit_heal',        short: 'Crit +4 HP',          desc: 'Critical strikes restore +4 HP',                 color: '#f56b8f' },
+  roll_cloud:       { id: 'roll_cloud',       short: 'Roll toxic cloud',    desc: 'Dodge-roll leaves a toxic terpene cloud',        color: '#59e0b8' },
+  kill_haste:       { id: 'kill_haste',       short: '+25% haste on kill',  desc: '+25% speed burst for 2s on kill',                color: '#fac73d' },
+  greed_harvest:    { id: 'greed_harvest',    short: '+30% Gold & Cells',   desc: '+30% Gold & Trichomes from kills',               color: '#ffdb52' },
+  parry_nova:       { id: 'parry_nova',       short: 'Parry frost nova',    desc: 'Parrying unleashes a stunning Indica frost nova',color: '#9ec7ff' },
 };
 
 const RARITY_TIERS = [
   { id: 'common',    name: 'Common',      tag: 'C',  color: '#d1dbd6', affixCount: 1, dmgMult: 1.00 },
-  { id: 'uncommon',  name: 'Uncommon +',  tag: '+',  color: '#5cf08f', affixCount: 2, dmgMult: 1.15 },
-  { id: 'rare',      name: 'Rare ++',     tag: '++', color: '#c275fa', affixCount: 2, dmgMult: 1.30 },
-  { id: 'legendary', name: 'Legendary S', tag: 'S',  color: '#ffd13d', affixCount: 3, dmgMult: 1.50 },
+  { id: 'uncommon',  name: 'Uncommon +',  tag: '+',  color: '#5cf08f', affixCount: 2, dmgMult: 1.12 },
+  { id: 'rare',      name: 'Rare ++',     tag: '++', color: '#c275fa', affixCount: 2, dmgMult: 1.25 },
+  { id: 'legendary', name: 'Legendary S', tag: 'S',  color: '#ffd13d', affixCount: 3, dmgMult: 1.40 },
 ];
 
 const AffixSys = {
+  _candidatePool(baseItem) {
+    return Object.keys(AFFIX_DEFS).filter((id) => {
+      if (id === 'apply_poison' && baseItem.poison) return false;
+      if (id === 'parry_nova' && (baseItem.kind === 'turret' || baseItem.kind === 'trap')) return false;
+      return true;
+    });
+  },
   rollRarityIdx(tier, minIdx = 0) {
-    let w0 = 56, w1 = 30, w2 = 11, w3 = 3;
-    if (tier === 2) { w0 = 32; w1 = 38; w2 = 22; w3 = 8; }
-    else if (tier === 3) { w0 = 14; w1 = 32; w2 = 36; w3 = 18; }
-    else if (tier >= 4) { w0 = 4; w1 = 18; w2 = 44; w3 = 34; }
+    let w0 = 58, w1 = 30, w2 = 10, w3 = 2;
+    if (tier === 2) { w0 = 34; w1 = 38; w2 = 21; w3 = 7; }
+    else if (tier === 3) { w0 = 14; w1 = 34; w2 = 36; w3 = 16; }
+    else if (tier >= 4) { w0 = 4; w1 = 20; w2 = 44; w3 = 32; }
     const weights = [w0, w1, w2, w3].map((w, i) => (i < minIdx ? 0 : w));
     const total = weights.reduce((a, b) => a + b, 0) || 1;
     let r = Math.random() * total;
@@ -1410,11 +1544,7 @@ const AffixSys = {
     let count = rMeta.affixCount;
     if (rIdx === 2 && safeTier >= 3 && Math.random() < 0.45) count = 3;
     count = Math.max(1, Math.min(3, count));
-    const pool = Object.keys(AFFIX_DEFS).filter((id) => {
-      if (id === 'apply_poison' && baseItem.poison) return false;
-      if (id === 'parry_nova' && (baseItem.kind === 'turret' || baseItem.kind === 'trap')) return false;
-      return true;
-    });
+    const pool = this._candidatePool(baseItem);
     const chosen = [];
     while (chosen.length < count && pool.length) {
       const idx = Math.floor(Math.random() * pool.length);
@@ -1423,13 +1553,71 @@ const AffixSys = {
     return {
       ...baseItem,
       tier: safeTier,
+      rarityIdx: rIdx,
       rarityId: rMeta.id,
       rarity: rMeta.name,
       rarityTag: rMeta.tag,
       rarityColor: rMeta.color,
       rarityDmgMult: rMeta.dmgMult,
+      colorless: false,
       affixes: chosen,
     };
+  },
+  reforgeAffixes(item) {
+    const forged = { ...item, affixes: [] };
+    const count = Math.max(1, Math.min(3, (item.affixes && item.affixes.length) || 1));
+    const pool = this._candidatePool(forged);
+    while (forged.affixes.length < count && pool.length) {
+      const idx = Math.floor(Math.random() * pool.length);
+      forged.affixes.push(pool.splice(idx, 1)[0]);
+    }
+    return forged;
+  },
+  upgradeQuality(item) {
+    const upg = { ...item, affixes: [...(item.affixes || [])] };
+    const curIdx = typeof upg.rarityIdx === 'number' ? upg.rarityIdx : RARITY_TIERS.findIndex((r) => r.id === upg.rarityId);
+    const nextIdx = Math.min(Math.max(0, curIdx) + 1, RARITY_TIERS.length - 1);
+    const rMeta = RARITY_TIERS[nextIdx];
+    upg.rarityIdx = nextIdx;
+    upg.rarityId = rMeta.id;
+    upg.rarity = upg.colorless ? 'Colorless L' : rMeta.name;
+    upg.rarityTag = upg.colorless ? 'L' : rMeta.tag;
+    upg.rarityColor = upg.colorless ? '#ffe652' : rMeta.color;
+    upg.rarityDmgMult = Math.max(upg.rarityDmgMult || 1, rMeta.dmgMult);
+    const pool = this._candidatePool(upg).filter((id) => !upg.affixes.includes(id));
+    while (upg.affixes.length < rMeta.affixCount && pool.length) {
+      const idx = Math.floor(Math.random() * pool.length);
+      upg.affixes.push(pool.splice(idx, 1)[0]);
+    }
+    return upg;
+  },
+  makeColorless(item) {
+    const col = { ...item, affixes: [...(item.affixes || [])] };
+    col.colorless = true;
+    col.rarityIdx = 3;
+    col.rarityId = 'legendary';
+    col.rarity = 'Colorless L';
+    col.rarityTag = 'L';
+    col.rarityColor = '#ffe652';
+    col.rarityDmgMult = 1.48;
+    const pool = this._candidatePool(col).filter((id) => !col.affixes.includes(id));
+    while (col.affixes.length < 3 && pool.length) {
+      const idx = Math.floor(Math.random() * pool.length);
+      col.affixes.push(pool.splice(idx, 1)[0]);
+    }
+    return col;
+  },
+  getOnHitStatuses(gear) {
+    const out = [];
+    if (!gear) return out;
+    if (gear.poison) out.push('poison');
+    if (Array.isArray(gear.affixes)) {
+      for (const id of gear.affixes) {
+        const def = AFFIX_DEFS[id];
+        if (def && def.appliesStatus && !out.includes(def.appliesStatus)) out.push(def.appliesStatus);
+      }
+    }
+    return out;
   },
   hasAffix(gear, id) {
     return !!(gear && Array.isArray(gear.affixes) && gear.affixes.includes(id));
@@ -1438,7 +1626,7 @@ const AffixSys = {
     return this.hasAffix(Run.primary, id) || this.hasAffix(Run.secondary, id) ||
       this.hasAffix(Run.skill1, id) || this.hasAffix(Run.skill2, id);
   },
-  getDamageMult(gear, targetPoisoned, targetStunned, targetRooted) {
+  getDamageMult(gear, targetPoisoned, targetStunned, targetRooted, targetBleeding = false, targetBurning = false, targetSlowed = false) {
     if (!gear || !Array.isArray(gear.affixes)) return 1.0;
     let m = 1.0;
     for (const id of gear.affixes) {
@@ -1447,6 +1635,9 @@ const AffixSys = {
       if (targetPoisoned && def.multPoison) m *= def.multPoison;
       if (targetStunned && def.multStun) m *= def.multStun;
       if (targetRooted && def.multRoot) m *= def.multRoot;
+      if (targetBleeding && def.multBleed) m *= def.multBleed;
+      if (targetBurning && def.multBurn) m *= def.multBurn;
+      if (targetSlowed && def.multSlow) m *= def.multSlow;
     }
     return m;
   },
@@ -1514,52 +1705,188 @@ const COMBAT_TMPLS = [
 const SPECIAL_TMPL = ['########################','#......................#','#....L............L....#','#......................#','#......................#','#......----------......#','#......................#','#..----..........----..#','#......................#','#......................#','#......................#','#......................#','########################','########################'];
 const BOSS_TMPL = ['########################','#......................#','#...L......L.......L...#','#......................#','#......................#','#...-----......-----...#','#......................#','#.........----.........#','#......................#','#......................#','#......................#','#......................#','########################','########################'];
 
-// === RUN STATE ===
+// === RUN STATE (mirrors RunState.gd v2.0) ===
 const Run = {
   biomeIdx: 0, inGreenhouse: false, kills: 0, streak: 0, bestStreak: 0, curse: 0, time: 0, active: false,
   maxHp: 120, hp: 120, rallyHp: 0, rallyTimer: 0, flaskMax: 2, flask: 2, trichomes: 0, gold: 60,
   stats: { 0: 1, 1: 1, 2: 1 },
   gh: { extra_flask: 0, vitality_soil: 0, trichome_edge: 0, swift_roots: 0 },
-  primary: null, secondary: null, skill1: null, skill2: null,
+  primary: null, secondary: null, backpack: null, skill1: null, skill2: null,
+  activeBossCells: 0, bossCellsUnlocked: 0, malaise: 0, biomeBossHitless: true,
+  assist: { revealSecrets: false, enemyDmgMult: 1.0, extraLife: false },
+  _extraLifeUsed: false,
+  getBcConfig() {
+    const idx = Math.max(0, Math.min(BOSS_CELL_CONFIG.length - 1, this.activeBossCells || 0));
+    return BOSS_CELL_CONFIG[idx];
+  },
+  cycleBossCells() {
+    this.activeBossCells = ((this.activeBossCells || 0) + 1) % BOSS_CELL_CONFIG.length;
+    if (typeof updateTitleBcButton === 'function') updateTitleBcButton();
+    if (typeof persistSaveSlot === 'function') persistSaveSlot();
+    return this.activeBossCells;
+  },
+  unlockNextBossCell() {
+    if (this.bossCellsUnlocked < BOSS_CELL_CONFIG.length - 1 && this.activeBossCells >= this.bossCellsUnlocked) {
+      this.bossCellsUnlocked++;
+      if (typeof updateTitleBcButton === 'function') updateTitleBcButton();
+      if (typeof persistSaveSlot === 'function') persistSaveSlot();
+      showToast(`BOSS STEM CELL ABSORBED! (${this.bossCellsUnlocked} BC UNLOCKED!)`, '#fa6bf5');
+      return true;
+    }
+    return false;
+  },
   reset() {
     this.biomeIdx = 0; this.inGreenhouse = false; this.kills = 0; this.streak = 0; this.bestStreak = 0;
     this.curse = 0; this.time = 0; this.active = true;
+    this.malaise = 0; this.biomeBossHitless = true; this._extraLifeUsed = false;
     this.stats = { 0: 1, 1: 1, 2: 1 };
     this.maxHp = 120 + this.gh.vitality_soil * 20; this.hp = this.maxHp; this.rallyHp = 0; this.rallyTimer = 0;
     this.flaskMax = 2 + this.gh.extra_flask; this.flask = this.flaskMax;
     this.trichomes = 0; this.gold = 60;
-    this.primary = AffixSys.rollItem(WEAPONS.kush_cleaver, 1, 0);
-    this.secondary = AffixSys.rollItem(WEAPONS.hemp_buckler, 1, 0);
-    this.skill1 = AffixSys.rollItem(SKILLS.kief_grenade, 1, 0);
-    this.skill2 = AffixSys.rollItem(SKILLS.mist_turret, 1, 0);
+    const bcTier = this.getBcConfig().tierBonus || 0;
+    this.primary = AffixSys.rollItem(WEAPONS.kush_cleaver, 1 + bcTier, 0);
+    this.secondary = AffixSys.rollItem(WEAPONS.hemp_buckler, 1 + bcTier, 0);
+    this.backpack = AffixSys.rollItem(WEAPONS.terpene_bow, 1 + bcTier, 0);
+    this.skill1 = AffixSys.rollItem(SKILLS.kief_grenade, 1 + bcTier, 0);
+    this.skill2 = AffixSys.rollItem(SKILLS.mist_turret, 1 + bcTier, 0);
+    MutationSys.reset();
+  },
+  highestStat() {
+    return Math.max(this.stats[0] || 1, this.stats[1] || 1, this.stats[2] || 1);
   },
   statMult(st) { return Math.pow(1.15, (this.stats[st] || 1) - 1) * (1 + this.gh.trichome_edge * 0.12); },
+  highestStatMult() { return Math.pow(1.15, this.highestStat() - 1) * (1 + this.gh.trichome_edge * 0.12); },
   gearDmg(g) {
+    if (!g) return 0;
+    const sm = g.colorless ? this.highestStatMult() : this.statMult(g.stat);
     return Math.max(1, Math.round(
-      g.damage * (1 + ((g.tier || 1) - 1) * 0.22) * (g.rarityDmgMult || 1.0) * this.statMult(g.stat)
+      g.damage * (1 + ((g.tier || 1) - 1) * 0.22) * (g.rarityDmgMult || 1.0) * sm
     ));
   },
+  getItemDps(g) {
+    if (!g) return 0;
+    const dmg = this.gearDmg(g);
+    const cycle = g.attackTime || g.cd || 0.35;
+    const burst = g.burst || 1;
+    return (dmg * burst) / Math.max(0.18, cycle);
+  },
+  getEquippedForCompare(g) {
+    if (!g) return null;
+    if (g.slot === 'primary') return this.primary;
+    if (g.slot === 'secondary') return this.secondary;
+    return this.skill1;
+  },
+  getRecycleGold(g) {
+    if (!g) return 35;
+    const basePrice = g.price || 140;
+    const tier = g.tier || 1;
+    const rMult = g.rarityDmgMult || 1.0;
+    return Math.max(35, Math.round((basePrice * 0.45 + tier * 22) * rMult));
+  },
+  recycleItem(g) {
+    const val = this.getRecycleGold(g);
+    this.gold += val;
+    SFX.play('coin');
+    MutationSys.onRecycle();
+    showToast(`Recycled ${g.name} → +${val} Gold!`, '#ffdb4d');
+    return val;
+  },
+  hasShieldInBackpack() {
+    return !!(this.backpack && this.backpack.kind === 'shield');
+  },
+  swapBackpack() {
+    if (!this.backpack) {
+      SFX.play('hurt');
+      showToast('Backpack is empty!', '#94a3b8');
+      return false;
+    }
+    const bpSlot = this.backpack.slot || 'secondary';
+    if (bpSlot === 'primary') {
+      const tmp = this.primary;
+      this.primary = this.backpack;
+      this.backpack = tmp;
+    } else {
+      const tmp = this.secondary;
+      this.secondary = this.backpack;
+      this.backpack = tmp;
+    }
+    const nowEquipped = bpSlot === 'primary' ? this.primary : this.secondary;
+    SFX.play('pickup');
+    showToast(`Backpack Swap → ${nowEquipped.name}`, '#66ebff');
+    return true;
+  },
+  reforgeSlot(slotKey, cost = 85) {
+    if (this.gold < cost) {
+      SFX.play('hurt');
+      showToast(`Need ${cost} Gold to Reforge!`, '#ff6b6b');
+      return false;
+    }
+    if (!this[slotKey]) return false;
+    this.gold -= cost;
+    this[slotKey] = AffixSys.reforgeAffixes(this[slotKey]);
+    SFX.play('scroll');
+    showToast(`Reforged ${this[slotKey].name}!`, '#59f2ff');
+    return true;
+  },
+  upgradeSlot(slotKey, cost = 160) {
+    const target = this[slotKey];
+    if (!target) return false;
+    if ((target.rarityIdx || 0) >= 3) {
+      SFX.play('hurt');
+      showToast('Already Legendary S / Colorless L!', '#ffd13d');
+      return false;
+    }
+    if (this.gold < cost) {
+      SFX.play('hurt');
+      showToast(`Need ${cost} Gold to Upgrade Quality!`, '#ff6b6b');
+      return false;
+    }
+    this.gold -= cost;
+    this[slotKey] = AffixSys.upgradeQuality(target);
+    SFX.play('scroll');
+    showToast(`Upgraded ${this[slotKey].name} → ${this[slotKey].rarity}!`, this[slotKey].rarityColor || '#ffd13d');
+    return true;
+  },
+  isTimedDoorOpen(prevIdx) {
+    const idx = Math.max(0, Math.min(TIMED_DOOR_SECONDS.length - 1, prevIdx));
+    return this.time <= TIMED_DOOR_SECONDS[idx];
+  },
+  isStreakDoorOpen(prevIdx) {
+    const idx = Math.max(0, Math.min(KILL_DOOR_TARGETS.length - 1, prevIdx));
+    return this.bestStreak >= KILL_DOOR_TARGETS[idx] || (prevIdx === 1 && this.biomeBossHitless);
+  },
   speedMult() {
-    const haste = (player && player.hasteT > 0) ? 0.25 : 0;
-    return 1 + Math.min(0.35, (this.stats[0] - 1) * 0.04) + haste;
+    const haste = (player && player.hasteT > 0) ? 1.25 : 1.0;
+    const mutSpd = MutationSys.getSpeedMult();
+    return (1 + Math.min(0.35, (this.stats[0] - 1) * 0.04)) * haste * mutSpd;
   },
   cdMult() { return Math.max(0.45, 1 - (this.stats[2] - 1) * 0.05 - this.gh.swift_roots * 0.12); },
-  rollWeapon(tier, slot = '', minRarityIdx = 0) {
+  rollWeapon(tier, slot = '', minRarityIdx = 0, forceColorless = false) {
     const pool = Object.values(WEAPONS).filter((w) => !slot || w.slot === slot);
     const base = pool[Math.floor(Math.random() * pool.length)];
-    return AffixSys.rollItem(base, tier, minRarityIdx);
+    const bcTier = this.getBcConfig().tierBonus || 0;
+    let inst = AffixSys.rollItem(base, (tier || 1) + bcTier, minRarityIdx);
+    if (forceColorless) inst = AffixSys.makeColorless(inst);
+    return inst;
   },
-  rollSkill(tier, minRarityIdx = 0) {
+  rollSkill(tier, minRarityIdx = 0, forceColorless = false) {
     const pool = Object.values(SKILLS);
     const base = pool[Math.floor(Math.random() * pool.length)];
-    return AffixSys.rollItem(base, tier, minRarityIdx);
+    const bcTier = this.getBcConfig().tierBonus || 0;
+    let inst = AffixSys.rollItem(base, (tier || 1) + bcTier, minRarityIdx);
+    if (forceColorless) inst = AffixSys.makeColorless(inst);
+    return inst;
   },
   equip(item) {
     const copy = { ...item, affixes: [...(item.affixes || [])] };
-    if (copy.slot === 'primary') this.primary = copy;
-    else if (copy.slot === 'secondary') this.secondary = copy;
-    else {
-      if (this.skill1.id === copy.id) this.skill1 = copy;
+    if (copy.slot === 'primary') {
+      if (this.primary) this.backpack = { ...this.primary, affixes: [...(this.primary.affixes || [])] };
+      this.primary = copy;
+    } else if (copy.slot === 'secondary') {
+      if (this.secondary) this.backpack = { ...this.secondary, affixes: [...(this.secondary.affixes || [])] };
+      this.secondary = copy;
+    } else {
+      if (this.skill1 && this.skill1.id === copy.id) this.skill1 = copy;
       else { this.skill2 = this.skill1; this.skill1 = copy; }
     }
     const rTag = copy.rarity ? ` [${copy.rarity}]` : '';
@@ -1573,17 +1900,52 @@ const Run = {
     this.hp = Math.min(this.maxHp, this.hp + (this.maxHp - old) + 15);
     showToast(`${STAT_META[st].name} Scroll! (+1 ${STAT_META[st].short}, +${this.maxHp - old} Max HP)`, STAT_META[st].color);
   },
+  addCurrency(tri, gold) {
+    const bcMult = this.getBcConfig().cellMult || 1.0;
+    const adjTri = tri > 0 ? Math.round(tri * bcMult) : tri;
+    this.trichomes += adjTri;
+    this.gold += gold;
+  },
   takeDmg(amt) {
+    if (MutationSys.isBarrierActive()) {
+      showToast('SECOND WIND BARRIER ABSORBED HIT!', '#85e0ff');
+      if (player) addFloat(player.x, player.y - 34, 'BARRIER!', '#85e0ff', true);
+      return 0;
+    }
     this.streak = 0;
+    this.biomeBossHitless = false;
     if (this.curse > 0) {
       this.hp = 0; this.rallyHp = 0; this.curse = 0;
       showToast('CURSE CLAIMED YOU! (1-Hit Fatal)', '#f54275');
       return this.maxHp;
     }
-    const d = Math.max(1, amt);
+    const bcCfg = this.getBcConfig();
+    const malaiseDmgMult = (bcCfg.malaise && this.malaise >= 40) ? (1 + ((this.malaise - 40) / 60) * 0.25) : 1.0;
+    const d = Math.max(1, Math.round(amt * (bcCfg.dmgMult || 1.0) * (this.assist.enemyDmgMult || 1.0) * malaiseDmgMult));
     this.hp = Math.max(0, this.hp - d);
     this.rallyHp = Math.min(this.maxHp - this.hp, this.rallyHp + d * 0.72);
     this.rallyTimer = 3.2;
+    if (bcCfg.malaise) this.malaise = Math.min(100, this.malaise + 12);
+    if (this.hp > 0 && MutationSys.tryTriggerSecondWind(this.hp / Math.max(1, this.maxHp))) {
+      SFX.play('parry');
+      if (player) {
+        spawnRingVfx(player.x, player.y - 14, 54, '#85e0ff', 0.40, 4, true);
+        addFloat(player.x, player.y - 42, 'SECOND WIND!', '#85e0ff', true);
+      }
+      showToast('SECOND WIND! 4.0s Invulnerable Indica Barrier!', '#85e0ff');
+    }
+    if (this.hp <= 0 && this.assist.extraLife && !this._extraLifeUsed) {
+      this._extraLifeUsed = true;
+      this.hp = Math.round(this.maxHp * 0.5);
+      this.rallyHp = 0;
+      if (player) {
+        player.invuln = 2.0;
+        spawnRingVfx(player.x, player.y - 14, 62, '#6bf598', 0.45, 4.5, true);
+        addFloat(player.x, player.y - 42, 'EXTRA LIFE!', '#6bf598', true);
+      }
+      SFX.play('scroll');
+      showToast('ASSIST MODE: EXTRA LIFE ACTIVATED! (+50% HP)', '#6bf598');
+    }
     return d;
   },
   recoverRally(amt) {
@@ -1596,12 +1958,27 @@ const Run = {
     this.hp = Math.min(this.maxHp, this.hp + amt);
     this.rallyHp = Math.max(0, this.rallyHp - amt);
   },
-  registerKill() {
+  registerKill(isEliteOrBoss = false) {
     this.kills++; this.streak++;
     this.bestStreak = Math.max(this.bestStreak, this.streak);
     if (AffixSys.anyEquippedHas('kill_haste') && player) {
-      player.hasteT = 4.0;
+      player.hasteT = 2.5;
       burst(player.x, player.y - 12, '#fac73d', 8);
+    }
+    if (this.getBcConfig().malaise) {
+      this.malaise = Math.max(0, this.malaise - (isEliteOrBoss ? 18 : 2.5));
+    }
+    MutationSys.onKill();
+    if (MutationSys.has('root_leech')) {
+      const capHp = Math.round(this.maxHp * 0.60);
+      if (this.hp < capHp) {
+        const leech = Math.max(2, Math.round(this.maxHp * 0.03));
+        const actual = Math.min(capHp - this.hp, leech);
+        if (actual > 0) {
+          this.hp += actual;
+          if (player) addFloat(player.x, player.y - 34, `+${actual} HP`, '#d661c2', false);
+        }
+      }
     }
     if (this.curse > 0) {
       this.curse--;
@@ -1805,6 +2182,36 @@ function generateBiome(biomeIdx) {
   if (combatRooms.length) {
     const sr = combatRooms[Math.floor(Math.random() * combatRooms.length)];
     interactables.push({ kind: 'scroll', x: (sr.ox + ROOM_W / 2) * TILE, y: (sr.oy + 3) * TILE });
+
+    // Spawn 1-2 Dual-Stat Landrace Scrolls alongside regular Power Scrolls
+    const dualPairs = [[0, 1], [0, 2], [1, 2]];
+    const dualCount = Math.min(2, combatRooms.length);
+    for (let di = 0; di < dualCount; di++) {
+      const dr = combatRooms[(di * 2 + 1) % combatRooms.length];
+      const pair = dualPairs[Math.floor(Math.random() * dualPairs.length)];
+      interactables.push({
+        kind: 'dual_scroll',
+        x: (dr.ox + (di === 0 ? 7 : ROOM_W - 7)) * TILE,
+        y: (dr.oy + ROOM_H - 2) * TILE,
+        stats: pair,
+        label: `Dual-Stat Scroll (${STAT_META[pair[0]].short}/${STAT_META[pair[1]].short})`,
+      });
+    }
+
+    // Place 2 destructible glowing Secret Wall Runes per biome
+    const runeRewards = ['food', 'gold', 'trichome'];
+    for (let ri = 0; ri < 2; ri++) {
+      const rr = combatRooms[(ri + 1) % combatRooms.length] || combatRooms[0];
+      const sideX = ri === 0 ? (rr.ox + 2.5) * TILE : (rr.ox + ROOM_W - 2.5) * TILE;
+      const runeY = (rr.oy + ROOM_H - 2) * TILE - (ri === 0 ? 14 : 46);
+      interactables.push({
+        kind: 'wall_rune',
+        x: sideX,
+        y: runeY,
+        reward: runeRewards[(biomeIdx + ri) % runeRewards.length],
+        used: false,
+      });
+    }
   }
 
   // Budget enemy director
@@ -1825,30 +2232,59 @@ function generateBiome(biomeIdx) {
       }
     }
   }
-  return { biome: b, isGH: false, wTiles, hTiles, tiles, rooms, minX, minY, lights, doors, interactables, enemies, playerSpawn, bossSpawn, midBossSpawn };
+
+  // Promote 1-3 enemies to Elites (scaling with active Boss Cells)
+  const eliteTarget = Math.min(enemies.length, Run.getBcConfig().eliteCount || 1);
+  const eliteSkills = ['laser_cage', 'orbit_crystals', 'phase_blink'];
+  const candidates = enemies.filter((e) => e.def.behavior !== 'flying');
+  const pool = candidates.length >= eliteTarget ? candidates : enemies;
+  const usedIdx = new Set();
+  for (let ei = 0; ei < eliteTarget && usedIdx.size < pool.length; ei++) {
+    let pick = Math.floor(Math.random() * pool.length);
+    while (usedIdx.has(pick)) pick = (pick + 1) % pool.length;
+    usedIdx.add(pick);
+    const en = pool[pick];
+    en.isElite = true;
+    en.scaleMult = 1.22;
+    en.maxHp = Math.round(en.maxHp * 2.1);
+    en.hp = en.maxHp;
+    en.dmg = Math.round(en.dmg * 1.35);
+    en.eliteSkill = eliteSkills[ei % eliteSkills.length];
+    en.eliteSkillCd = 2.6 + Math.random() * 1.2;
+    en.orbitAngle = Math.random() * Math.PI * 2;
+    en.laserT = 0; en.laserWarn = 0; en.laserX = en.x; en.laserY = en.y;
+  }
+
+  return { biome: b, isGH: false, explorerRevealed: false, wTiles, hTiles, tiles, rooms, minX, minY, lights, doors, interactables, enemies, playerSpawn, bossSpawn, midBossSpawn };
 }
 
 function generateGreenhouse(nextIdx) {
-  const wTiles = 34, hTiles = 14, tiles = new Uint8Array(wTiles * hTiles);
+  const prevIdx = Math.max(0, nextIdx - 1);
+  const wTiles = 48, hTiles = 14, tiles = new Uint8Array(wTiles * hTiles);
   for (let x = 0; x < wTiles; x++) {
     tiles[x] = 1; tiles[wTiles + x] = 1;
     tiles[(hTiles - 2) * wTiles + x] = 1; tiles[(hTiles - 1) * wTiles + x] = 1;
   }
   for (let y = 0; y < hTiles; y++) { tiles[y * wTiles] = 1; tiles[y * wTiles + wTiles - 1] = 1; }
-  for (let x = 8; x < 26; x++) tiles[7 * wTiles + x] = 2;
+  for (let x = 10; x < 38; x++) tiles[7 * wTiles + x] = 2;
   const fy = (hTiles - 2) * TILE;
   const rooms = new Map([['0,0', { gx: 0, gy: 0, type: 'greenhouse', discovered: true, rect: { x: 0, y: 0, w: wTiles * TILE, h: hTiles * TILE } }]]);
-  const b = { id: 'emerald_triangle', name: 'The Global Greenhouse', region: 'Safe Passage', subtitle: 'Refill Elixir · Spend Trichomes · Claim Flawless Loot',
+  const b = { id: 'emerald_triangle', name: 'The Global Greenhouse', region: 'Safe Passage (Timer Paused)', subtitle: 'Timed & Streak Vaults · Fountain · Cultivator · Alchemist · Reforger',
     skyTop: '#0d241c', skyBot: '#1f402e', far: '#143024', mid: '#1a3b26', glow: '#73ff9e', spore: 'rgba(166,255,184,0.7)', style: 'redwoods' };
+  const timedSec = TIMED_DOOR_SECONDS[Math.min(prevIdx, TIMED_DOOR_SECONDS.length - 1)];
+  const streakReq = KILL_DOOR_TARGETS[Math.min(prevIdx, KILL_DOOR_TARGETS.length - 1)];
   return {
-    biome: b, isGH: true, wTiles, hTiles, tiles, rooms, minX: 0, minY: 0,
-    lights: [6, 14, 22, 29].map((tx) => ({ x: (tx + 0.5) * TILE, y: 4.5 * TILE, color: '#73ff9e' })),
+    biome: b, isGH: true, explorerRevealed: true, wTiles, hTiles, tiles, rooms, minX: 0, minY: 0,
+    lights: [6, 13, 20, 27, 34, 41].map((tx) => ({ x: (tx + 0.5) * TILE, y: 4.5 * TILE, color: '#73ff9e' })),
     doors: [], enemies: [], bossSpawn: null, midBossSpawn: null, playerSpawn: { x: 3.5 * TILE, y: fy },
     interactables: [
-      { kind: 'fountain', x: 8 * TILE, y: fy },
-      { kind: 'cultivator', x: 16 * TILE, y: fy },
-      { kind: 'streak_chest', x: 23 * TILE, y: fy, tier: nextIdx + 2, req: 10 },
-      { kind: 'next_biome_gate', x: 30 * TILE, y: fy, nextBiome: nextIdx },
+      { kind: 'timed_door', x: 8 * TILE, y: fy, prevIdx, limitSec: timedSec, tier: nextIdx + 2, used: false },
+      { kind: 'streak_door', x: 14 * TILE, y: fy, prevIdx, req: streakReq, tier: nextIdx + 2, used: false },
+      { kind: 'fountain', x: 20 * TILE, y: fy, used: false },
+      { kind: 'cultivator', x: 26 * TILE, y: fy },
+      { kind: 'alchemist', x: 32 * TILE, y: fy },
+      { kind: 'reforger', x: 38 * TILE, y: fy },
+      { kind: 'next_biome_gate', x: 44 * TILE, y: fy, nextBiome: nextIdx },
     ]
   };
 }
@@ -1919,8 +2355,15 @@ function updateMouseCanvas(e) {
 
 canvas.addEventListener('mousedown', (e) => {
   updateMouseCanvas(e);
-  if (modalOpen) return;
-  if (e.button === 0) justPressed['MouseLeft'] = true;
+  if (modalOpen || titleVisible) return;
+  if (e.button === 0) {
+    // Clickable 5th HUD slot ([B] Backpack: x=800..962, y=VIEW_H-92..VIEW_H-18)
+    if (level && player && mouseCanvas.x >= 800 && mouseCanvas.x <= 962 && mouseCanvas.y >= VIEW_H - 92 && mouseCanvas.y <= VIEW_H - 18) {
+      Run.swapBackpack();
+      return;
+    }
+    justPressed['MouseLeft'] = true;
+  }
   if (e.button === 2) justPressed['MouseRight'] = true;
 });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -1967,11 +2410,11 @@ function setPadVirtualKey(code, isDown) {
 function isNearInteractableOrGear() {
   if (!level || !player) return false;
   for (const pk of pickups) {
-    if (pk.kind === 'gear' && Math.hypot(pk.x - player.x, pk.y - player.y) < 30) return true;
+    if (pk.kind === 'gear' && Math.hypot(pk.x - player.x, pk.y - player.y) < 34) return true;
   }
   for (const it of level.interactables) {
-    if (it.used && ['scroll', 'chest', 'secret_chest', 'cursed_chest', 'streak_chest'].includes(it.kind)) continue;
-    if (Math.hypot(it.x - player.x, it.y - player.y) < 34) return true;
+    if (it.used && ['scroll', 'dual_scroll', 'chest', 'secret_chest', 'cursed_chest', 'streak_chest', 'timed_door', 'streak_door', 'wall_rune'].includes(it.kind)) continue;
+    if (Math.hypot(it.x - player.x, it.y - player.y) < 36) return true;
   }
   return false;
 }
@@ -2111,37 +2554,57 @@ function makePlayer(x, y) {
     atkT: 0, atkDur: 0.24, atkHit: false, combo: 0, comboReset: 0, atkBuf: 0,
     secCd: 0, parryT: 0, secFxT: 0, secFxColor: '#5ceb8a',
     s1Cd: 0, s2Cd: 0, invuln: 0.4, flash: 0, anim: 0,
+    squashX: 1, squashY: 1,
     afterimages: [], spikeCd: 0,
   };
 }
 
 function makeEnemy(id, x, y, diff) {
   const d = ENEMY_DEFS[id];
-  const mhp = Math.round(d.hp * diff);
+  const bcCfg = Run.getBcConfig();
+  const mhp = Math.round(d.hp * diff * (bcCfg.hpMult || 1.0));
   return {
     id, def: d, x, y, vx: 0, vy: 0, facing: -1, hp: mhp, maxHp: mhp,
     dmg: Math.round(d.dmg * (0.85 + diff * 0.25)),
-    state: 'patrol', stT: 0, cd: 0.4, patT: 1.5, flash: 0, stun: 0, root: 0, poison: 0, pTick: 0, anim: Math.random() * 5,
+    state: 'patrol', stT: 0, cd: 0.4, patT: 1.5, flash: 0, stun: 0, root: 0,
+    poison: 0, pTick: 0,
+    bleed: 0, bleedStacks: 0, bleedTick: 0,
+    burn: 0, burnTick: 0, oil: 0, blueFlameNotified: false,
+    slow: 0, shock: 0, shockTick: 0,
+    breachCd: 0, rollParryCd: 0,
+    isElite: false, scaleMult: 1.0, eliteSkill: null, eliteSkillCd: 0,
+    orbitAngle: 0, laserT: 0, laserWarn: 0, laserX: x, laserY: y,
+    anim: Math.random() * 5,
   };
 }
 
 function makeBoss(x, y, arenaRect = null) {
+  const bcCfg = Run.getBcConfig();
+  const mhp = Math.round(720 * (bcCfg.hpMult || 1.0));
   return {
     isMidBoss: false, name: 'THE BLIGHT EXTERMINATOR', sprite: 'boss_exterminator',
     x, y, floorY: y, homeX: x, homeY: y, arenaRect,
-    vx: 0, vy: 0, facing: -1, hp: 720, maxHp: 720,
-    active: false, phase: 1, state: 'idle', stT: 0, cd: 1.2, flash: 0, stun: 0, root: 0, poison: 0, pTick: 0, anim: 0,
+    vx: 0, vy: 0, facing: -1, hp: mhp, maxHp: mhp,
+    active: false, phase: 1, state: 'idle', stT: 0, cd: 1.2, flash: 0, stun: 0, root: 0,
+    poison: 0, pTick: 0, bleed: 0, bleedStacks: 0, bleedTick: 0,
+    burn: 0, burnTick: 0, oil: 0, blueFlameNotified: false,
+    slow: 0, shock: 0, shockTick: 0, breachCd: 0, anim: 0,
   };
 }
 
 function makeMidBoss(x, y, arenaRect = null) {
   const hoverY = y - 54;
+  const bcCfg = Run.getBcConfig();
+  const mhp = Math.round(480 * (bcCfg.hpMult || 1.0));
   return {
     isMidBoss: true, name: 'THE FUNGUS GNAT MATRIARCH', sprite: 'midboss_gnat',
     x, y: hoverY, floorY: y, homeX: x, homeY: hoverY, arenaRect,
-    vx: 0, vy: 0, diveVx: 0, diveVy: 0, facing: -1, hp: 480, maxHp: 480,
+    vx: 0, vy: 0, diveVx: 0, diveVy: 0, facing: -1, hp: mhp, maxHp: mhp,
     active: false, phase: 1, state: 'idle', stT: 0, cd: 1.05, barrageFx: 0,
-    flash: 0, stun: 0, root: 0, poison: 0, pTick: 0, anim: 0,
+    flash: 0, stun: 0, root: 0,
+    poison: 0, pTick: 0, bleed: 0, bleedStacks: 0, bleedTick: 0,
+    burn: 0, burnTick: 0, oil: 0, blueFlameNotified: false,
+    slow: 0, shock: 0, shockTick: 0, breachCd: 0, anim: 0,
   };
 }
 
@@ -2255,7 +2718,168 @@ function moveEntity(e, hw, h, dt, allowOneWay = true, ignoreDoors = false) {
   }
 }
 
-// === COMBAT HELPERS ===
+// === COMBAT HELPERS (v2.0 Elemental Synergies, Breach, Mutations, Wall Runes) ===
+function isNearDeployable() {
+  if (!player) return false;
+  for (const pr of projectiles) {
+    if ((pr.kind === 'turret' || pr.kind === 'trap') && Math.hypot(pr.x - player.x, pr.y - player.y) <= 140) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function applyStatus(en, status, stacks = 1) {
+  if (!en || en.hp <= 0) return;
+  if (status === 'poison') {
+    en.poison = Math.max(en.poison || 0, 4.2);
+    if (!en.pTick || en.pTick <= 0) en.pTick = 0.25;
+  } else if (status === 'bleed') {
+    en.bleed = 4.2;
+    en.bleedStacks = (en.bleedStacks || 0) + stacks;
+    if (!en.bleedTick || en.bleedTick <= 0) en.bleedTick = 0.45;
+    if (en.bleedStacks >= 5) {
+      en.bleedStacks = 0;
+      en.bleed = 0;
+      const hemDmg = Math.max(48, Math.round((en === boss ? 68 : 44) * Run.statMult(0)));
+      SFX.play('explosion');
+      spawnRingVfx(en.x, en.y - 16, 44, '#ff2e4d', 0.30, 3.8, true);
+      burst(en.x, en.y - 16, '#ff2e4d', 18);
+      addFloat(en.x, en.y - (en === boss ? 66 : 36), 'HEMORRHAGE!', '#ff3859', true);
+      hitEnemy(en, hemDmg, 0, -40, true, 0.35, false, null, true, true);
+    }
+  } else if (status === 'oil') {
+    en.oil = 6.0;
+    if (en.burn > 0 && !en.blueFlameNotified) {
+      en.blueFlameNotified = true;
+      spawnRingVfx(en.x, en.y - 16, 36, '#38b6ff', 0.28, 3.2, false);
+      addFloat(en.x, en.y - (en === boss ? 66 : 36), 'BLUE FLAME!', '#5ce1ff', true);
+    }
+  } else if (status === 'burn') {
+    en.burn = 4.2;
+    if (!en.burnTick || en.burnTick <= 0) en.burnTick = 0.38;
+    if (en.oil > 0 && !en.blueFlameNotified) {
+      en.blueFlameNotified = true;
+      spawnRingVfx(en.x, en.y - 16, 36, '#38b6ff', 0.28, 3.2, false);
+      addFloat(en.x, en.y - (en === boss ? 66 : 36), 'BLUE FLAME!', '#5ce1ff', true);
+    }
+  } else if (status === 'slow') {
+    en.slow = Math.max(en.slow || 0, 3.6);
+  } else if (status === 'shock') {
+    en.shock = 3.8;
+    if (!en.shockTick || en.shockTick <= 0) en.shockTick = 0.35;
+  }
+}
+
+function tickEntityStatuses(en, dt) {
+  if (!en || en.hp <= 0) return false;
+  const decay = (en === boss) ? 1.20 : 1.0; // Bosses decay statuses 20% faster
+  en.breachCd = Math.max(0, (en.breachCd || 0) - dt);
+  en.rollParryCd = Math.max(0, (en.rollParryCd || 0) - dt);
+  if (en.oil > 0) {
+    en.oil = Math.max(0, en.oil - dt * decay);
+    if (en.oil <= 0) en.blueFlameNotified = false;
+  }
+  if (en.slow > 0) {
+    en.slow = Math.max(0, en.slow - dt * decay);
+    if (Math.random() < 0.14) {
+      particles.push({ x: en.x + (Math.random() - 0.5) * 14, y: en.y - 8 - Math.random() * 14, vx: (Math.random() - 0.5) * 12, vy: 12, color: '#75e8ff', size: 1.5, life: 0.24, max: 0.24 });
+    }
+  }
+  if (en.poison > 0) {
+    en.poison = Math.max(0, en.poison - dt * decay);
+    en.pTick -= dt;
+    if (en.pTick <= 0) {
+      en.pTick = 0.55;
+      hitEnemy(en, Math.max(3, Math.round((en === boss ? 8 : 6) * Run.statMult(2))), 0, 0, false, 0, false, null, false, true);
+      if (en.hp <= 0 || (en === boss && !boss)) return false;
+    }
+  }
+  if (en.bleed > 0) {
+    en.bleed = Math.max(0, en.bleed - dt * decay);
+    en.bleedTick -= dt;
+    if (Math.random() < 0.16) {
+      particles.push({ x: en.x + (Math.random() - 0.5) * 12, y: en.y - 12, vx: (Math.random() - 0.5) * 18, vy: 28, color: '#ff3b56', size: 1.5, life: 0.22, max: 0.22 });
+    }
+    if (en.bleedTick <= 0) {
+      en.bleedTick = 0.55;
+      const bd = Math.max(3, Math.round((3 + (en.bleedStacks || 1) * 2) * Run.statMult(0)));
+      hitEnemy(en, bd, 0, 0, false, 0, false, null, false, true);
+      if (en.hp <= 0 || (en === boss && !boss)) return false;
+    }
+    if (en.bleed <= 0) en.bleedStacks = 0;
+  }
+  if (en.burn > 0) {
+    en.burn = Math.max(0, en.burn - dt * decay);
+    en.burnTick -= dt;
+    const isBlue = en.oil > 0;
+    if (Math.random() < 0.30) {
+      particles.push({
+        x: en.x + (Math.random() - 0.5) * 14, y: en.y - 10 - Math.random() * 14,
+        vx: (Math.random() - 0.5) * 18, vy: -32 - Math.random() * 24,
+        color: isBlue ? (Math.random() < 0.5 ? '#38b6ff' : '#9ef2ff') : (Math.random() < 0.5 ? '#ff7b24' : '#ffcf47'),
+        size: isBlue ? 2.1 : 1.7, life: 0.26, max: 0.26,
+      });
+    }
+    if (en.burnTick <= 0) {
+      en.burnTick = 0.50;
+      const baseFire = Math.max(4, Math.round((en === boss ? 9 : 7) * Run.statMult(2)));
+      const fireDmg = isBlue ? Math.round(baseFire * 1.40) : baseFire;
+      hitEnemy(en, fireDmg, 0, 0, false, 0, false, null, false, true);
+      if (en.hp <= 0 || (en === boss && !boss)) return false;
+    }
+    if (en.burn <= 0) en.blueFlameNotified = false;
+  }
+  if (en.shock > 0) {
+    en.shock = Math.max(0, en.shock - dt * decay);
+    en.shockTick -= dt;
+    if (en.shockTick <= 0) {
+      en.shockTick = 0.60;
+      const sdmg = Math.max(4, Math.round(7 * Run.statMult(2)));
+      hitEnemy(en, sdmg, 0, 0, false, 0, false, null, false, true);
+      if (en.hp <= 0 || (en === boss && !boss)) return false;
+      // Chain lightning arcs to up to 2 nearby enemies
+      const allTargets = [...level.enemies, ...(boss ? [boss] : [])];
+      let arcs = 0;
+      for (const other of allTargets) {
+        if (other !== en && other.hp > 0 && Math.hypot(other.x - en.x, other.y - en.y) <= 115) {
+          vfxList.push({ kind: 'lightning', x1: en.x, y1: en.y - 16, x2: other.x, y2: other.y - 16, color: '#8ab8ff', life: 0.20, dur: 0.20 });
+          hitEnemy(other, Math.max(3, Math.round(sdmg * 0.85)), 0, 0, false, 0, false, null, true, true);
+          if (++arcs >= 2) break;
+        }
+      }
+    }
+  }
+  return en.hp > 0;
+}
+
+function popWallRune(it) {
+  if (!it || it.used) return;
+  it.used = true;
+  SFX.play('scroll');
+  spawnRingVfx(it.x, it.y, 38, '#ffd94d', 0.30, 3.2, true);
+  burst(it.x, it.y, '#6bf598', 16);
+  if (it.reward === 'food') {
+    pickups.push({ kind: 'food', x: it.x, y: it.y, vx: (Math.random() - 0.5) * 40, vy: -120, t: 0 });
+    showToast('SECRET WALL RUNE UNCOVERED! (Herbal Food!)', '#6bf598');
+  } else if (it.reward === 'gold') {
+    spawnDrops(it.x, it.y, 0, 48, false);
+    showToast('SECRET WALL RUNE UNCOVERED! (+Gold Stash!)', '#ffd94d');
+  } else {
+    spawnDrops(it.x, it.y, 12, 15, false);
+    showToast('SECRET WALL RUNE UNCOVERED! (+12 Terpene Cells!)', '#61fae0');
+  }
+}
+
+function smashNearbyWallRunes(px, py, rad = 36) {
+  if (!level) return;
+  for (const it of level.interactables) {
+    if (it.kind === 'wall_rune' && !it.used && Math.hypot(it.x - px, it.y - py) <= rad) {
+      popWallRune(it);
+    }
+  }
+}
+
 function smashNearbyDoors(px, py, facing) {
   for (const d of doors) {
     if (!d.broken && Math.hypot(d.x - px, d.y - py) < 34) {
@@ -2270,38 +2894,97 @@ function smashNearbyDoors(px, py, facing) {
   }
 }
 
-function hitEnemy(en, dmg, kbx, kby, crit, stunDur, poison, sourceGear = null, isExplosion = false) {
+function hitEnemy(en, dmg, kbx, kby, crit, stunDur, poison, sourceGear = null, isExplosion = false, isDot = false) {
   if (!en || en.hp <= 0) return;
-  if (en.root > 0) dmg = Math.round(dmg * 1.35);
-  if (sourceGear) {
-    const synMult = AffixSys.getDamageMult(sourceGear, en.poison > 0, en.stun > 0, en.root > 0);
-    if (synMult > 1.0) dmg = Math.round(dmg * synMult);
-    if (AffixSys.hasAffix(sourceGear, 'apply_poison')) poison = true;
+  if (!isDot) {
+    if (en.root > 0) dmg = Math.round(dmg * 1.35);
+    if (sourceGear) {
+      const synMult = AffixSys.getDamageMult(
+        sourceGear,
+        en.poison > 0, en.stun > 0, en.root > 0,
+        en.bleed > 0, en.burn > 0, en.slow > 0
+      );
+      if (synMult > 1.0) dmg = Math.round(dmg * synMult);
+    }
+    const mutDmgMult = MutationSys.getDamageMult(isNearDeployable());
+    if (mutDmgMult > 1.0) dmg = Math.round(dmg * mutDmgMult);
+
+    // Frost Resin (Heart of Ice): hitting CC'd enemy reduces active skill cooldowns by 1.2s
+    if (MutationSys.has('frost_resin') && (en.stun > 0 || en.root > 0 || en.slow > 0) && player) {
+      player.s1Cd = Math.max(0, player.s1Cd - 1.2);
+      player.s2Cd = Math.max(0, player.s2Cd - 1.2);
+    }
   }
-  if (poison) { en.poison = 4.2; en.pTick = 0.25; }
+
+  if (poison) applyStatus(en, 'poison', 1);
+  if (!isDot && sourceGear) {
+    for (const st of AffixSys.getOnHitStatuses(sourceGear)) {
+      if (st !== 'poison' || !poison) applyStatus(en, st, 1);
+    }
+    if (en.hp <= 0) return; // Hemorrhage burst may have already slain target
+  }
+
   en.flash = 0.12;
   const heavy = en.def && en.def.behavior === 'heavy';
-  en.vx = kbx * (heavy ? 0.5 : (en === boss ? 0.2 : 1));
-  en.vy = kby * (en === boss ? 0.2 : 0.8);
-  if (stunDur > 0 && en !== boss) {
-    const eff = stunDur * (heavy ? 0.65 : 1);
-    if (eff >= 0.18) { en.stun = Math.max(en.stun, eff); if (en.state === 'windup') en.state = 'chase'; }
-  } else if (en === boss && stunDur >= 0.9) {
-    en.stun = Math.max(en.stun, 0.60);
+  if (!isDot) {
+    en.vx = kbx * (heavy ? 0.5 : (en === boss ? 0.2 : 1));
+    en.vy = kby * (en === boss ? 0.2 : 0.8);
+    if (stunDur > 0 && en !== boss) {
+      const eff = stunDur * (heavy ? 0.65 : 1);
+      if (eff >= 0.18) { en.stun = Math.max(en.stun, eff); if (en.state === 'windup') en.state = 'chase'; }
+    } else if (en === boss && stunDur >= 0.9) {
+      en.stun = Math.max(en.stun, 0.60);
+    }
+    // Breach Stagger on heavy hit exceeding stagger threshold!
+    if ((en.breachCd || 0) <= 0) {
+      const breachTh = en === boss ? (boss.isMidBoss ? en.maxHp * 0.10 : en.maxHp * 0.08) : en.maxHp * 0.28;
+      const isHeavyHit = crit || stunDur >= 0.5 || (sourceGear && sourceGear.attackTime >= 0.35) || dmg >= en.maxHp * 0.35;
+      if (dmg >= breachTh && isHeavyHit) {
+        en.breachCd = en === boss ? 4.5 : 2.5;
+        en.stun = Math.max(en.stun || 0, en === boss ? 0.75 : 1.15);
+        if (en.state && en.state.startsWith('windup')) {
+          en.state = en === boss ? (boss.isMidBoss ? 'hover' : 'chase') : 'chase';
+        }
+        spawnRingVfx(en.x, en.y - 16, 40, '#ffe047', 0.28, 3.2, false);
+        addFloat(en.x, en.y - (en === boss ? 68 : 38), 'BREACH!', '#ffe047', true);
+      }
+    }
   }
-  if (crit && sourceGear && AffixSys.hasAffix(sourceGear, 'crit_heal')) {
-    const ch = Math.max(3, Math.round(Run.maxHp * 0.03));
+
+  if (!isDot && crit && sourceGear && AffixSys.hasAffix(sourceGear, 'crit_heal')) {
+    const ch = 4;
     Run.heal(ch);
     addFloat(player.x, player.y - 38, `+${ch} HP`, '#f56b8f', false);
   }
-  SFX.play(crit ? 'crit' : 'hit');
+  if (!isDot) SFX.play(crit ? 'crit' : 'hit');
   en.hp -= dmg;
-  addFloat(en.x + (Math.random() - 0.5) * 10, en.y - (en === boss ? 54 : 26), crit ? `${dmg}!` : `${dmg}`, crit ? '#ffeb47' : '#ffffff', crit);
-  burst(en.x, en.y - 14, crit ? '#ffdf4d' : '#f24b59', crit ? 10 : 6);
+  addFloat(
+    en.x + (Math.random() - 0.5) * 10,
+    en.y - (en === boss ? 54 : 26),
+    crit ? `${dmg}!` : `${dmg}`,
+    crit ? '#ffeb47' : (isDot ? '#a8f5c8' : '#ffffff'),
+    crit
+  );
+  burst(en.x, en.y - 14, crit ? '#ffdf4d' : (isDot ? '#7aff9e' : '#f24b59'), crit ? 10 : (isDot ? 3 : 6));
+
+  // Cull the Blight (No Mercy) execute check
+  if (en.hp > 0) {
+    const exTh = MutationSys.getExecuteThreshold(en === boss);
+    if (exTh > 0 && en.hp / Math.max(1, en.maxHp) <= exTh) {
+      en.hp = 0;
+      SFX.play('crit');
+      spawnRingVfx(en.x, en.y - 16, 46, '#ff4769', 0.30, 3.5, true);
+      addFloat(en.x, en.y - (en === boss ? 68 : 38), 'EXECUTE!', '#ff4769', true);
+    }
+  }
+
   if (en.hp <= 0) {
-    Run.registerKill();
+    const wasPoisoned = en.poison > 0;
+    const wasElite = !!en.isElite;
+    Run.registerKill(en === boss || wasElite);
     const ex = en.x, ey = en.y;
     const shouldExplode = !isExplosion && ((sourceGear && AffixSys.hasAffix(sourceGear, 'explode_on_death')) || AffixSys.anyEquippedHas('explode_on_death'));
+
     if (en === boss) {
       SFX.play('explosion');
       cam.trauma = 0.85;
@@ -2311,23 +2994,48 @@ function hitEnemy(en, dmg, kbx, kby, crit, stunDur, poison, sourceGear = null, i
         spawnRingVfx(boss.x, boss.y - 18, 68, '#d975ff', 0.42, 4, true);
         burst(boss.x, boss.y - 18, '#ffd13d', 28);
         spawnDrops(dropX, dropY, 30, 180, true);
-        pickups.push({ kind: 'gear', x: dropX, y: dropY - 16, vx: (Math.random() - 0.5) * 45, vy: -155, gear: Run.rollWeapon(Run.biomeIdx + 2, '', 2), t: 0 });
+        pickups.push({ kind: 'gear', x: dropX, y: dropY - 16, vx: (Math.random() - 0.5) * 45, vy: -155, gear: Run.rollWeapon(Run.biomeIdx + 2, '', 2, true), t: 0 });
         showToast('FUNGUS GNAT MATRIARCH VANQUISHED! Greenhouse Portal Unlocked!', '#ffd13d');
         level.interactables.push({ kind: 'biome_exit', x: exitX, y: exitY });
         boss = null;
         syncDesiredMusic('kingston_docks');
       } else {
-        spawnDrops(boss.x, boss.y, 18, 200, true);
-        pickups.push({ kind: 'gear', x: boss.x, y: boss.y - 16, vx: (Math.random() - 0.5) * 40, vy: -155, gear: Run.rollWeapon(Run.biomeIdx + 2, '', 2), t: 0 });
-        showToast('THE BLIGHT EXTERMINATOR VANQUISHED! Claim the Golden Harvest!', '#ffe047');
+        spawnDrops(boss.x, boss.y, 24, 220, true);
+        pickups.push({ kind: 'gear', x: boss.x, y: boss.y - 16, vx: (Math.random() - 0.5) * 40, vy: -155, gear: Run.rollWeapon(Run.biomeIdx + 2, '', 2, true), t: 0 });
+        const unlocked = Run.unlockNextBossCell();
+        if (!unlocked) showToast('THE BLIGHT EXTERMINATOR VANQUISHED! Claim the Golden Harvest!', '#ffe047');
         level.interactables.push({ kind: 'victory_portal', x: boss.x, y: boss.y });
         boss = null;
         syncDesiredMusic('emerald_triangle');
       }
     } else {
-      spawnDrops(en.x, en.y, en.def.tri, en.def.gold, false);
+      if (wasElite) {
+        SFX.play('scroll');
+        spawnRingVfx(en.x, en.y - 16, 56, '#ffd13d', 0.36, 4.0, true);
+        burst(en.x, en.y - 16, '#ffd13d', 24);
+        spawnDrops(en.x, en.y, en.def.tri + 12, en.def.gold + 65, true);
+        const eliteGear = Math.random() < 0.7 ? Run.rollWeapon(Run.biomeIdx + 2, '', 2, true) : Run.rollSkill(Run.biomeIdx + 2, 2, true);
+        pickups.push({ kind: 'gear', x: en.x, y: en.y - 16, vx: (Math.random() - 0.5) * 45, vy: -155, gear: eliteGear, t: 0 });
+        showToast('ELITE VANQUISHED! Colorless Rare++ Gear Dropped!', '#ffe652');
+      } else {
+        spawnDrops(en.x, en.y, en.def.tri, en.def.gold, false);
+      }
       level.enemies = level.enemies.filter((x) => x !== en);
     }
+
+    // Poison Spread on death!
+    if (wasPoisoned) {
+      let spreadCnt = 0;
+      for (const other of [...level.enemies, ...(boss ? [boss] : [])]) {
+        if (other !== en && other.hp > 0 && Math.hypot(other.x - ex, other.y - ey) <= 78) {
+          applyStatus(other, 'poison', 1);
+          burst(other.x, other.y - 12, '#5ceb8a', 8);
+          spreadCnt++;
+        }
+      }
+      if (spreadCnt > 0) addFloat(ex, ey - 28, 'POISON SPREAD!', '#5ceb8a', false);
+    }
+
     if (shouldExplode) {
       SFX.play('explosion');
       spawnRingVfx(ex, ey - 12, 56, '#adfa52', 0.30, 3.5, false);
@@ -2344,46 +3052,61 @@ function hitEnemy(en, dmg, kbx, kby, crit, stunDur, poison, sourceGear = null, i
 
 function spawnDrops(x, y, tri, gold, isBoss) {
   if (AffixSys.anyEquippedHas('greed_harvest')) {
-    gold = Math.round(gold * 1.40);
-    tri = Math.round(tri * 1.25);
+    gold = Math.round(gold * 1.30);
+    tri = Math.round(tri * 1.30);
   }
-  const triGems = Math.min(10, Math.max(1, tri));
-  const baseTriAmt = Math.floor(tri / triGems);
-  let remTri = tri - baseTriAmt * triGems;
-  for (let i = 0; i < triGems; i++) {
-    const amt = baseTriAmt + (remTri-- > 0 ? 1 : 0);
-    if (amt > 0) pickups.push({ kind: 'trichome', x, y: y - 10, vx: (Math.random() - 0.5) * 125, vy: -110 - Math.random() * 75, amt, t: 0 });
+  const bcCellMult = Run.getBcConfig().cellMult || 1.0;
+  tri = Math.round(tri * bcCellMult);
+  if (tri > 0) {
+    const triGems = Math.min(10, Math.max(1, tri));
+    const baseTriAmt = Math.floor(tri / triGems);
+    let remTri = tri - baseTriAmt * triGems;
+    for (let i = 0; i < triGems; i++) {
+      const amt = baseTriAmt + (remTri-- > 0 ? 1 : 0);
+      if (amt > 0) pickups.push({ kind: 'trichome', x, y: y - 10, vx: (Math.random() - 0.5) * 125, vy: -110 - Math.random() * 75, amt, t: 0 });
+    }
   }
-  const coins = Math.min(8, Math.max(2, Math.floor(gold / 12)));
-  const baseGold = Math.floor(gold / coins);
-  let remGold = gold - baseGold * coins;
-  for (let i = 0; i < coins; i++) {
-    const amt = baseGold + (remGold-- > 0 ? 1 : 0);
-    if (amt > 0) pickups.push({ kind: 'gold', x, y: y - 10, vx: (Math.random() - 0.5) * 135, vy: -100 - Math.random() * 75, amt, t: 0 });
+  if (gold > 0) {
+    const coins = Math.min(8, Math.max(2, Math.floor(gold / 12)));
+    const baseGold = Math.floor(gold / coins);
+    let remGold = gold - baseGold * coins;
+    for (let i = 0; i < coins; i++) {
+      const amt = baseGold + (remGold-- > 0 ? 1 : 0);
+      if (amt > 0) pickups.push({ kind: 'gold', x, y: y - 10, vx: (Math.random() - 0.5) * 135, vy: -100 - Math.random() * 75, amt, t: 0 });
+    }
   }
   if (isBoss || Math.random() < 0.15) pickups.push({ kind: 'food', x, y: y - 12, vx: (Math.random() - 0.5) * 70, vy: -130, t: 0 });
   if (!isBoss && Math.random() < 0.14) pickups.push({ kind: 'gear', x, y: y - 14, vx: (Math.random() - 0.5) * 60, vy: -140, gear: Run.rollWeapon(Run.biomeIdx + 2), t: 0 });
 }
 
-function spawnChestLoot(x, y, tier, bonus, minRarityIdx = 0) {
-  const gear = Math.random() < 0.65 ? Run.rollWeapon(tier, '', minRarityIdx) : Run.rollSkill(tier, minRarityIdx);
+function spawnChestLoot(x, y, tier, bonus, minRarityIdx = 0, forceColorless = false) {
+  const gear = Math.random() < 0.65 ? Run.rollWeapon(tier, '', minRarityIdx, forceColorless) : Run.rollSkill(tier, minRarityIdx, forceColorless);
   pickups.push({ kind: 'gear', x, y: y - 14, vx: (Math.random() - 0.5) * 40, vy: -145, gear, t: 0 });
   spawnDrops(x, y, bonus ? 10 : 4, bonus ? 85 : 40, false);
 }
 
-function onParrySuccess(atX, atY, attacker) {
+function onParrySuccess(atX, atY, attacker, shieldGear = null) {
+  const sGear = shieldGear || Run.secondary;
   SFX.play('parry');
   player.parryT = 0; player.secCd = 0.05; player.invuln = 0.36;
   Run.heal(8);
   hitstop = 0.075; cam.trauma = Math.min(1, cam.trauma + 0.45);
   burst(atX, atY, '#d9a6ff', 16);
   spawnRingVfx(atX, atY, 34, '#e0b8ff', 0.24, 3, false);
-  addFloat(player.x, player.y - 34, 'PARRY!', '#d9a6ff', true);
-  if (attacker) {
-    const pdmg = Run.gearDmg(Run.secondary);
-    hitEnemy(attacker, pdmg, player.facing * 190, -110, true, 1.5, false, Run.secondary);
+  addFloat(player.x, player.y - 34, shieldGear ? 'ROLL PARRY!' : 'PARRY!', '#d9a6ff', true);
+  // Counter-Strain mutation: +10% Max HP & -3.0s skill CDR
+  if (MutationSys.has('counter_strain')) {
+    const csHeal = Math.max(4, Math.round(Run.maxHp * 0.10));
+    Run.heal(csHeal);
+    player.s1Cd = Math.max(0, player.s1Cd - 3.0);
+    player.s2Cd = Math.max(0, player.s2Cd - 3.0);
+    addFloat(player.x, player.y - 50, `+${csHeal} HP · -3s CD`, '#a385fa', false);
   }
-  if (AffixSys.anyEquippedHas('parry_nova')) {
+  if (attacker) {
+    const pdmg = Run.gearDmg(sGear);
+    hitEnemy(attacker, pdmg, player.facing * 190, -110, true, 1.5, false, sGear);
+  }
+  if (AffixSys.anyEquippedHas('parry_nova') || AffixSys.hasAffix(sGear, 'parry_nova')) {
     SFX.play('explosion');
     spawnRingVfx(player.x, player.y - 14, 92, '#9ec7ff', 0.38, 4.5, true);
     burst(player.x, player.y - 14, '#c79eff', 22);
@@ -2391,7 +3114,8 @@ function onParrySuccess(atX, atY, attacker) {
     const ndmg = Math.round(32 * Run.statMult(1));
     for (const en of [...level.enemies, ...(boss ? [boss] : [])]) {
       if (Math.hypot(en.x - player.x, en.y - player.y) <= 92) {
-        hitEnemy(en, ndmg, (Math.sign(en.x - player.x) || player.facing) * 185, -120, true, 1.6, false, Run.secondary);
+        applyStatus(en, 'slow', 1);
+        hitEnemy(en, ndmg, (Math.sign(en.x - player.x) || player.facing) * 185, -120, true, 1.6, false, sGear);
       }
     }
   }
@@ -2399,8 +3123,18 @@ function onParrySuccess(atX, atY, attacker) {
 
 function damagePlayer(amt, kbx, kby, attacker) {
   if (player.parryT > 0) { onParrySuccess(player.x + player.facing * 12, player.y - 14, attacker); return; }
+  // Resin Shell (Armadillopack): dodge-rolling with a shield in Backpack parries melee attacks!
+  if (player.rolling && MutationSys.has('resin_shell') && Run.hasShieldInBackpack()) {
+    onParrySuccess(player.x + player.facing * 12, player.y - 14, attacker, Run.backpack);
+    return;
+  }
   if (player.rolling || player.invuln > 0 || Run.hp <= 0) return;
   const dealt = Run.takeDmg(amt);
+  if (dealt <= 0) {
+    player.invuln = 0.25;
+    SFX.play('parry');
+    return;
+  }
   player.invuln = 0.68; player.flash = 0.16; player.vx = kbx; player.vy = kby;
   SFX.play('hurt'); hitstop = 0.055; cam.trauma = Math.min(1, cam.trauma + 0.55);
   burst(player.x, player.y - 14, '#ff4d5a', 14);
@@ -2412,6 +3146,10 @@ function damagePlayer(amt, kbx, kby, attacker) {
 function updatePlayer(dt) {
   const p = player;
   p.anim += dt;
+  // Smooth Hero Squash-and-Stretch spring return
+  p.squashX += (1 - p.squashX) * Math.min(1, dt * 14);
+  p.squashY += (1 - p.squashY) * Math.min(1, dt * 14);
+
   if (Run.rallyHp > 0) {
     Run.rallyTimer -= dt;
     if (Run.rallyTimer <= 0) Run.rallyHp = Math.max(0, Run.rallyHp - 35 * dt);
@@ -2432,18 +3170,43 @@ function updatePlayer(dt) {
   p.dropT = Math.max(0, p.dropT - dt);
   p.spikeCd = Math.max(0, p.spikeCd - dt);
   if (p.comboReset > 0) { p.comboReset -= dt; if (p.comboReset <= 0) p.combo = 0; }
-  if (p.hasteT > 0 && Math.random() < 0.3) {
-    particles.push({ x: p.x - p.facing * 6, y: p.y - 6 - Math.random() * 14, vx: -p.facing * 35, vy: -12, color: '#fac73d', size: 1.4, life: 0.18, max: 0.18 });
+  if ((p.hasteT > 0 || MutationSys.runnerTimer > 0) && Math.random() < 0.35) {
+    particles.push({
+      x: p.x - p.facing * 6, y: p.y - 6 - Math.random() * 14,
+      vx: -p.facing * 35, vy: -12,
+      color: MutationSys.runnerTimer > 0 ? '#ffe566' : '#fac73d',
+      size: 1.5, life: 0.18, max: 0.18,
+    });
   }
 
   p.afterimages = p.afterimages.filter((a) => { a.a -= dt * 2.8; return a.a > 0.02; });
 
-  // Flask heal
+  // Backpack Swap [B]
+  if (actJust(['KeyB'])) {
+    Run.swapBackpack();
+  }
+
+  // Gear Recycle [G]
+  if (actJust(['KeyG'])) {
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const pk = pickups[i];
+      if (pk.kind === 'gear' && Math.hypot(pk.x - p.x, pk.y - p.y) < 36) {
+        const gVal = Run.recycleItem(pk.gear);
+        addFloat(pk.x, pk.y - 16, `+${gVal}g RECYCLED`, '#ffd94a', true);
+        burst(pk.x, pk.y - 10, '#ffd94a', 14);
+        pickups.splice(i, 1);
+        break;
+      }
+    }
+  }
+
+  // Flask heal [H]
   if (actJust(['KeyH', 'KeyR'])) {
     if (Run.flask > 0 && Run.hp < Run.maxHp) {
       Run.flask--;
       const amt = Math.round(Run.maxHp * 0.6);
       Run.heal(amt);
+      if (Run.getBcConfig().malaise) Run.malaise = Math.max(0, Run.malaise - 35);
       SFX.play('heal');
       burst(p.x, p.y - 16, '#66ff94', 16);
       showToast(`Elixir Flask +${amt} HP`, '#66ff94');
@@ -2456,6 +3219,7 @@ function updatePlayer(dt) {
     if (dir !== 0) p.facing = dir;
     p.rolling = true; p.slamming = false; p.atkT = 0;
     p.rollT = 0.28; p.rollCd = 0.36 * Run.cdMult(); p.postRollCrit = 1.25;
+    p.squashX = 1.22; p.squashY = 0.80;
     SFX.play('roll'); burst(p.x, p.y - 10, '#8f62f5', 6);
     if (AffixSys.anyEquippedHas('roll_cloud')) {
       projectiles.push({
@@ -2464,12 +3228,32 @@ function updatePlayer(dt) {
         color: '#59e0b8', life: 3.2, maxLife: 3.2, t: 0,
       });
     }
+    // Spore Caltrops mutation: drop sticky slowing resin caltrops on dodge roll!
+    if (MutationSys.has('spore_caltrops')) {
+      const calDmg = Math.max(8, Math.round(14 * Run.statMult(2)));
+      for (let ci = 0; ci < 3; ci++) {
+        projectiles.push({
+          kind: 'caltrop', fromPlayer: true,
+          x: p.x - p.facing * (ci * 9), y: p.y - 2,
+          dmg: calDmg, color: '#52e085', life: 7.0, t: 0,
+        });
+      }
+    }
   }
 
   if (p.rolling) {
     p.rollT -= dt;
     p.afterimages.push({ x: p.x, y: p.y, a: 0.55 });
     smashNearbyDoors(p.x, p.y, p.facing);
+    // Resin Shell (Armadillopack): rolling through a winding-up enemy parries them!
+    if (MutationSys.has('resin_shell') && Run.hasShieldInBackpack()) {
+      for (const en of [...level.enemies, ...(boss ? [boss] : [])]) {
+        if (en.state && en.state.startsWith('windup') && (en.rollParryCd || 0) <= 0 && Math.hypot(en.x - p.x, en.y - p.y) < 30) {
+          en.rollParryCd = 0.7;
+          onParrySuccess(en.x, en.y - 14, en, Run.backpack);
+        }
+      }
+    }
     if (p.rollT <= 0) p.rolling = false;
   }
 
@@ -2479,6 +3263,7 @@ function updatePlayer(dt) {
       if (p.onFloor) { p.dropT = 0.22; p.y += 3; p.vy = 70; }
       else if (!p.slamming && !p.rolling) {
         p.slamming = true; p.slamY = p.y; p.atkT = 0; p.vx = 0; p.vy = 510;
+        p.squashX = 0.72; p.squashY = 1.32;
         SFX.play('heavy_slash');
       }
     } else {
@@ -2537,6 +3322,7 @@ function updatePlayer(dt) {
 
   if (p.onFloor) {
     if (p.slamming) finishSlam();
+    else if (!wasFloor) { p.squashX = 1.26; p.squashY = 0.76; }
     p.coyote = 0.12; p.jumps = 2; p.wallEnergy = 0.34;
   } else if (wasFloor && p.vy >= 0) {
     p.coyote = 0.12;
@@ -2556,12 +3342,14 @@ function updatePlayer(dt) {
   if (p.jumpBuf > 0 && !p.rolling && !p.slamming) {
     if (p.coyote > 0) {
       p.vy = -315; p.coyote = 0; p.jumpBuf = 0; p.jumps = 1;
+      p.squashX = 0.78; p.squashY = 1.26;
       SFX.play('jump'); burst(p.x, p.y, '#c8e6cf', 5);
     } else if (p.onWall !== 0) {
       p.vx = -p.onWall * spd * 1.15; p.vy = -295; p.facing = -p.onWall;
-      p.jumpBuf = 0; p.jumps = 1; SFX.play('jump');
+      p.jumpBuf = 0; p.jumps = 1; p.squashX = 0.78; p.squashY = 1.24; SFX.play('jump');
     } else if (p.jumps > 0) {
       p.vy = -285; p.jumps--; p.jumpBuf = 0;
+      p.squashX = 0.76; p.squashY = 1.28;
       SFX.play('double_jump'); burst(p.x, p.y, '#70fa9a', 8);
     }
   }
@@ -2572,14 +3360,28 @@ function updatePlayer(dt) {
     damagePlayer(15, -p.facing * 140, -210, null);
   }
 
-  // Room discovery
+  // Room discovery + Explorer's Instinct (>= 80% rooms reveals full minimap!)
+  let newlyDiscovered = false;
   for (const r of level.rooms.values()) {
     if (p.x >= r.rect.x && p.x <= r.rect.x + r.rect.w && p.y >= r.rect.y && p.y <= r.rect.y + r.rect.h) {
-      if (!r.discovered && r.type === 'secret_vault') {
-        showToast('SECRET LORE VAULT DISCOVERED!', '#38f2e6');
-        SFX.play('scroll');
+      if (!r.discovered) {
+        r.discovered = true;
+        newlyDiscovered = true;
+        if (r.type === 'secret_vault') {
+          showToast('SECRET LORE VAULT DISCOVERED!', '#38f2e6');
+          SFX.play('scroll');
+        }
       }
-      r.discovered = true;
+    }
+  }
+  if (newlyDiscovered && !level.isGH && !level.explorerRevealed && level.rooms.size > 1) {
+    let disc = 0;
+    for (const r of level.rooms.values()) if (r.discovered) disc++;
+    if (disc / level.rooms.size >= 0.80) {
+      level.explorerRevealed = true;
+      for (const r of level.rooms.values()) r.discovered = true;
+      SFX.play('scroll');
+      showBanner("EXPLORER'S INSTINCT!", 'Full Biome Map & Hidden Rooms Revealed!');
     }
   }
 
@@ -2587,7 +3389,7 @@ function updatePlayer(dt) {
   if (actJust(['KeyF', 'ArrowUp'])) {
     for (let i = pickups.length - 1; i >= 0; i--) {
       const pk = pickups[i];
-      if (pk.kind === 'gear' && Math.hypot(pk.x - p.x, pk.y - p.y) < 30) {
+      if (pk.kind === 'gear' && Math.hypot(pk.x - p.x, pk.y - p.y) < 34) {
         Run.equip(pk.gear); SFX.play('scroll'); pickups.splice(i, 1); return;
       }
     }
@@ -2662,6 +3464,7 @@ function performMeleeHit() {
   const w = Run.primary, base = Run.gearDmg(w);
   spawnWeaponSwingVfx(w);
   const hx = player.x + player.facing * (w.range * 0.55), hy = player.y - 13;
+  smashNearbyWallRunes(hx, hy, w.range + 14);
   const targets = [...level.enemies, ...(boss ? [boss] : [])];
   let hitAny = false;
   for (const en of targets) {
@@ -2671,8 +3474,10 @@ function performMeleeHit() {
       if (w.comboCrit === player.combo) crit = true;
       if (w.critAfterRoll && player.postRollCrit > 0) crit = true;
       if (w.critStun && en.stun > 0) crit = true;
-      if (w.critPoison && en.poison > 0) crit = true;
+      if (w.critPoison && (en.poison > 0 || en.burn > 0)) crit = true;
       const dmg = Math.round(base * (crit ? w.critMult : 1));
+      MutationSys.onMeleeHit();
+      if (MutationSys.has('serrated_trim')) applyStatus(en, 'bleed', 1);
       hitEnemy(en, dmg, player.facing * w.kb, -85, crit, w.stun || 0.2, !!w.poison, w);
       Run.recoverRally(dmg * 0.26);
       hitAny = true;
@@ -2683,6 +3488,7 @@ function performMeleeHit() {
 
 function finishSlam() {
   player.slamming = false;
+  player.squashX = 1.42; player.squashY = 0.64;
   const drop = Math.max(0, player.y - player.slamY);
   SFX.play('slam'); cam.trauma = Math.min(1, cam.trauma + 0.55);
   burst(player.x, player.y, '#ffd147', 18);
@@ -2694,6 +3500,7 @@ function finishSlam() {
     }
   }
   smashNearbyDoors(player.x, player.y, player.facing);
+  smashNearbyWallRunes(player.x, player.y - 10, 56);
 }
 
 function useSecondary() {
@@ -2706,7 +3513,7 @@ function useSecondary() {
       if (!pr.fromPlayer && pr.kind === 'bolt' && Math.hypot(pr.x - (player.x + player.facing * 12), pr.y - (player.y - 14)) <= 32) {
         pr.fromPlayer = true; pr.vx = -pr.vx * 1.75; pr.vy = -pr.vy * 1.75;
         pr.dmg = Math.max(pr.dmg * 2, Run.gearDmg(w) * 2); pr.color = '#d9a6ff'; pr.life = 2.0; pr.gear = w;
-        onParrySuccess(pr.x, pr.y, null);
+        onParrySuccess(pr.x, pr.y, null, w);
       }
     }
   } else {
@@ -2752,9 +3559,11 @@ function castSkill(sk, slot) {
 }
 
 function triggerInteractable(it) {
-  if (it.used && ['scroll', 'chest', 'secret_chest', 'cursed_chest', 'streak_chest'].includes(it.kind)) return;
+  if (it.used && ['scroll', 'dual_scroll', 'chest', 'secret_chest', 'cursed_chest', 'streak_chest', 'timed_door', 'streak_door', 'wall_rune'].includes(it.kind)) return;
   switch (it.kind) {
-    case 'scroll': it.used = true; SFX.play('scroll'); openScrollModal(); break;
+    case 'scroll': it.used = true; SFX.play('scroll'); openScrollModal([0, 1, 2], false); break;
+    case 'dual_scroll': it.used = true; SFX.play('scroll'); openScrollModal(it.stats || [0, 1], true); break;
+    case 'wall_rune': popWallRune(it); break;
     case 'chest': it.used = true; SFX.play('scroll'); spawnChestLoot(it.x, it.y, it.tier, false, 0); break;
     case 'secret_chest':
       it.used = true; SFX.play('scroll');
@@ -2767,7 +3576,7 @@ function triggerInteractable(it) {
       showLoreBanner(it.title || 'LANDRACE LORE TABLET', it.loreText || '');
       if (!it.read) {
         it.read = true;
-        Run.trichomes += 10; Run.gold += 35;
+        Run.addCurrency(10, 35);
         burst(it.x, it.y - 18, '#38f2e6', 18);
         showToast('Heritage Lore Deciphered! (+10 Cells, +35 Gold)', '#38f2e6');
       }
@@ -2775,7 +3584,36 @@ function triggerInteractable(it) {
     case 'cursed_chest':
       it.used = true; SFX.play('boss_roar'); Run.curse += 5;
       showToast('CURSED! Kill 5 foes without getting hit!', '#f552d9');
-      spawnChestLoot(it.x, it.y, it.tier + 1, true, 2); openScrollModal(); break;
+      spawnChestLoot(it.x, it.y, it.tier + 1, true, 2, true); openScrollModal([0, 1, 2], false); break;
+    case 'timed_door': {
+      const open = Run.isTimedDoorOpen(it.prevIdx);
+      if (!open) {
+        SFX.play('hurt');
+        const lm = Math.floor(it.limitSec / 60), ls = String(it.limitSec % 60).padStart(2, '0');
+        showToast(`Timed Vault Sealed! Needed ≤ ${lm}:${ls}`, '#f58c59');
+        return;
+      }
+      it.used = true; SFX.play('scroll');
+      spawnRingVfx(it.x, it.y - 22, 52, '#5ce1ff', 0.38, 4.0, true);
+      spawnDrops(it.x, it.y, 18, 110, false);
+      pickups.push({ kind: 'gear', x: it.x, y: it.y - 16, vx: (Math.random() - 0.5) * 40, vy: -150, gear: Run.rollWeapon(it.tier + 1, '', 2, true), t: 0 });
+      showToast('TIMED VAULT OPENED! (+Cells, Gold & Colorless Weapon!)', '#5ce1ff');
+      break;
+    }
+    case 'streak_door': {
+      const open = Run.isStreakDoorOpen(it.prevIdx);
+      if (!open) {
+        SFX.play('hurt');
+        showToast(`Flawless Vault Sealed! Need ${it.req} kill streak (Best: ${Run.bestStreak})`, '#f58c59');
+        return;
+      }
+      it.used = true; SFX.play('scroll');
+      spawnRingVfx(it.x, it.y - 22, 52, '#ffe047', 0.38, 4.0, true);
+      spawnDrops(it.x, it.y, 20, 120, false);
+      pickups.push({ kind: 'gear', x: it.x, y: it.y - 16, vx: (Math.random() - 0.5) * 40, vy: -150, gear: Run.rollWeapon(it.tier + 1, '', 2, true), t: 0 });
+      showToast('FLAWLESS KILL-STREAK VAULT OPENED! (+Cells, Gold & Colorless Weapon!)', '#ffe047');
+      break;
+    }
     case 'streak_chest':
       if (Run.bestStreak < it.req) { SFX.play('hurt'); showToast(`Locked! Need ${it.req} flawless kills (Best: ${Run.bestStreak})`, '#f58c59'); return; }
       it.used = true; SFX.play('scroll'); showToast('Flawless Harvest Claimed!', '#ffe047');
@@ -2787,16 +3625,34 @@ function triggerInteractable(it) {
       player.x = next.x; player.y = next.y - 2; cam.x = player.x; cam.y = player.y;
       SFX.play('teleport'); showToast(`Warped to ${next.label}`, '#66f0ff'); break;
     }
-    case 'shop': SFX.play('ui_click'); openShopModal(it.tier); break;
+    case 'shop': SFX.play('ui_click'); openShopModal(it); break;
     case 'cultivator': SFX.play('ui_click'); openCultivatorModal(); break;
-    case 'fountain':
-      SFX.play('heal'); Run.flask = Run.flaskMax; Run.hp = Run.maxHp; Run.rallyHp = 0;
-      burst(it.x, it.y - 26, '#52fab8', 22);
-      spawnRingVfx(it.x, it.y - 22, 42, '#52fab8', 0.36, 3.0, false);
-      showToast('Elixir Flask Refilled & Full HP!', '#66ff9e'); break;
+    case 'alchemist': SFX.play('ui_click'); openMutationsModal(); break;
+    case 'reforger': SFX.play('ui_click'); openReforgerModal(); break;
+    case 'fountain': {
+      const mode = Run.getBcConfig().fountain;
+      if (mode === 'full') {
+        SFX.play('heal'); Run.flask = Run.flaskMax; Run.hp = Run.maxHp; Run.rallyHp = 0;
+        burst(it.x, it.y - 26, '#52fab8', 22);
+        spawnRingVfx(it.x, it.y - 22, 42, '#52fab8', 0.36, 3.0, false);
+        showToast('0 BC Fountain: Elixir Flask Refilled & Full HP!', '#66ff9e');
+      } else if (mode === 'single_charge') {
+        if (it.used) { SFX.play('hurt'); showToast('1 BC Fountain charge already claimed!', '#94a3b8'); return; }
+        it.used = true; SFX.play('heal');
+        Run.flask = Math.min(Run.flaskMax, Run.flask + 1);
+        Run.heal(Math.round(Run.maxHp * 0.35));
+        burst(it.x, it.y - 26, '#66d9ff', 18);
+        spawnRingVfx(it.x, it.y - 22, 38, '#66d9ff', 0.34, 3.0, false);
+        showToast('1 BC Fountain: +1 Flask Charge & +35% HP!', '#66d9ff');
+      } else {
+        SFX.play('hurt');
+        showToast(`${Run.activeBossCells} BC Difficulty: Elixir Fountain is dry!`, '#ff6b78');
+      }
+      break;
+    }
     case 'biome_exit':
       SFX.play('teleport');
-      showLoadingTransition('SAFE PASSAGE', 'THE GLOBAL GREENHOUSE', 'Refill Elixir · Spend Trichomes · Claim Flawless Loot', () => {
+      showLoadingTransition('SAFE PASSAGE (TIMER PAUSED)', 'THE GLOBAL GREENHOUSE', 'Vaults · Fountain · Cultivator · Alchemist · Reforger', () => {
         Run.inGreenhouse = true;
         loadLevel(generateGreenhouse(Math.min(Run.biomeIdx + 1, BIOMES.length - 1)));
         document.getElementById('biomeJump').value = 'greenhouse';
@@ -2805,7 +3661,7 @@ function triggerInteractable(it) {
       const nb = BIOMES[it.nextBiome];
       SFX.play('teleport');
       showLoadingTransition('TRAVELING TO BIOME', nb.name.toUpperCase(), `${nb.region} — ${nb.subtitle}`, () => {
-        Run.biomeIdx = it.nextBiome; Run.inGreenhouse = false; Run.bestStreak = 0; Run.streak = 0;
+        Run.biomeIdx = it.nextBiome; Run.inGreenhouse = false; Run.bestStreak = 0; Run.streak = 0; Run.biomeBossHitless = true;
         loadLevel(generateBiome(it.nextBiome));
         document.getElementById('biomeJump').value = String(it.nextBiome);
       }); break;
@@ -2817,19 +3673,81 @@ function triggerInteractable(it) {
 
 // === ENEMIES, BOSS / MID-BOSS, PROJECTILES & PICKUPS UPDATE ===
 function updateEnemies(dt) {
+  const bcCfg = Run.getBcConfig();
+  const malaiseSpdMult = (bcCfg.malaise && Run.malaise >= 40) ? (1 + ((Run.malaise - 40) / 60) * 0.30) : 1.0;
+
   for (const en of [...level.enemies]) {
-    en.anim += dt; en.flash = Math.max(0, en.flash - dt); en.cd = Math.max(0, en.cd - dt); en.root = Math.max(0, en.root - dt);
-    if (en.poison > 0) {
-      en.poison -= dt; en.pTick -= dt;
-      if (en.pTick <= 0) { en.pTick = 0.55; hitEnemy(en, Math.max(3, Math.round(6 * Run.statMult(2))), 0, 0, false, 0, false, null); if (en.hp <= 0) continue; }
-    }
+    en.anim += dt;
+    en.flash = Math.max(0, en.flash - dt);
+    en.root = Math.max(0, en.root - dt);
+    if (!tickEntityStatuses(en, dt)) continue;
+
+    const slowMult = en.slow > 0 ? 0.55 : 1.0; // Frost/Slow: -45% movement & attack rate
+    const rateDt = dt * slowMult * malaiseSpdMult;
+    en.cd = Math.max(0, en.cd - rateDt);
+
     const flying = en.def.behavior === 'flying';
     if (!flying) en.vy = Math.min(en.vy + 880 * dt, 440);
     if (en.stun > 0) {
       en.stun -= dt; en.vx *= 0.84; moveEntity(en, en.def.w * 0.4, en.def.h, dt, true, false); continue;
     }
+
     const dx = player.x - en.x, dy = player.y - en.y, dist = Math.hypot(dx, dy);
-    const spd = en.root > 0 ? 0 : en.def.spd;
+
+    // Elite signature skills: laser_cage, orbit_crystals, phase_blink
+    if (en.isElite && dist < 240) {
+      if (en.eliteSkill === 'orbit_crystals') {
+        en.orbitAngle = (en.orbitAngle || 0) + dt * 3.1 * slowMult;
+        for (let ci = 0; ci < 3; ci++) {
+          const ang = en.orbitAngle + (ci * Math.PI * 2) / 3;
+          const cx = en.x + Math.cos(ang) * 34;
+          const cy = en.y - 16 + Math.sin(ang) * 26;
+          if (Math.hypot(player.x - cx, (player.y - 14) - cy) < 13) {
+            damagePlayer(Math.round(en.dmg * 0.75), Math.sign(player.x - cx || 1) * 140, -100, en);
+          }
+        }
+      } else if (en.eliteSkill === 'laser_cage') {
+        en.eliteSkillCd = Math.max(0, (en.eliteSkillCd || 0) - rateDt);
+        if (en.laserWarn > 0) {
+          en.laserWarn -= dt;
+          if (en.laserWarn <= 0) {
+            en.laserT = 0.75;
+            SFX.play('explosion');
+            spawnRingVfx(en.laserX, en.laserY - 14, 34, '#ff4d6d', 0.25, 3, false);
+          }
+        } else if (en.laserT > 0) {
+          en.laserT -= dt;
+          const nearVert = Math.abs(player.x - (en.laserX - 36)) < 8 || Math.abs(player.x - (en.laserX + 36)) < 8;
+          const nearHoriz = Math.abs((player.y - 14) - (en.laserY - 26)) < 8 && Math.abs(player.x - en.laserX) < 52;
+          if ((nearVert && Math.abs(player.y - en.laserY) < 62) || nearHoriz) {
+            damagePlayer(Math.round(en.dmg * 0.85), Math.sign(player.x - en.laserX || 1) * 150, -110, en);
+          }
+        } else if (en.eliteSkillCd <= 0 && dist < 195) {
+          en.laserX = player.x; en.laserY = player.y;
+          en.laserWarn = 0.85; en.eliteSkillCd = 4.6;
+          SFX.play('alert');
+          addFloat(en.x, en.y - 38, 'LASER CAGE!', '#ffd13d', false);
+        }
+      } else if (en.eliteSkill === 'phase_blink') {
+        en.eliteSkillCd = Math.max(0, (en.eliteSkillCd || 0) - rateDt);
+        if (en.eliteSkillCd <= 0 && dist > 60 && dist < 210 && en.state === 'chase') {
+          en.eliteSkillCd = 4.4;
+          const targetX = player.x - player.facing * 32;
+          const ttx = Math.floor(targetX / TILE), tty = Math.floor((player.y - 6) / TILE);
+          if (tileAt(ttx, tty) === 0) {
+            burst(en.x, en.y - 14, '#d975ff', 12);
+            en.x = targetX; en.y = player.y;
+            en.facing = player.x >= en.x ? 1 : -1;
+            en.state = 'windup'; en.stT = en.def.windup * 0.85; en.vx = 0;
+            SFX.play('teleport');
+            burst(en.x, en.y - 14, '#ffd13d', 14);
+            addFloat(en.x, en.y - 38, 'BLINK!', '#e075ff', false);
+          }
+        }
+      }
+    }
+
+    const spd = en.root > 0 ? 0 : en.def.spd * slowMult * malaiseSpdMult;
     if (en.state === 'patrol') {
       en.patT -= dt; if (en.patT <= 0) { en.patT = 1.4 + Math.random() * 1.2; en.facing = -en.facing; }
       en.vx = en.facing * spd * 0.45;
@@ -2848,7 +3766,7 @@ function updateEnemies(dt) {
         }
       }
     } else if (en.state === 'windup') {
-      en.vx *= 0.8; en.stT -= dt;
+      en.vx *= 0.8; en.stT -= rateDt;
       if (en.stT <= 0) {
         if (en.def.behavior === 'ranged' || flying) {
           SFX.play('shoot');
@@ -2859,7 +3777,7 @@ function updateEnemies(dt) {
             projectiles.push({ kind: 'bolt', fromPlayer: false, x: en.x + en.facing * 8, y: en.y - 12, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, dmg: en.dmg, color: '#80ff55', life: 2.2 });
           }
         } else {
-          en.vx = en.facing * (en.def.behavior === 'melee' ? 175 : 135);
+          en.vx = en.facing * (en.def.behavior === 'melee' ? 175 : 135) * slowMult;
           SFX.play('slash');
           if (Math.abs(player.x - en.x) <= en.def.atkR + 14 && Math.abs(player.y - en.y) <= 28) {
             damagePlayer(en.dmg, en.facing * 185, -125, en);
@@ -2868,7 +3786,7 @@ function updateEnemies(dt) {
         en.state = 'recover'; en.stT = 0.28; en.cd = en.def.cd;
       }
     } else {
-      en.vx *= 0.82; en.stT -= dt; if (en.stT <= 0) en.state = 'chase';
+      en.vx *= 0.82; en.stT -= rateDt; if (en.stT <= 0) en.state = 'chase';
     }
     moveEntity(en, en.def.w * 0.4, en.def.h, dt, true, false);
   }
@@ -2876,6 +3794,8 @@ function updateEnemies(dt) {
 
 function updateMidBoss(b, dt) {
   b.barrageFx = Math.max(0, (b.barrageFx || 0) - dt);
+  const slowMult = b.slow > 0 ? 0.55 : 1.0;
+  const rateDt = dt * slowMult;
   const toX = player.x - b.x, toY = (player.y - 14) - (b.y - 18);
   const dist = Math.hypot(toX, toY);
 
@@ -2911,7 +3831,7 @@ function updateMidBoss(b, dt) {
     b.facing = toX >= 0 ? 1 : -1;
     const desX = player.x - b.facing * 92;
     const desY = Math.min(b.floorY - 38, player.y - 62 + Math.sin(b.anim * 5.0) * 14);
-    const spd = b.phase === 1 ? 118 : 154;
+    const spd = (b.phase === 1 ? 118 : 154) * slowMult;
     const dx = desX - b.x, dy = desY - b.y;
     const dlen = Math.hypot(dx, dy) || 1;
     const mag = Math.min(spd, dlen * 3.5);
@@ -2921,7 +3841,7 @@ function updateMidBoss(b, dt) {
       if (Math.random() < 0.55) {
         b.state = 'windup_dive';
         b.stT = b.phase === 1 ? 0.46 : 0.34;
-        const dSpd = b.phase === 1 ? 315 : 375;
+        const dSpd = (b.phase === 1 ? 315 : 375) * slowMult;
         const nl = dist || 1;
         b.diveVx = (toX / nl) * dSpd;
         b.diveVy = (toY / nl) * dSpd;
@@ -2936,7 +3856,7 @@ function updateMidBoss(b, dt) {
     b.facing = toX >= 0 ? 1 : -1;
     b.vx = -b.facing * 45;
     b.vy = -34;
-    b.stT -= dt;
+    b.stT -= rateDt;
     if (b.stT <= 0) {
       b.state = 'dive';
       b.stT = 0.38;
@@ -2957,7 +3877,7 @@ function updateMidBoss(b, dt) {
     }
   } else if (b.state === 'windup_barrage') {
     b.vx *= 0.84; b.vy *= 0.84;
-    b.stT -= dt;
+    b.stT -= rateDt;
     if (b.stT <= 0) {
       SFX.play('shoot');
       b.barrageFx = 0.35;
@@ -2971,7 +3891,6 @@ function updateMidBoss(b, dt) {
           vx: Math.cos(a) * 205, vy: Math.sin(a) * 205, dmg: 16, color: col, life: 2.5,
         });
       }
-      // Phase 2 summons a minor spore hazard orb in the arena
       if (b.phase === 2) {
         const activeHazards = projectiles.filter((pr) => pr.kind === 'spore_hazard').length;
         if (activeHazards < 2) {
@@ -3008,11 +3927,12 @@ function clampMidBossArena(b) {
 function updateBoss(dt) {
   if (!boss) return;
   const b = boss;
-  b.anim += dt; b.flash = Math.max(0, b.flash - dt); b.cd = Math.max(0, b.cd - dt);
-  if (b.poison > 0) {
-    b.poison -= dt; b.pTick -= dt;
-    if (b.pTick <= 0) { b.pTick = 0.55; hitEnemy(b, Math.max(4, Math.round(8 * Run.statMult(2))), 0, 0, false, 0, false, null); if (!boss) return; }
-  }
+  b.anim += dt; b.flash = Math.max(0, b.flash - dt); b.root = Math.max(0, (b.root || 0) - dt);
+  if (!tickEntityStatuses(b, dt) || !boss) return;
+
+  const slowMult = b.slow > 0 ? 0.55 : 1.0;
+  const rateDt = dt * slowMult;
+  b.cd = Math.max(0, b.cd - rateDt);
   if (b.isMidBoss) { updateMidBoss(b, dt); return; }
 
   b.vy = Math.min(b.vy + 860 * dt, 460);
@@ -3029,7 +3949,7 @@ function updateBoss(dt) {
     showToast('THE BLIGHT EXTERMINATOR ENRAGES!', '#f25ce0');
   }
   if (b.stun > 0) { b.stun -= dt; b.vx *= 0.85; moveEntity(b, 14, 42, dt, true, true); return; }
-  const spd = b.phase === 1 ? 90 : 124;
+  const spd = (b.phase === 1 ? 90 : 124) * slowMult;
   if (b.state === 'chase') {
     b.facing = dx >= 0 ? 1 : -1; b.vx = b.facing * spd;
     if (b.cd <= 0) {
@@ -3039,14 +3959,14 @@ function updateBoss(dt) {
       else { b.state = 'windup_slam'; b.stT = 0.44; b.vx = b.facing * 110; b.vy = -340; SFX.play('jump'); }
     }
   } else if (b.state === 'windup_dash') {
-    b.facing = dx >= 0 ? 1 : -1; b.vx *= 0.8; b.stT -= dt;
-    if (b.stT <= 0) { b.state = 'dash'; b.stT = 0.32; b.vx = b.facing * (b.phase === 1 ? 305 : 360); SFX.play('heavy_slash'); }
+    b.facing = dx >= 0 ? 1 : -1; b.vx *= 0.8; b.stT -= rateDt;
+    if (b.stT <= 0) { b.state = 'dash'; b.stT = 0.32; b.vx = b.facing * (b.phase === 1 ? 305 : 360) * slowMult; SFX.play('heavy_slash'); }
   } else if (b.state === 'dash') {
     b.stT -= dt;
     if (dist <= 36) damagePlayer(24, b.facing * 225, -145, b);
     if (b.stT <= 0 || b.onWall !== 0) { b.state = 'chase'; b.cd = b.phase === 1 ? 1.2 : 0.85; }
   } else if (b.state === 'windup_volley') {
-    b.vx *= 0.82; b.stT -= dt;
+    b.vx *= 0.82; b.stT -= rateDt;
     if (b.stT <= 0) {
       SFX.play('shoot');
       const baseA = Math.atan2((player.y - 12) - (b.y - 26), player.x - b.x);
@@ -3058,7 +3978,7 @@ function updateBoss(dt) {
       b.state = 'chase'; b.cd = b.phase === 1 ? 1.4 : 1.0;
     }
   } else if (b.state === 'windup_slam') {
-    b.stT -= dt; if (b.stT <= 0) { b.state = 'slam'; b.vx = 0; b.vy = 470; }
+    b.stT -= rateDt; if (b.stT <= 0) { b.state = 'slam'; b.vx = 0; b.vy = 470; }
   } else if (b.state === 'slam') {
     b.vy = 470;
     if (b.onFloor) {
@@ -3092,11 +4012,16 @@ function updateProjectiles(dt) {
         }
         if (hit) projectiles.splice(i, 1);
       } else {
-        if (Math.hypot(player.x - pr.x, (player.y - 14) - pr.y) < 16) {
+        const hitRad = (player.rolling && MutationSys.has('resin_shell') && Run.hasShieldInBackpack()) ? 24 : 16;
+        if (Math.hypot(player.x - pr.x, (player.y - 14) - pr.y) < hitRad) {
           if (player.parryT > 0) {
             pr.fromPlayer = true; pr.vx = -pr.vx * 1.75; pr.vy = -pr.vy * 1.75;
             pr.dmg = Math.max(pr.dmg * 2, Run.gearDmg(Run.secondary) * 2); pr.color = '#d9a6ff'; pr.life = 2.0; pr.gear = Run.secondary;
-            onParrySuccess(pr.x, pr.y, null);
+            onParrySuccess(pr.x, pr.y, null, Run.secondary);
+          } else if (player.rolling && MutationSys.has('resin_shell') && Run.hasShieldInBackpack()) {
+            pr.fromPlayer = true; pr.vx = -pr.vx * 1.75; pr.vy = -pr.vy * 1.75;
+            pr.dmg = Math.max(pr.dmg * 2, Run.gearDmg(Run.backpack) * 2); pr.color = '#d9a6ff'; pr.life = 2.0; pr.gear = Run.backpack;
+            onParrySuccess(pr.x, pr.y, null, Run.backpack);
           } else {
             damagePlayer(pr.dmg, Math.sign(pr.vx) * 140, -90, null);
             projectiles.splice(i, 1);
@@ -3128,13 +4053,22 @@ function updateProjectiles(dt) {
           projectiles.splice(i, 1); break;
         }
       }
+    } else if (pr.kind === 'caltrop') {
+      for (const en of targets) {
+        if (en.hp > 0 && Math.hypot(en.x - pr.x, en.y - pr.y) < 18) {
+          applyStatus(en, 'slow', 1);
+          hitEnemy(en, pr.dmg, 0, -25, false, 0.1, false, null);
+          addFloat(en.x, en.y - 28, 'SLOWED!', '#75e8ff', false);
+          projectiles.splice(i, 1); break;
+        }
+      }
     } else if (pr.kind === 'toxic_cloud') {
       pr.tickT -= dt;
       if (pr.tickT <= 0) {
         pr.tickT = 0.45;
         for (const en of targets) {
           if (Math.hypot(en.x - pr.x, (en.y - 12) - pr.y) <= pr.radius) {
-            hitEnemy(en, pr.dmg, 0, 0, false, 0, true, null);
+            hitEnemy(en, pr.dmg, 0, 0, false, 0, true, null, false, true);
           }
         }
       }
@@ -3157,7 +4091,8 @@ function explodeGrenade(pr) {
   spawnRingVfx(pr.x, pr.y, pr.radius, pr.color, 0.32, 3.5, false);
   for (const en of [...level.enemies, ...(boss ? [boss] : [])]) {
     if (Math.hypot(en.x - pr.x, en.y - pr.y) <= pr.radius) {
-      hitEnemy(en, pr.dmg, (Math.sign(en.x - pr.x) || 1) * 200, -140, true, 0.9, true, pr.gear || null);
+      applyStatus(en, 'burn', 1);
+      hitEnemy(en, pr.dmg, (Math.sign(en.x - pr.x) || 1) * 200, -140, true, 0.9, false, pr.gear || null);
     }
   }
 }
@@ -3184,8 +4119,10 @@ function updatePickups(dt) {
         pickups.splice(i, 1);
       }
     } else if (pk.kind === 'food' && d < 18 && pk.t > 0.22) {
-      const h = Math.round(Run.maxHp * 0.35);
-      Run.heal(h); SFX.play('heal'); showToast(`Herbal Infusion +${h} HP`, '#6bf58c'); pickups.splice(i, 1);
+      const h = Math.round(Run.maxHp * 0.35 * MutationSys.getFoodHealMult());
+      Run.heal(h); SFX.play('heal');
+      showToast(MutationSys.has('gastronomy') ? `Gastronomy Infusion +${h} HP (+65%!)` : `Herbal Infusion +${h} HP`, '#6bf58c');
+      pickups.splice(i, 1);
     }
   }
 }
@@ -3445,9 +4382,95 @@ function drawWorld() {
   for (const it of level.interactables) {
     if (it.kind === 'lore_tablet') {
       drawLoreTablet(it, tNow);
+    } else if (it.kind === 'wall_rune') {
+      if (!it.used) {
+        const assistGlow = Run.assist.revealSecrets;
+        const pulse = 0.65 + Math.sin(tNow * (assistGlow ? 7 : 3.5) + it.x) * 0.35;
+        const rad = assistGlow ? 28 : 13;
+        const rg = ctx.createRadialGradient(it.x, it.y, 1, it.x, it.y, rad);
+        rg.addColorStop(0, assistGlow ? `rgba(255, 232, 92, ${0.78 * pulse})` : `rgba(115, 255, 165, ${0.38 * pulse})`);
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg; ctx.fillRect(it.x - rad, it.y - rad, rad * 2, rad * 2);
+        // Carved botanical wall rune mark
+        ctx.strokeStyle = assistGlow ? `rgba(255, 238, 102, ${0.95 * pulse})` : `rgba(115, 255, 175, ${0.7 * pulse})`;
+        ctx.lineWidth = assistGlow ? 1.8 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(it.x, it.y - 6); ctx.lineTo(it.x + 5, it.y); ctx.lineTo(it.x, it.y + 6); ctx.lineTo(it.x - 5, it.y); ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = assistGlow ? '#fff3a1' : '#85ffb5';
+        ctx.fillRect(it.x - 1, it.y - 3, 2, 6);
+        if (assistGlow) {
+          ctx.strokeStyle = `rgba(92, 245, 175, ${0.65 * pulse})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(it.x, it.y, 9 + Math.sin(tNow * 6) * 2, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+    } else if (it.kind === 'timed_door' || it.kind === 'streak_door') {
+      const isTimed = it.kind === 'timed_door';
+      const isOpen = isTimed ? Run.isTimedDoorOpen(it.prevIdx) : Run.isStreakDoorOpen(it.prevIdx);
+      const col = it.used ? '#4a5c58' : (isOpen ? (isTimed ? '#5ce1ff' : '#ffe047') : '#ff5e6c');
+      if (!it.used && isOpen) {
+        const rg = ctx.createRadialGradient(it.x, it.y - 24, 3, it.x, it.y - 24, 40);
+        rg.addColorStop(0, col + '52'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg; ctx.fillRect(it.x - 40, it.y - 64, 80, 80);
+      }
+      // Stone Vault Archway
+      ctx.fillStyle = '#202b2a';
+      ctx.fillRect(Math.round(it.x - 15), Math.round(it.y - 42), 30, 42);
+      ctx.fillStyle = it.used ? '#0a1012' : '#2f3d3c';
+      ctx.fillRect(Math.round(it.x - 11), Math.round(it.y - 36), 22, 36);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+      ctx.strokeRect(Math.round(it.x - 14.5), Math.round(it.y - 41.5), 29, 41);
+      // Emblem on Vault Door (Clock or Star)
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(it.x, it.y - 22, 6, 0, Math.PI * 2); ctx.stroke();
+      if (isTimed) {
+        ctx.beginPath(); ctx.moveTo(it.x, it.y - 22); ctx.lineTo(it.x, it.y - 26); ctx.moveTo(it.x, it.y - 22); ctx.lineTo(it.x + 3.5, it.y - 21); ctx.stroke();
+      } else {
+        ctx.fillStyle = col;
+        ctx.fillRect(it.x - 2, it.y - 24, 4, 4);
+      }
+    } else if (it.kind === 'alchemist') {
+      const pulse = 0.78 + Math.sin(tNow * 4) * 0.22;
+      const rg = ctx.createRadialGradient(it.x, it.y - 22, 2, it.x, it.y - 22, 40);
+      rg.addColorStop(0, `rgba(196, 112, 255, ${0.46 * pulse})`);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.fillRect(it.x - 40, it.y - 62, 80, 80);
+      // Alchemist lab bench + glowing cauldron + hooded botanist
+      ctx.fillStyle = '#382a22'; ctx.fillRect(it.x - 16, it.y - 12, 32, 12);
+      ctx.fillStyle = '#543f30'; ctx.fillRect(it.x - 18, it.y - 14, 36, 3);
+      // Glowing alembic flasks
+      ctx.fillStyle = '#62f58c'; ctx.beginPath(); ctx.arc(it.x - 9, it.y - 18, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c470ff'; ctx.beginPath(); ctx.arc(it.x + 9, it.y - 18, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fac73d'; ctx.beginPath(); ctx.arc(it.x, it.y - 20, 5, 0, Math.PI * 2); ctx.fill();
+      // Rising alchemy bubbles
+      for (let i = 0; i < 4; i++) {
+        const ph = (tNow * 0.9 + i * 0.25) % 1;
+        ctx.fillStyle = i % 2 === 0 ? `rgba(196,112,255,${1 - ph})` : `rgba(98,245,140,${1 - ph})`;
+        ctx.beginPath(); ctx.arc(it.x + Math.sin(tNow * 3 + i * 2) * 8, it.y - 22 - ph * 22, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (it.kind === 'reforger') {
+      const pulse = 0.78 + Math.sin(tNow * 5.5) * 0.22;
+      const rg = ctx.createRadialGradient(it.x, it.y - 18, 2, it.x, it.y - 18, 40);
+      rg.addColorStop(0, `rgba(255, 168, 48, ${0.50 * pulse})`);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.fillRect(it.x - 40, it.y - 58, 80, 80);
+      // Forge Brazier + Anvil
+      ctx.fillStyle = '#2b2d36'; ctx.fillRect(it.x - 14, it.y - 10, 28, 10);
+      ctx.fillStyle = '#474c5c'; ctx.fillRect(it.x - 11, it.y - 18, 22, 8);
+      ctx.fillStyle = '#687085'; ctx.fillRect(it.x - 15, it.y - 22, 30, 5);
+      // Glowing molten rosin core & sparks
+      ctx.fillStyle = `rgba(255, 185, 56, ${pulse})`;
+      ctx.fillRect(it.x - 6, it.y - 24, 12, 3);
+      for (let i = 0; i < 4; i++) {
+        const ph = (tNow * 1.1 + i * 0.25) % 1;
+        ctx.fillStyle = `rgba(255, 210, 72, ${1 - ph})`;
+        ctx.fillRect(Math.round(it.x + Math.sin(tNow * 4 + i * 1.8) * 10), Math.round(it.y - 22 - ph * 22), 2, 2);
+      }
     } else {
       const mapAsset = {
         scroll: ['scroll_pedestal', 0.62, '#c89bff'],
+        dual_scroll: ['scroll_pedestal', 0.62, '#ffcf5c'],
         chest: ['treasure_chest', 0.58, '#ffd24d'],
         secret_chest: ['treasure_chest', 0.62, '#38f2e6'],
         streak_chest: ['treasure_chest', 0.58, '#ffd24d'],
@@ -3461,16 +4484,23 @@ function drawWorld() {
         victory_portal: ['biome_portal', 0.74, '#ffdc4d'],
       }[it.kind];
       if (mapAsset) {
-        const dim = it.used && ['scroll', 'chest', 'secret_chest', 'cursed_chest', 'streak_chest'].includes(it.kind);
+        const fountainDry = it.kind === 'fountain' && (Run.getBcConfig().fountain === 'none' || it.used);
+        const dim = fountainDry || (it.used && ['scroll', 'dual_scroll', 'chest', 'secret_chest', 'cursed_chest', 'streak_chest'].includes(it.kind));
         if (!dim) {
-          const rg = ctx.createRadialGradient(it.x, it.y - 22, 2, it.x, it.y - 22, it.kind === 'fountain' ? 44 : 36);
-          rg.addColorStop(0, mapAsset[2] + (it.kind === 'fountain' ? '5c' : '44'));
-          rg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = rg; ctx.fillRect(it.x - 44, it.y - 66, 88, 88);
+          if (it.kind === 'dual_scroll' && Array.isArray(it.stats) && it.stats.length === 2) {
+            const c0 = STAT_META[it.stats[0]].color, c1 = STAT_META[it.stats[1]].color;
+            const rg = ctx.createRadialGradient(it.x, it.y - 22, 2, it.x, it.y - 22, 38);
+            rg.addColorStop(0, c0 + '55'); rg.addColorStop(0.55, c1 + '38'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg; ctx.fillRect(it.x - 40, it.y - 62, 80, 80);
+          } else {
+            const rg = ctx.createRadialGradient(it.x, it.y - 22, 2, it.x, it.y - 22, it.kind === 'fountain' ? 44 : 36);
+            rg.addColorStop(0, mapAsset[2] + (it.kind === 'fountain' ? '5c' : '44'));
+            rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg; ctx.fillRect(it.x - 44, it.y - 66, 88, 88);
+          }
         }
         drawProp(mapAsset[0], it.x, it.y, mapAsset[1], dim ? 0.42 : 1.0);
-        // Custom Elixir Fountain soft aqua mist & sparkle particles!
-        if (it.kind === 'fountain') {
+        if (it.kind === 'fountain' && !fountainDry) {
           for (let i = 0; i < 8; i++) {
             const ph = (tNow * 0.75 + i * 0.125) % 1;
             const fx = it.x + Math.sin(tNow * 2.4 + i * 1.7) * 14;
@@ -3484,11 +4514,11 @@ function drawWorld() {
     if (Math.hypot(it.x - player.x, it.y - player.y) < 36) {
       const ptxt = getInteractPrompt(it);
       if (ptxt) {
-        const isSecret = it.kind === 'lore_tablet' || it.kind === 'secret_chest';
+        const isSecret = it.kind === 'lore_tablet' || it.kind === 'secret_chest' || it.kind === 'wall_rune';
         const isCursed = it.kind === 'cursed_chest';
         worldPrompts.push({
           x: it.x,
-          y: it.y - 46,
+          y: it.y - (it.kind === 'wall_rune' ? 18 : 46),
           text: ptxt,
           color: isSecret ? '#66fff5' : (isCursed ? '#ff85fa' : '#fff9c4'),
           border: isSecret ? '#38f2e6' : (isCursed ? '#e047f5' : '#ffd866'),
@@ -3497,7 +4527,7 @@ function drawWorld() {
     }
   }
 
-  // Pickups (collect Rarity + Affix Floor Tooltips for crisp HD Pass 2!)
+  // Pickups (collect Rarity + DPS Comparison + Recycle Floor Tooltips for crisp HD Pass 2!)
   for (const pk of pickups) {
     const bob = Math.sin(pk.t * 5) * 2;
     if (pk.kind === 'trichome') {
@@ -3510,43 +4540,108 @@ function drawWorld() {
       drawProp('elixir_flask', pk.x, pk.y + 2 + bob, 0.34);
     } else if (pk.kind === 'gear') {
       const glowCol = pk.gear.rarityColor || pk.gear.color;
-      ctx.fillStyle = glowCol + '48'; ctx.beginPath(); ctx.arc(pk.x, pk.y - 10 + bob, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = glowCol + (pk.gear.colorless ? '70' : '48');
+      ctx.beginPath(); ctx.arc(pk.x, pk.y - 10 + bob, pk.gear.colorless ? 17 : 14, 0, Math.PI * 2); ctx.fill();
       drawProp(pk.gear.id, pk.x, pk.y + 1 + bob, 0.48);
-      if (Math.hypot(pk.x - player.x, pk.y - player.y) < 34) {
+      if (Math.hypot(pk.x - player.x, pk.y - player.y) < 36) {
         gearTooltips.push({ x: pk.x, y: pk.y - 24, gear: pk.gear, glowCol });
       }
     }
   }
 
-  // Enemies
+  // Enemies (with Elite Crown/Aura/Skills + Elemental Status Overlays!)
   for (const en of level.enemies) {
     const img = IMAGES[en.def.sprite];
     const frame = (en.state === 'windup' || en.state === 'recover') ? 1 : 0;
     const wb = Math.abs(en.vx) > 10 ? Math.sin(en.anim * 12) * 1.5 : Math.sin(en.anim * 4.5) * 0.8;
+    const eScale = en.def.scale * (en.scaleMult || 1.0);
+    const topY = en.y - en.def.h * (en.scaleMult || 1.0);
+
+    // Elite golden aura
+    if (en.isElite) {
+      const ep = 0.72 + Math.sin(tNow * 5 + en.x) * 0.28;
+      const erg = ctx.createRadialGradient(en.x, en.y - 16, 3, en.x, en.y - 16, 30);
+      erg.addColorStop(0, `rgba(255, 214, 64, ${0.42 * ep})`);
+      erg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = erg; ctx.fillRect(en.x - 30, en.y - 46, 60, 60);
+    }
+
+    // Elite Laser Cage visual
+    if (en.isElite && en.eliteSkill === 'laser_cage' && (en.laserWarn > 0 || en.laserT > 0)) {
+      ctx.save();
+      const firing = en.laserT > 0;
+      ctx.strokeStyle = firing ? '#ff3859' : 'rgba(255, 215, 75, 0.72)';
+      ctx.lineWidth = firing ? 3.5 : 1.4;
+      if (!firing) ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(en.laserX - 36, en.laserY - 62); ctx.lineTo(en.laserX - 36, en.laserY + 6);
+      ctx.moveTo(en.laserX + 36, en.laserY - 62); ctx.lineTo(en.laserX + 36, en.laserY + 6);
+      ctx.moveTo(en.laserX - 52, en.laserY - 26); ctx.lineTo(en.laserX + 52, en.laserY - 26);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     if (img) {
-      const sw = img.width / 2, sh = img.height, dw = sw * en.def.scale, dh = sh * en.def.scale;
+      const sw = img.width / 2, sh = img.height, dw = sw * eScale, dh = sh * eScale;
       ctx.save();
       ctx.translate(Math.round(en.x), Math.round(en.y + wb));
       if (en.facing < 0) ctx.scale(-1, 1);
       if (en.flash > 0) ctx.filter = 'brightness(3.5)';
+      else if (en.slow > 0) ctx.filter = 'hue-rotate(155deg) saturate(1.45) brightness(1.1)';
+      else if (en.burn > 0 && en.oil > 0) ctx.filter = 'hue-rotate(185deg) saturate(1.8)';
       else if (en.poison > 0) ctx.filter = 'hue-rotate(40deg) saturate(1.5)';
       ctx.drawImage(img, frame * sw, 0, sw, sh, -dw / 2, en.def.behavior === 'flying' ? -dh * 0.85 : -dh, dw, dh);
       ctx.restore();
     }
+
+    // Elite Orbiting Crystals visual
+    if (en.isElite && en.eliteSkill === 'orbit_crystals') {
+      for (let ci = 0; ci < 3; ci++) {
+        const ang = (en.orbitAngle || 0) + (ci * Math.PI * 2) / 3;
+        const cx = en.x + Math.cos(ang) * 34;
+        const cy = en.y - 16 + Math.sin(ang) * 26;
+        ctx.fillStyle = '#e075ff';
+        ctx.beginPath(); ctx.moveTo(cx, cy - 5); ctx.lineTo(cx + 4, cy); ctx.lineTo(cx, cy + 5); ctx.lineTo(cx - 4, cy); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff3b8'; ctx.fillRect(cx - 1, cy - 1, 2, 2);
+      }
+    }
+
+    // Elite Golden Crown
+    if (en.isElite) {
+      const cy = topY - 14;
+      ctx.fillStyle = '#ffd13d';
+      ctx.beginPath();
+      ctx.moveTo(en.x - 6, cy + 4); ctx.lineTo(en.x - 6, cy - 1); ctx.lineTo(en.x - 2, cy + 1);
+      ctx.lineTo(en.x, cy - 3); ctx.lineTo(en.x + 2, cy + 1); ctx.lineTo(en.x + 6, cy - 1);
+      ctx.lineTo(en.x + 6, cy + 4); ctx.closePath(); ctx.fill();
+    }
+
+    // Status pips & overlays
     if (en.root > 0) { ctx.fillStyle = 'rgba(214,143,250,0.85)'; ctx.fillRect(en.x - 12, en.y - 4, 24, 4); }
+    if (en.oil > 0) { ctx.fillStyle = 'rgba(130, 86, 26, 0.72)'; ctx.fillRect(en.x - 10, en.y - 3, 20, 3); }
+    if (en.bleedStacks > 0) {
+      for (let bi = 0; bi < Math.min(4, en.bleedStacks); bi++) {
+        ctx.fillStyle = '#ff3859';
+        ctx.beginPath(); ctx.arc(en.x - 8 + bi * 5, topY - 11, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (en.shock > 0 && Math.random() < 0.35) {
+      ctx.strokeStyle = '#94c6ff'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(en.x - 7, en.y - 18); ctx.lineTo(en.x + 2, en.y - 12); ctx.lineTo(en.x + 7, en.y - 20); ctx.stroke();
+    }
     if (en.stun > 0) {
       for (let i = 0; i < 3; i++) {
         const a = en.anim * 8 + i * 2.09;
-        ctx.fillStyle = '#ffeb4d'; ctx.beginPath(); ctx.arc(en.x + Math.cos(a) * 10, en.y - en.def.h - 10 + Math.sin(a) * 3, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffeb4d'; ctx.beginPath(); ctx.arc(en.x + Math.cos(a) * 10, topY - 10 + Math.sin(a) * 3, 2, 0, Math.PI * 2); ctx.fill();
       }
     }
     if (en.state === 'windup') {
-      telegraphs.push({ x: en.x, y: en.y - en.def.h - 18, big: false });
+      telegraphs.push({ x: en.x, y: topY - 18, big: en.isElite });
     }
-    if (en.hp < en.maxHp) {
-      const bw = 22, fr = Math.max(0, en.hp / en.maxHp);
-      ctx.fillStyle = 'rgba(10,10,14,0.85)'; ctx.fillRect(en.x - bw / 2, en.y - en.def.h - 7, bw, 3);
-      ctx.fillStyle = '#f24752'; ctx.fillRect(en.x - bw / 2, en.y - en.def.h - 7, bw * fr, 3);
+    if (en.hp < en.maxHp || en.isElite) {
+      const bw = en.isElite ? 30 : 22, fr = Math.max(0, en.hp / en.maxHp);
+      ctx.fillStyle = 'rgba(10,10,14,0.88)'; ctx.fillRect(en.x - bw / 2, topY - 7, bw, en.isElite ? 4 : 3);
+      ctx.fillStyle = en.isElite ? '#ffd13d' : '#f24752'; ctx.fillRect(en.x - bw / 2, topY - 7, bw * fr, en.isElite ? 4 : 3);
     }
   }
 
@@ -3555,7 +4650,6 @@ function drawWorld() {
     const bimg = IMAGES[boss.sprite || 'boss_exterminator'];
     let fr = 0;
     if (boss.isMidBoss) {
-      // midboss_gnat 4-frame sheet: 0=hover, 1=telegraph dive, 2=swoop lance strike, 3=spore burst
       if (boss.state === 'windup_dive') fr = 1;
       else if (boss.state === 'dive') fr = 2;
       else if (boss.state === 'windup_barrage' || (boss.barrageFx && boss.barrageFx > 0)) fr = 3;
@@ -3581,6 +4675,7 @@ function drawWorld() {
       ctx.translate(Math.round(boss.x), Math.round(boss.y + bob));
       if (boss.facing < 0) ctx.scale(-1, 1);
       if (boss.flash > 0) ctx.filter = 'brightness(3.5)';
+      else if (boss.slow > 0) ctx.filter = 'hue-rotate(155deg) saturate(1.4)';
       else if (boss.poison > 0) ctx.filter = 'hue-rotate(35deg) saturate(1.4)';
       ctx.drawImage(bimg, fr * sw, 0, sw, sh, -dw / 2, boss.isMidBoss ? -dh * 0.78 : -dh, dw, dh);
       ctx.restore();
@@ -3597,10 +4692,10 @@ function drawWorld() {
     }
   }
 
-  // Player (Hero Sprite Sheet!)
+  // Player (Hero Sprite Sheet + Squash-and-Stretch + Mutation Auras!)
   const p = player;
   for (const a of p.afterimages) {
-    ctx.fillStyle = `rgba(143,98,245,${a.a * 0.45})`;
+    ctx.fillStyle = MutationSys.runnerTimer > 0 ? `rgba(255,219,87,${a.a * 0.45})` : `rgba(143,98,245,${a.a * 0.45})`;
     ctx.beginPath(); ctx.arc(a.x, a.y - 14, 9, 0, Math.PI * 2); ctx.fill();
   }
   if (p.slamming) {
@@ -3608,7 +4703,7 @@ function drawWorld() {
     ctx.beginPath(); ctx.moveTo(p.x - 11, p.y - 28); ctx.lineTo(p.x + 11, p.y - 28); ctx.lineTo(p.x, p.y + 4); ctx.fill();
   }
   const hrg = ctx.createRadialGradient(p.x, p.y - 22, 2, p.x, p.y - 22, 34);
-  hrg.addColorStop(0, p.hasteT > 0 ? 'rgba(250,200,61,0.28)' : 'rgba(130,255,150,0.22)');
+  hrg.addColorStop(0, (p.hasteT > 0 || MutationSys.runnerTimer > 0) ? 'rgba(250,200,61,0.32)' : 'rgba(130,255,150,0.22)');
   hrg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = hrg; ctx.fillRect(p.x - 34, p.y - 56, 68, 68);
 
@@ -3624,12 +4719,31 @@ function drawWorld() {
     const dw = 64 * 0.58, dh = 64 * 0.58;
     const hop = (!p.rolling && p.onFloor && Math.abs(p.vx) > 18) ? Math.abs(Math.sin(p.anim * 14)) * -1.8 : 0;
     ctx.save();
-    ctx.translate(Math.round(p.x), Math.round(p.y - (p.rolling ? 14 : dh * 0.5 - hop)));
-    if (p.rolling) ctx.rotate(p.anim * 18 * p.facing);
-    if (p.facing < 0) ctx.scale(-1, 1);
-    if (p.flash > 0) ctx.filter = 'brightness(3.5)';
-    else if (p.invuln > 0 && Math.floor(p.anim * 24) % 2 === 0) ctx.globalAlpha = 0.55;
-    ctx.drawImage(himg, fc * 64, fr * 64, 64, 64, -dw / 2, -dh / 2, dw, dh);
+    if (p.rolling) {
+      ctx.translate(Math.round(p.x), Math.round(p.y - 14));
+      ctx.rotate(p.anim * 18 * p.facing);
+      ctx.scale((p.facing < 0 ? -1 : 1) * p.squashX, p.squashY);
+      if (p.flash > 0) ctx.filter = 'brightness(3.5)';
+      ctx.drawImage(himg, fc * 64, fr * 64, 64, 64, -dw / 2, -dh / 2, dw, dh);
+    } else {
+      // Anchor at feet so squash-and-stretch compresses/extends cleanly from ground!
+      ctx.translate(Math.round(p.x), Math.round(p.y + hop));
+      ctx.scale((p.facing < 0 ? -1 : 1) * p.squashX, p.squashY);
+      if (p.flash > 0) ctx.filter = 'brightness(3.5)';
+      else if (p.invuln > 0 && Math.floor(p.anim * 24) % 2 === 0) ctx.globalAlpha = 0.55;
+      ctx.drawImage(himg, fc * 64, fr * 64, 64, 64, -dw / 2, -dh, dw, dh);
+    }
+    ctx.restore();
+  }
+
+  // Second Wind Invulnerable Indica Barrier Dome VFX
+  if (MutationSys.isBarrierActive()) {
+    ctx.save();
+    const bp = 0.72 + Math.sin(tNow * 14) * 0.28;
+    ctx.strokeStyle = `rgba(133, 224, 255, ${bp})`;
+    ctx.fillStyle = 'rgba(133, 224, 255, 0.16)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(p.x, p.y - 16, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
 
@@ -3661,7 +4775,7 @@ function drawWorld() {
     ctx.fillStyle = 'rgba(224,61,245,0.9)'; ctx.beginPath(); ctx.arc(p.x, p.y - 40 + cb, 5, 0, Math.PI * 2); ctx.fill();
   }
 
-  // World VFX (concentric shockwaves, glaive lance beams, etc.)
+  // World VFX (concentric shockwaves, glaive lance beams, chain lightning arcs!)
   for (const fx of vfxList) {
     const prog = 1 - fx.life / Math.max(0.01, fx.dur);
     ctx.save();
@@ -3680,11 +4794,22 @@ function drawWorld() {
       ctx.beginPath(); ctx.moveTo(fx.x, fx.y); ctx.lineTo(tipX, fx.y); ctx.stroke();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * (1 - prog);
       ctx.beginPath(); ctx.moveTo(fx.x, fx.y); ctx.lineTo(tipX + fx.dir * 4, fx.y); ctx.stroke();
+    } else if (fx.kind === 'lightning') {
+      ctx.strokeStyle = fx.color || '#8ab8ff'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(fx.x1, fx.y1);
+      for (let s = 1; s < 4; s++) {
+        const t = s / 4;
+        const jx = fx.x1 + (fx.x2 - fx.x1) * t + (Math.random() - 0.5) * 10;
+        const jy = fx.y1 + (fx.y2 - fx.y1) * t + (Math.random() - 0.5) * 10;
+        ctx.lineTo(jx, jy);
+      }
+      ctx.lineTo(fx.x2, fx.y2); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.0; ctx.stroke();
     }
     ctx.restore();
   }
 
-  // Projectiles, Deployables, Toxic Clouds & Spore Hazards
+  // Projectiles, Deployables, Caltrops, Toxic Clouds & Spore Hazards
   for (const pr of projectiles) {
     if (pr.kind === 'bolt') {
       if (pr.isArrow) {
@@ -3706,6 +4831,12 @@ function drawWorld() {
       drawProp('mist_turret', pr.x, pr.y, 0.50);
     } else if (pr.kind === 'trap') {
       drawProp('resin_trap', pr.x, pr.y + 2, 0.42);
+    } else if (pr.kind === 'caltrop') {
+      ctx.fillStyle = '#52e085';
+      ctx.beginPath();
+      ctx.moveTo(pr.x, pr.y - 5); ctx.lineTo(pr.x + 4, pr.y + 2); ctx.lineTo(pr.x - 4, pr.y + 2); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#d9ffea'; ctx.fillRect(pr.x - 1, pr.y - 3, 2, 2);
     } else if (pr.kind === 'toxic_cloud') {
       const a = Math.min(1, pr.life / 0.8) * 0.42;
       const rg = ctx.createRadialGradient(pr.x, pr.y, 4, pr.x, pr.y, pr.radius);
@@ -3806,35 +4937,61 @@ function drawWorld() {
     ctx.restore();
   }
 
-  // Dropped Gear Floor Tooltips (crisp HD rarity + affix pills)
+  // Dropped Gear Floor Tooltips (Side-by-Side DPS Delta + Recycle Gold!)
   for (const gt of gearTooltips) {
-    const line1 = `[F] ${gt.gear.name} Lv.${gt.gear.tier} [${gt.gear.rarity || 'Common'}]`;
-    const line2 = AffixSys.getSummary(gt.gear, true);
+    const curEq = Run.getEquippedForCompare(gt.gear);
+    const newDps = Math.round(Run.getItemDps(gt.gear));
+    const curDps = curEq ? Math.round(Run.getItemDps(curEq)) : 0;
+    const deltaPct = curDps > 0 ? Math.round(((newDps - curDps) / curDps) * 100) : 0;
+    const recycleGold = Run.getRecycleGold(gt.gear);
+
+    const line1 = `${gt.gear.name} Lv.${gt.gear.tier} [${gt.gear.rarity || 'Common'}]`;
+    const line2 = `DPS ${newDps} vs ${curDps} (${deltaPct >= 0 ? '+' : ''}${deltaPct}%)`;
+    const line3 = AffixSys.getSummary(gt.gear, true);
+    const line4 = `[F] Equip    [G] Recycle (+${recycleGold}g)`;
+
     ctx.save();
     ctx.font = `700 15px ${UI_FONT}`;
     const w1 = ctx.measureText(line1).width;
-    ctx.font = `600 13px ${UI_FONT}`;
-    const w2 = line2 ? ctx.measureText(line2).width : 0;
-    const bw = Math.ceil(Math.max(w1, w2) + 28);
-    const bh = line2 ? 52 : 32;
+    ctx.font = `700 13px ${UI_FONT}`;
+    const w2 = ctx.measureText(line2).width;
+    ctx.font = `600 12.5px ${UI_FONT}`;
+    const w3 = line3 ? ctx.measureText(line3).width : 0;
+    const w4 = ctx.measureText(line4).width;
+    const bw = Math.ceil(Math.max(w1, w2, w3, w4) + 32);
+    const bh = line3 ? 92 : 74;
     const sx = Math.round(toSX(gt.x)), sy = Math.round(toSY(gt.y));
     const bx = Math.max(14, Math.min(VIEW_W - bw - 14, Math.round(sx - bw / 2)));
-    const by = Math.max(14, Math.min(VIEW_H - bh - 14, Math.round(sy - bh - 4)));
-    drawRoundedRect(ctx, bx, by, bw, bh, 8);
-    ctx.fillStyle = 'rgba(7, 11, 14, 0.92)';
+    const by = Math.max(14, Math.min(VIEW_H - bh - 14, Math.round(sy - bh - 6)));
+
+    drawRoundedRect(ctx, bx, by, bw, bh, 9);
+    ctx.fillStyle = 'rgba(7, 11, 14, 0.94)';
     ctx.fill();
     ctx.strokeStyle = gt.glowCol;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `700 15px ${UI_FONT}`;
     ctx.fillStyle = gt.glowCol;
-    ctx.fillText(line1, bx + bw / 2, line2 ? by + 17 : by + bh / 2 + 0.5);
-    if (line2) {
-      ctx.font = `600 13px ${UI_FONT}`;
+    ctx.fillText(line1, bx + bw / 2, by + 17);
+
+    ctx.font = `700 13px ${UI_FONT}`;
+    ctx.fillStyle = deltaPct >= 0 ? '#5cf28c' : '#ff6670';
+    ctx.fillText(line2, bx + bw / 2, by + 36);
+
+    if (line3) {
+      ctx.font = `600 12.5px ${UI_FONT}`;
       ctx.fillStyle = '#d2fae2';
-      ctx.fillText(line2, bx + bw / 2, by + 37);
+      ctx.fillText(line3, bx + bw / 2, by + 55);
+      ctx.font = `700 12.5px ${UI_FONT}`;
+      ctx.fillStyle = '#ffe585';
+      ctx.fillText(line4, bx + bw / 2, by + 76);
+    } else {
+      ctx.font = `700 12.5px ${UI_FONT}`;
+      ctx.fillStyle = '#ffe585';
+      ctx.fillText(line4, bx + bw / 2, by + 57);
     }
     ctx.restore();
   }
@@ -3845,15 +5002,34 @@ function drawWorld() {
 function getInteractPrompt(it) {
   switch (it.kind) {
     case 'scroll': return it.used ? '' : `[F] ${it.label || 'Terpene Scroll'}`;
+    case 'dual_scroll': return it.used ? '' : `[F] ${it.label || 'Dual-Stat Landrace Scroll'}`;
+    case 'wall_rune': return it.used ? '' : '[F / Slash] Secret Wall Rune';
     case 'chest': return it.used ? '' : '[F] Open Chest';
     case 'secret_chest': return it.used ? '' : `[F] ${it.label || 'Secret Vault Chest'} (Rare+)`;
     case 'lore_tablet': return `[F] Read ${it.title || 'Lore Tablet'}`;
     case 'cursed_chest': return it.used ? '' : '[F] Cursed Chest (5-Kill Curse!)';
+    case 'timed_door': {
+      if (it.used) return '';
+      const lm = Math.floor(it.limitSec / 60), ls = String(it.limitSec % 60).padStart(2, '0');
+      return Run.isTimedDoorOpen(it.prevIdx) ? `[F] Timed Vault (≤${lm}:${ls} OPEN!)` : `Timed Vault Sealed (≤${lm}:${ls})`;
+    }
+    case 'streak_door':
+      if (it.used) return '';
+      return Run.isStreakDoorOpen(it.prevIdx)
+        ? `[F] Flawless Vault (${Run.bestStreak}/${it.req} OPEN!)`
+        : `Flawless Vault (${Run.bestStreak}/${it.req} kills)`;
     case 'streak_chest': return it.used ? '' : `[F] Flawless Chest (${Run.bestStreak}/${it.req})`;
     case 'teleporter': return '[F] Warp Shrine';
     case 'shop': return '[F] Apothecary Shop';
     case 'cultivator': return '[F] Master Cultivator';
-    case 'fountain': return '[F] Refill Elixir Flask';
+    case 'alchemist': return `[F] The Terpene Alchemist (${MutationSys.active.length}/3 Mutations)`;
+    case 'reforger': return '[F] Resin Reforger (Minor Forge)';
+    case 'fountain': {
+      const m = Run.getBcConfig().fountain;
+      if (m === 'none') return `Elixir Fountain (Dry on ${Run.activeBossCells} BC)`;
+      if (m === 'single_charge') return it.used ? 'Elixir Fountain (Drained)' : '[F] Elixir Fountain (+1 Charge)';
+      return '[F] Refill Elixir Flask';
+    }
     case 'biome_exit': return '[F] Enter Global Greenhouse';
     case 'next_biome_gate': return `[F] Travel: ${BIOMES[it.nextBiome].name}`;
     case 'victory_portal': return '[F] Claim Golden Harvest!';
@@ -3882,7 +5058,7 @@ function drawHUD() {
   ctx.save();
   ctx.imageSmoothingEnabled = true;
 
-  // === TOP-LEFT HUD (HP + Rally, Flasks, Scrolls, Currencies, Status) ===
+  // === TOP-LEFT HUD (HP + Rally, Flasks + BC Badge, Scrolls, Currencies, Mutations, Malaise/Status) ===
   const bx = 22, by = 18, bw = 320, bh = 24;
   drawRoundedRect(ctx, bx - 3, by - 3, bw + 6, bh + 6, 7);
   ctx.fillStyle = 'rgba(7, 11, 14, 0.90)';
@@ -3897,14 +5073,14 @@ function drawHUD() {
   if (hpf > 0) {
     drawRoundedRect(ctx, bx, by, Math.max(4, bw * hpf), bh, 4);
     const hpGrad = ctx.createLinearGradient(bx, by, bx, by + bh);
-    hpGrad.addColorStop(0, '#5ef289');
-    hpGrad.addColorStop(1, '#2dbf5b');
+    hpGrad.addColorStop(0, MutationSys.isBarrierActive() ? '#85e0ff' : '#5ef289');
+    hpGrad.addColorStop(1, MutationSys.isBarrierActive() ? '#3ba8f5' : '#2dbf5b');
     ctx.fillStyle = hpGrad;
     ctx.fill();
   }
   drawRoundedRect(ctx, bx, by, bw, bh, 4);
-  ctx.strokeStyle = 'rgba(210, 245, 220, 0.65)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = MutationSys.isBarrierActive() ? '#85e0ff' : 'rgba(210, 245, 220, 0.65)';
+  ctx.lineWidth = MutationSys.isBarrierActive() ? 2.2 : 1.5;
   ctx.stroke();
 
   ctx.textAlign = 'left';
@@ -3918,7 +5094,7 @@ function drawHUD() {
   ctx.fillStyle = '#ffffff';
   ctx.fillText(hpText, bx + 10, by + bh / 2 + 0.5);
 
-  // Elixir Flask icons (28x28 crisp nearest-neighbor pixel art)
+  // Elixir Flask icons (28x28 crisp nearest-neighbor pixel art) + BC difficulty pill
   const fy = by + bh + 10, flk = IMAGES['elixir_flask'];
   for (let i = 0; i < Run.flaskMax; i++) {
     ctx.save();
@@ -3930,13 +5106,29 @@ function drawHUD() {
   }
   const flaskLabelX = bx + Run.flaskMax * 32 + 8;
   const flaskLabel = `[H] Flask (${Run.flask}/${Run.flaskMax})`;
-  ctx.font = `700 14px ${UI_FONT}`;
-  const flW = ctx.measureText(flaskLabel).width;
-  drawRoundedRect(ctx, flaskLabelX - 6, fy + 2, Math.ceil(flW + 14), 24, 6);
+  ctx.font = `700 13.5px ${UI_FONT}`;
+  const flW = Math.ceil(ctx.measureText(flaskLabel).width + 14);
+  drawRoundedRect(ctx, flaskLabelX - 6, fy + 2, flW, 24, 6);
   ctx.fillStyle = 'rgba(7, 11, 14, 0.78)';
   ctx.fill();
   ctx.fillStyle = '#c8fad8';
   ctx.fillText(flaskLabel, flaskLabelX + 1, fy + 14.5);
+
+  // Boss Stem Cells badge next to Flask readout
+  const bcCfg = Run.getBcConfig();
+  const bcX = flaskLabelX - 6 + flW + 8;
+  const bcTxt = bcCfg.short;
+  ctx.font = `800 12.5px ${UI_FONT}`;
+  const bcW = Math.ceil(ctx.measureText(bcTxt).width + 16);
+  drawRoundedRect(ctx, bcX, fy + 2, bcW, 24, 6);
+  ctx.fillStyle = 'rgba(14, 10, 22, 0.88)';
+  ctx.fill();
+  ctx.strokeStyle = bcCfg.color;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = bcCfg.color;
+  ctx.fillText(bcTxt, bcX + bcW / 2, fy + 14.5);
 
   // Sativa / Indica / Hybrid scroll badges (92x28)
   const sy = fy + 36;
@@ -3969,52 +5161,110 @@ function drawHUD() {
   ctx.fillStyle = '#e4fbed';
   ctx.fillText(curText, bx + 11, cy + 14.5);
 
-  // Haste & Curse warning pills
+  // Active Mutation Badges (up to 3 crisp colored pills top-left under currency/streak!)
   let extraY = cy + 36;
+  if (MutationSys.active.length > 0) {
+    let mxCur = bx;
+    ctx.font = `700 12px ${UI_FONT}`;
+    MutationSys.active.slice(0, 3).forEach((mid) => {
+      const m = MUTATIONS[mid];
+      if (!m) return;
+      let lbl = m.name;
+      if (mid === 'chain_harvest' && MutationSys.comboStacks > 0) lbl = `${m.name} x${MutationSys.comboStacks}`;
+      else if (mid === 'second_wind' && MutationSys.barrierTimer > 0) lbl = `Barrier ${MutationSys.barrierTimer.toFixed(1)}s`;
+      else if (mid === 'second_wind' && MutationSys.barrierCd > 0) lbl = `2nd Wind (${Math.ceil(MutationSys.barrierCd)}s)`;
+      else if (mid === 'gastronomy' && MutationSys.gastroTimer > 0) lbl = `Gastro +20% (${Math.ceil(MutationSys.gastroTimer)}s)`;
+      else if (mid === 'trim_runner' && MutationSys.runnerTimer > 0) lbl = `Runner +35% (${MutationSys.runnerTimer.toFixed(1)}s)`;
+      const pw = Math.ceil(ctx.measureText(lbl).width + 18);
+      drawRoundedRect(ctx, mxCur, extraY, pw, 24, 12);
+      ctx.fillStyle = 'rgba(10, 14, 18, 0.90)';
+      ctx.fill();
+      ctx.strokeStyle = m.color;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = m.color;
+      ctx.fillText(lbl, mxCur + 9, extraY + 12.5);
+      mxCur += pw + 6;
+    });
+    extraY += 30;
+  }
+
+  // 3 BC Blight Malaise Gauge (0-100%)
+  if (bcCfg.malaise) {
+    const malW = 230, malH = 22;
+    const mf = Math.max(0, Math.min(1, Run.malaise / 100));
+    drawRoundedRect(ctx, bx, extraY, malW, malH, 6);
+    ctx.fillStyle = 'rgba(22, 6, 22, 0.90)';
+    ctx.fill();
+    if (mf > 0) {
+      drawRoundedRect(ctx, bx + 2, extraY + 2, Math.max(4, (malW - 4) * mf), malH - 4, 4);
+      const mg = ctx.createLinearGradient(bx, extraY, bx + malW, extraY);
+      mg.addColorStop(0, '#c04dff');
+      mg.addColorStop(1, '#ff335c');
+      ctx.fillStyle = mg;
+      ctx.fill();
+    }
+    drawRoundedRect(ctx, bx, extraY, malW, malH, 6);
+    ctx.strokeStyle = Run.malaise >= 60 ? '#ff4268' : '#d65cff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.font = `700 12px ${UI_FONT}`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`BLIGHT MALAISE  ${Math.round(Run.malaise)}%`, bx + 10, extraY + 11.5);
+    extraY += 28;
+  }
+
+  // Haste, Second Wind Barrier & Curse warning pills
   if (player && player.hasteT > 0) {
     const hTxt = `HASTE +25% (${player.hasteT.toFixed(1)}s)`;
-    ctx.font = `700 14px ${UI_FONT}`;
+    ctx.font = `700 13px ${UI_FONT}`;
     const hw = Math.ceil(ctx.measureText(hTxt).width + 20);
-    drawRoundedRect(ctx, bx, extraY, hw, 26, 6);
+    drawRoundedRect(ctx, bx, extraY, hw, 24, 6);
     ctx.fillStyle = 'rgba(20, 16, 6, 0.88)';
     ctx.fill();
     ctx.strokeStyle = '#fac73d';
     ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.fillStyle = '#ffd959';
-    ctx.fillText(hTxt, bx + 10, extraY + 13.5);
-    extraY += 32;
+    ctx.fillText(hTxt, bx + 10, extraY + 12.5);
+    extraY += 28;
   }
   if (Run.curse > 0) {
     const cTxt = `CURSED! ${Run.curse} kills left (1-HIT FATAL)`;
-    ctx.font = `700 14px ${UI_FONT}`;
+    ctx.font = `700 13.5px ${UI_FONT}`;
     const cw = Math.ceil(ctx.measureText(cTxt).width + 22);
-    drawRoundedRect(ctx, bx, extraY, cw, 28, 6);
+    drawRoundedRect(ctx, bx, extraY, cw, 26, 6);
     ctx.fillStyle = 'rgba(28, 8, 28, 0.92)';
     ctx.fill();
     ctx.strokeStyle = '#fa57e0';
     ctx.lineWidth = 1.6;
     ctx.stroke();
     ctx.fillStyle = '#ff85ee';
-    ctx.fillText(cTxt, bx + 11, extraY + 14.5);
+    ctx.fillText(cTxt, bx + 11, extraY + 13.5);
   }
 
-  // === TOP-CENTER SPEEDRUN TIMER ===
+  // === TOP-CENTER SPEEDRUN TIMER (PAUSES IN GLOBAL GREENHOUSE!) ===
   const mins = String(Math.floor(Run.time / 60)).padStart(2, '0');
   const secs = String(Math.floor(Run.time % 60)).padStart(2, '0');
-  const timerStr = `${mins}:${secs}`;
-  drawRoundedRect(ctx, VIEW_W / 2 - 48, 16, 96, 30, 8);
-  ctx.fillStyle = 'rgba(7, 11, 14, 0.82)';
+  const timerStr = Run.inGreenhouse ? `${mins}:${secs} PAUSED` : `${mins}:${secs}`;
+  const twPill = Run.inGreenhouse ? 164 : 96;
+  drawRoundedRect(ctx, Math.round(VIEW_W / 2 - twPill / 2), 16, twPill, 30, 8);
+  ctx.fillStyle = 'rgba(7, 11, 14, 0.84)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(150, 235, 185, 0.35)';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = Run.inGreenhouse ? '#6bf598' : 'rgba(150, 235, 185, 0.35)';
+  ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.font = `700 18px ${MONO_FONT}`;
-  ctx.fillStyle = '#eefcf2';
+  ctx.font = `700 17px ${MONO_FONT}`;
+  ctx.fillStyle = Run.inGreenhouse ? '#7affaa' : '#eefcf2';
   ctx.fillText(timerStr, VIEW_W / 2, 32);
 
-  // === BOTTOM-LEFT WEAPONS & SKILLS HOTBAR (4x 188x74 HD Cards) ===
+  // === BOTTOM BAR (STRICT 1280px NON-OVERLAPPING GEOMETRY) ===
+  // 4 active hotbar slots: x=22..790 (slotW=186, gap=8)
+  // 5th faded [B] Backpack slot: x=800..962 (w=162)
+  // Bottom-right controls pill: x=972..1262 (w=290)
   const s1Max = Math.max(0.1, Run.skill1.cd * Run.cdMult());
   const s2Max = Math.max(0.1, Run.skill2.cd * Run.cdMult());
   const slots = [
@@ -4023,12 +5273,12 @@ function drawHUD() {
     { key: 'Q', item: Run.skill1, cd: player.s1Cd, max: s1Max },
     { key: 'E', item: Run.skill2, cd: player.s2Cd, max: s2Max },
   ];
-  const slotW = 204, slotH = 74, slotGap = 10;
+  const slotW = 186, slotH = 74, slotGap = 8;
   const slotY = VIEW_H - slotH - 18;
   let hoveredSlot = null;
 
   slots.forEach((sl, i) => {
-    const x = 20 + i * (slotW + slotGap), it = sl.item;
+    const x = 22 + i * (slotW + slotGap), it = sl.item;
     const rCol = it.rarityColor || it.color;
     const isHov = mouseCanvas.x >= x && mouseCanvas.x <= x + slotW && mouseCanvas.y >= slotY && mouseCanvas.y <= slotY + slotH;
     if (isHov) hoveredSlot = { x, sl };
@@ -4040,15 +5290,15 @@ function drawHUD() {
     ctx.lineWidth = isHov ? 2.4 : 1.8;
     ctx.stroke();
 
-    // Recessed icon frame + crisp 50x50 nearest-neighbor pixel-art icon
-    drawRoundedRect(ctx, x + 6, slotY + 11, 52, 52, 6);
+    // Recessed icon frame + crisp 46x46 nearest-neighbor pixel-art icon
+    drawRoundedRect(ctx, x + 5, slotY + 13, 48, 48, 6);
     ctx.fillStyle = 'rgba(4, 7, 9, 0.72)';
     ctx.fill();
     const ic = IMAGES[it.id];
     if (ic) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(ic, x + 7, slotY + 12, 50, 50);
+      ctx.drawImage(ic, x + 6, slotY + 14, 46, 46);
       ctx.restore();
     }
 
@@ -4063,27 +5313,27 @@ function drawHUD() {
       ctx.restore();
     }
 
-    const tx = x + 63;
-    const textMaxW = slotW - 69;
+    const tx = x + 58;
+    const textMaxW = slotW - 64;
 
-    // Row 1: Keybind + Full Rarity label
+    // Row 1: Keybind + Rarity label
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = `700 11px ${MONO_FONT}`;
-    ctx.fillStyle = it.color;
+    ctx.font = `700 10.5px ${MONO_FONT}`;
+    ctx.fillStyle = it.colorless ? '#ffe652' : it.color;
     ctx.fillText(`[${sl.key}]`, tx, slotY + 15);
 
     const rLabel = it.rarity || 'Common';
     ctx.textAlign = 'right';
-    ctx.font = `700 11px ${UI_FONT}`;
+    ctx.font = `700 10.5px ${UI_FONT}`;
     ctx.fillStyle = rCol;
-    ctx.fillText(rLabel, x + slotW - 7, slotY + 15);
+    ctx.fillText(rLabel, x + slotW - 6, slotY + 15);
 
-    // Row 2: Full readable weapon/skill name (auto-fit font so ZERO truncation)
+    // Row 2: Weapon/skill name (auto-fit font)
     ctx.textAlign = 'left';
-    let nameSize = 13;
+    let nameSize = 12.5;
     ctx.font = `700 ${nameSize}px ${UI_FONT}`;
-    while (nameSize > 11 && ctx.measureText(it.name).width > textMaxW) {
+    while (nameSize > 10.5 && ctx.measureText(it.name).width > textMaxW) {
       nameSize -= 0.5;
       ctx.font = `700 ${nameSize}px ${UI_FONT}`;
     }
@@ -4091,14 +5341,14 @@ function drawHUD() {
     ctx.fillText(it.name, tx, slotY + 34, textMaxW);
 
     // Row 3: Level or Cooldown Timer + Colored Affix Pips
-    ctx.font = `700 12px ${UI_FONT}`;
+    ctx.font = `700 11.5px ${UI_FONT}`;
     ctx.fillStyle = sl.cd > 0 ? '#ffd959' : '#bfe3cb';
     ctx.fillText(sl.cd > 0 ? `CD ${sl.cd.toFixed(1)}s` : `Lv.${it.tier}`, tx, slotY + 50);
 
     if (Array.isArray(it.affixes) && it.affixes.length) {
-      const pipSize = 7, pipGap = 4;
+      const pipSize = 6.5, pipGap = 3.5;
       const totalPipW = it.affixes.length * pipSize + (it.affixes.length - 1) * pipGap;
-      const pipStartX = x + slotW - 7 - totalPipW;
+      const pipStartX = x + slotW - 6 - totalPipW;
       it.affixes.forEach((aid, ai) => {
         const ad = AFFIX_DEFS[aid];
         ctx.fillStyle = ad ? ad.color : '#ffffff';
@@ -4106,24 +5356,66 @@ function drawHUD() {
         ctx.fill();
       });
 
-      // Row 4: Concise affix summary line
       const firstDef = AFFIX_DEFS[it.affixes[0]];
       if (firstDef) {
         const extraCnt = it.affixes.length > 1 ? ` +${it.affixes.length - 1}` : '';
-        ctx.font = `600 11px ${UI_FONT}`;
+        ctx.font = `600 10.5px ${UI_FONT}`;
         ctx.fillStyle = firstDef.color;
         ctx.fillText(`${firstDef.short}${extraCnt}`, tx, slotY + 64, textMaxW);
       }
     }
   });
 
-  // Hover tooltip over HUD weapon/skill slot (crisp HD 1280x720)
+  // === FADED 5TH HUD SLOT: [B] BACKPACK (x=800, w=162 -> ends at 962, clickable!) ===
+  {
+    const bpX = 800, bpW = 162, bpItem = Run.backpack;
+    const isBpHov = mouseCanvas.x >= bpX && mouseCanvas.x <= bpX + bpW && mouseCanvas.y >= slotY && mouseCanvas.y <= slotY + slotH;
+    const shellActive = MutationSys.has('resin_shell') && Run.hasShieldInBackpack();
+    if (isBpHov && bpItem) hoveredSlot = { x: bpX, sl: { key: 'B', item: bpItem } };
+
+    ctx.save();
+    ctx.globalAlpha = isBpHov || shellActive ? 0.96 : 0.78;
+    drawRoundedRect(ctx, bpX, slotY, bpW, slotH, 8);
+    ctx.fillStyle = isBpHov ? 'rgba(22, 34, 40, 0.95)' : 'rgba(10, 15, 20, 0.88)';
+    ctx.fill();
+    ctx.strokeStyle = shellActive ? '#b86bf5' : (isBpHov ? '#66e0ff' : 'rgba(130, 175, 195, 0.55)');
+    ctx.lineWidth = isBpHov || shellActive ? 2.0 : 1.4;
+    ctx.stroke();
+
+    drawRoundedRect(ctx, bpX + 5, slotY + 15, 44, 44, 6);
+    ctx.fillStyle = 'rgba(4, 7, 10, 0.72)';
+    ctx.fill();
+    if (bpItem && IMAGES[bpItem.id]) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(IMAGES[bpItem.id], bpX + 6, slotY + 16, 42, 42);
+      ctx.restore();
+    }
+
+    const btx = bpX + 54, btMaxW = bpW - 60;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 10.5px ${MONO_FONT}`;
+    ctx.fillStyle = shellActive ? '#d29eff' : '#7dd3fc';
+    ctx.fillText(shellActive ? '[B] SHELL!' : '[B] Backpack', btx, slotY + 16, btMaxW);
+
+    ctx.font = `700 11.5px ${UI_FONT}`;
+    ctx.fillStyle = bpItem ? '#e2f1f8' : '#64748b';
+    ctx.fillText(bpItem ? bpItem.name : 'Empty', btx, slotY + 36, btMaxW);
+
+    ctx.font = `600 10.5px ${UI_FONT}`;
+    ctx.fillStyle = bpItem ? (bpItem.rarityColor || '#94a3b8') : '#64748b';
+    ctx.fillText(bpItem ? `Lv.${bpItem.tier} · Swap [B]` : 'Stow gear', btx, slotY + 56, btMaxW);
+    ctx.restore();
+  }
+
+  // Hover tooltip over HUD weapon/skill/backpack slot (crisp HD 1280x720)
   if (hoveredSlot && !modalOpen) {
     const it = hoveredSlot.sl.item;
     const rCol = it.rarityColor || it.color;
     const affixes = (it.affixes || []).map((id) => AFFIX_DEFS[id]).filter(Boolean);
-    const titleStr = `${it.name}  Lv.${it.tier}`;
-    const subStr = `${it.rarity || 'Common'}  ·  DMG ${Run.gearDmg(it)}`;
+    const titleStr = `${it.name}  Lv.${it.tier}${it.colorless ? '  [COLORLESS]' : ''}`;
+    const subStr = `${it.rarity || 'Common'}  ·  DMG ${Run.gearDmg(it)}  ·  DPS ${Math.round(Run.getItemDps(it))}`;
 
     ctx.font = `600 13px ${UI_FONT}`;
     const descLines = wrapTextLines(it.desc, 310);
@@ -4178,7 +5470,6 @@ function drawHUD() {
     const by2 = boss.isMidBoss ? 82 : 576;
     const frac = Math.max(0, Math.min(1, boss.hp / Math.max(1, boss.maxHp)));
 
-    // Name above bar
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `800 18px ${UI_FONT}`;
@@ -4190,7 +5481,6 @@ function drawHUD() {
     ctx.fillStyle = boss.isMidBoss ? '#ffe066' : '#ffd657';
     ctx.fillText(bTitle, VIEW_W / 2, by2 - 16);
 
-    // Bar frame + fill
     drawRoundedRect(ctx, bx2 - 4, by2 - 4, bw2 + 8, bh2 + 8, 7);
     ctx.fillStyle = boss.isMidBoss ? 'rgba(16, 8, 24, 0.94)' : 'rgba(10, 12, 16, 0.94)';
     ctx.fill();
@@ -4213,7 +5503,6 @@ function drawHUD() {
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    // HP readout inside bar
     ctx.font = `700 13px ${MONO_FONT}`;
     ctx.strokeStyle = 'rgba(6, 10, 12, 0.88)';
     ctx.lineWidth = 3;
@@ -4223,7 +5512,7 @@ function drawHUD() {
     ctx.fillText(hpStr, VIEW_W / 2, by2 + bh2 / 2 + 0.5);
   }
 
-  // === BIOME INTRO BANNER (bold 28px title + 15px subtitle) ===
+  // === BIOME INTRO / EXPLORER'S INSTINCT BANNER ===
   let banY = (boss && boss.isMidBoss && boss.active) ? 124 : 62;
   if (banner.t > 0) {
     ctx.save();
@@ -4254,7 +5543,7 @@ function drawHUD() {
     ctx.restore();
   }
 
-  // === SECRET VAULT HERITAGE LORE BANNER (crisp 15px wrapped text) ===
+  // === SECRET VAULT HERITAGE LORE BANNER ===
   if (loreBanner.t > 0) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, loreBanner.t * 1.6);
@@ -4318,7 +5607,7 @@ function drawHUD() {
   drawRoundedRect(ctx, mx, my, mw, mh, 9);
   ctx.fillStyle = 'rgba(7, 11, 14, 0.86)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(97, 219, 138, 0.78)';
+  ctx.strokeStyle = level.explorerRevealed ? '#ffd13d' : 'rgba(97, 219, 138, 0.78)';
   ctx.lineWidth = 1.6;
   ctx.stroke();
 
@@ -4354,29 +5643,26 @@ function drawHUD() {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = `600 13px ${UI_FONT}`;
-  ctx.fillStyle = '#c8f5d6';
-  ctx.fillText(mapExpanded ? '[M] Close Map' : '[M] Biome Map', mx + 12, my + mh - 14);
+  ctx.fillStyle = level.explorerRevealed ? '#ffe57f' : '#c8f5d6';
+  ctx.fillText(mapExpanded ? '[M] Close Map' : (level.explorerRevealed ? '[M] Map (Full!)' : '[M] Biome Map'), mx + 12, my + mh - 14);
 
-  // === BOTTOM-RIGHT CONTROLS HINT PILL (13px high-contrast; hidden when Touch: ON) ===
+  // === BOTTOM-RIGHT CONTROLS HINT PILL (Exact x=972, w=290 -> ends at 1262; ZERO overlap!) ===
   if (!touchEnabled) {
-    const hint1 = 'A/D Move  ·  Space Jump  ·  Shift Roll  ·  F Use';
-    const hint2 = 'J/LMB Atk  ·  K/RMB Parry  ·  Q/E Skills  ·  M Map';
-    ctx.font = `600 13px ${UI_FONT}`;
-    const hw = Math.ceil(Math.max(ctx.measureText(hint1).width, ctx.measureText(hint2).width) + 28);
-    const hh = 48;
-    const hx = VIEW_W - hw - 18, hy = VIEW_H - hh - 18;
+    const hx = 972, hw = 290, hh = 52;
+    const hy = VIEW_H - hh - 18;
     drawRoundedRect(ctx, hx, hy, hw, hh, 8);
-    ctx.fillStyle = 'rgba(7, 11, 14, 0.82)';
+    ctx.fillStyle = 'rgba(7, 11, 14, 0.84)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(130, 220, 170, 0.32)';
+    ctx.strokeStyle = 'rgba(130, 220, 170, 0.34)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.textAlign = 'right';
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.font = `600 11.5px ${UI_FONT}`;
     ctx.fillStyle = '#e6faf0';
-    ctx.fillText(hint1, hx + hw - 14, hy + 16);
+    ctx.fillText('A/D Move · Space Jump · Shift Roll · B Bag', hx + hw / 2, hy + 17, hw - 16);
     ctx.fillStyle = '#b9decb';
-    ctx.fillText(hint2, hx + hw - 14, hy + 34);
+    ctx.fillText('J/K Atk/Parry · Q/E Skill · F Use · G Gold', hx + hw / 2, hy + 36, hw - 16);
   }
 
   ctx.restore();
@@ -4412,9 +5698,13 @@ function modalBtn(label, borderCol, onClick, iconKey = null, disabled = false) {
   return btn;
 }
 
-function openScrollModal() {
-  showModal('TERPENE SCROLL OF POWER', 'Choose one landrace stat to amplify (+15% exponential damage & Max HP):', (body) => {
-    [0, 1, 2].forEach((st) => {
+function openScrollModal(statChoices = [0, 1, 2], isDual = false) {
+  const title = isDual ? 'DUAL-STAT LANDRACE SCROLL' : 'TERPENE SCROLL OF POWER';
+  const sub = isDual
+    ? 'Rare regional landrace cross — choose between 2 stats (+15% exponential damage & Max HP):'
+    : 'Choose one landrace stat to amplify (+15% exponential damage & Max HP):';
+  showModal(title, sub, (body) => {
+    statChoices.forEach((st) => {
       const m = STAT_META[st], lv = Run.stats[st];
       body.appendChild(modalBtn(`${m.name} (${m.terpene} Lv.${lv} → ${lv + 1})  |  ${m.desc}`, m.color, () => {
         SFX.play('scroll'); Run.applyScroll(st); closeModal();
@@ -4423,13 +5713,24 @@ function openScrollModal() {
   });
 }
 
-function openShopModal(tier) {
-  const stock = [Run.rollWeapon(tier, 'primary'), Run.rollWeapon(tier, 'secondary'), Run.rollSkill(tier)];
-  showModal(`GLOBAL APOTHECARY (Gold: ${Run.gold})`, 'Spend Gold on affixed regional gear or herbal tonic:', (body) => {
-    stock.forEach((it) => {
+function openShopModal(shopItOrTier) {
+  const shopIt = typeof shopItOrTier === 'object' ? shopItOrTier : { tier: shopItOrTier || 2 };
+  const tier = shopIt.tier || 2;
+  if (typeof shopIt.rerollsLeft !== 'number') shopIt.rerollsLeft = 3;
+  if (!Array.isArray(shopIt.stock)) {
+    shopIt.stock = [
+      { item: Run.rollWeapon(tier, 'primary'), bought: false },
+      { item: Run.rollWeapon(tier, 'secondary'), bought: false },
+      { item: Run.rollSkill(tier), bought: false },
+    ];
+  }
+  showModal(`GLOBAL APOTHECARY (Gold: ${Run.gold})`, 'Spend Gold on affixed regional gear, herbal tonic, or reroll stock:', (body) => {
+    shopIt.stock.forEach((entry) => {
+      const it = entry.item;
       const price = it.price + (tier - 1) * 35;
       const rCol = it.rarityColor || it.color;
       const btn = document.createElement('button');
+      btn.disabled = entry.bought;
       btn.className = 'w-full flex items-start gap-3 text-left px-4 py-3 rounded-lg bg-[#16231f] hover:bg-[#22362f] disabled:opacity-45 text-sm sm:text-base text-slate-100 transition';
       btn.style.border = `2px solid ${rCol}`;
       if (ASSET_DATA[it.id]) {
@@ -4442,7 +5743,7 @@ function openShopModal(tier) {
       const topLine = document.createElement('div');
       topLine.className = 'flex flex-wrap items-center gap-2 font-semibold';
       const titleSp = document.createElement('span');
-      titleSp.textContent = `${it.name} (Lv.${it.tier}) — ${price} Gold`;
+      titleSp.textContent = entry.bought ? `PURCHASED — ${it.name}` : `${it.name} (Lv.${it.tier}) — ${price} Gold`;
       const badge = document.createElement('span');
       badge.className = 'px-2 py-0.5 rounded text-xs font-bold';
       badge.style.background = rCol + '28';
@@ -4453,7 +5754,7 @@ function openShopModal(tier) {
       topLine.appendChild(badge);
       const descDiv = document.createElement('div');
       descDiv.className = 'text-xs sm:text-sm text-slate-200 leading-snug';
-      descDiv.textContent = `${it.desc} (DMG ${Run.gearDmg(it)})`;
+      descDiv.textContent = `${it.desc} (DMG ${Run.gearDmg(it)} · DPS ${Math.round(Run.getItemDps(it))})`;
       info.appendChild(topLine);
       info.appendChild(descDiv);
       if (Array.isArray(it.affixes) && it.affixes.length) {
@@ -4474,10 +5775,8 @@ function openShopModal(tier) {
       btn.appendChild(info);
       btn.onclick = () => {
         if (Run.gold >= price) {
-          Run.gold -= price; SFX.play('coin'); Run.equip(it);
-          btn.disabled = true;
-          titleSp.textContent = `PURCHASED — ${it.name}`;
-          mTitle.textContent = `GLOBAL APOTHECARY (Gold: ${Run.gold})`;
+          Run.gold -= price; entry.bought = true; SFX.play('coin'); Run.equip(it);
+          openShopModal(shopIt);
         } else {
           SFX.play('hurt'); showToast('Not enough Gold!', '#ff6b6b');
         }
@@ -4488,9 +5787,30 @@ function openShopModal(tier) {
       if (Run.gold >= 75) {
         Run.gold -= 75; SFX.play('heal'); Run.heal(Math.round(Run.maxHp * 0.5)); hb.disabled = true;
         mTitle.textContent = `GLOBAL APOTHECARY (Gold: ${Run.gold})`;
-      } else { SFX.play('hurt'); }
+      } else { SFX.play('hurt'); showToast('Not enough Gold!', '#ff6b6b'); }
     }, 'elixir_flask');
     body.appendChild(hb);
+
+    // Reroll Stock (50g, up to 3 rerolls per visit)
+    const rerollDisabled = shopIt.rerollsLeft <= 0 || Run.gold < 50;
+    const rrLabel = shopIt.rerollsLeft > 0
+      ? `Reroll Stock — 50 Gold (${shopIt.rerollsLeft}/3 rerolls left)`
+      : 'Reroll Stock — Out of Rerolls (0/3)';
+    body.appendChild(modalBtn(rrLabel, '#5ce1ff', () => {
+      if (shopIt.rerollsLeft <= 0) return;
+      if (Run.gold < 50) { SFX.play('hurt'); showToast('Need 50 Gold to Reroll!', '#ff6b6b'); return; }
+      Run.gold -= 50;
+      shopIt.rerollsLeft--;
+      shopIt.stock = [
+        { item: Run.rollWeapon(tier, 'primary'), bought: false },
+        { item: Run.rollWeapon(tier, 'secondary'), bought: false },
+        { item: Run.rollSkill(tier), bought: false },
+      ];
+      SFX.play('coin');
+      showToast(`Apothecary Stock Rerolled! (${shopIt.rerollsLeft} left)`, '#5ce1ff');
+      openShopModal(shopIt);
+    }, null, rerollDisabled));
+
     body.appendChild(modalBtn('Leave Shop', '#94a3b8', closeModal));
   });
 }
@@ -4505,6 +5825,7 @@ function openCultivatorModal() {
         Run.trichomes -= cost; Run.gh[u.id]++;
         if (u.id === 'extra_flask') { Run.flaskMax++; Run.flask = Run.flaskMax; }
         if (u.id === 'vitality_soil') { Run.maxHp += 20; Run.hp = Run.maxHp; }
+        persistSaveSlot();
         SFX.play('scroll'); showToast(`Cultivated ${u.name}!`, '#73ff9e');
         openCultivatorModal();
       }, null, maxed));
@@ -4513,28 +5834,198 @@ function openCultivatorModal() {
   });
 }
 
+function openMutationsModal() {
+  const actCount = MutationSys.active.length;
+  showModal(
+    `THE TERPENE ALCHEMIST — MUTATIONS (${actCount}/3)`,
+    `Equip up to 3 active Mutations (Gold: ${Run.gold}). Reset all slots anytime for 100 Gold:`,
+    (body) => {
+      const groups = [
+        { key: 'sativa', label: 'SATIVA (BRUTALITY)', col: '#fac73d' },
+        { key: 'indica', label: 'INDICA (SURVIVAL)', col: '#b86bf5' },
+        { key: 'hybrid', label: 'HYBRID (TACTICS)', col: '#52e085' },
+        { key: 'colorless', label: 'COLORLESS (UNIVERSAL)', col: '#ebe6d1' },
+      ];
+      groups.forEach((grp) => {
+        const hdr = document.createElement('div');
+        hdr.className = 'text-xs font-extrabold tracking-widest uppercase pt-2 pb-0.5';
+        hdr.style.color = grp.col;
+        hdr.textContent = grp.label;
+        body.appendChild(hdr);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+        MUTATION_ORDER.forEach((mid) => {
+          const m = MUTATIONS[mid];
+          if (!m || m.category !== grp.key) return;
+          const isEq = MutationSys.has(mid);
+          const card = document.createElement('button');
+          card.className = 'flex flex-col text-left p-2.5 rounded-lg bg-[#16231f] hover:bg-[#22362f] transition';
+          card.style.border = `2px solid ${isEq ? '#66ff9e' : m.color + '88'}`;
+          if (isEq) card.style.background = 'rgba(26, 54, 42, 0.92)';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1 w-full">
+              <span class="font-bold text-xs sm:text-sm" style="color:${m.color}">${m.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${isEq ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/70' : 'bg-black/40 text-slate-300'}">${isEq ? 'ACTIVE ✓' : (MutationSys.canAdd() ? 'EQUIP' : 'FULL')}</span>
+            </div>
+            <div class="text-[11px] font-semibold text-amber-200/90 mt-0.5">${m.short}</div>
+            <div class="text-[11px] text-slate-200/90 mt-1 leading-snug">${m.desc}</div>
+          `;
+          card.onclick = () => {
+            if (isEq) {
+              SFX.play('ui_click');
+              showToast('Already equipped! Use Reset Mutations (100g) to clear slots.', '#ffd959');
+              return;
+            }
+            if (!MutationSys.canAdd()) {
+              SFX.play('hurt');
+              showToast('All 3 Mutation slots full! Reset for 100 Gold to change.', '#ff6b6b');
+              return;
+            }
+            MutationSys.add(mid);
+            SFX.play('scroll');
+            showToast(`Equipped Mutation: ${m.name}!`, m.color);
+            openMutationsModal();
+          };
+          grid.appendChild(card);
+        });
+        body.appendChild(grid);
+      });
+
+      const resetRow = document.createElement('div');
+      resetRow.className = 'flex flex-wrap gap-2 pt-2';
+      const resetBtn = modalBtn(
+        `Reset Mutations (100g)${actCount === 0 ? ' — None Equipped' : ''}`,
+        '#ff6b78',
+        () => {
+          if (actCount === 0) return;
+          if (Run.gold < 100) { SFX.play('hurt'); showToast('Need 100 Gold to Reset Mutations!', '#ff6b6b'); return; }
+          Run.gold -= 100;
+          MutationSys.clear();
+          SFX.play('coin');
+          showToast('Mutations Reset! Pick up to 3 new Mutations.', '#ffd959');
+          openMutationsModal();
+        },
+        null,
+        actCount === 0 || Run.gold < 100
+      );
+      body.appendChild(resetBtn);
+      body.appendChild(modalBtn('Return to Greenhouse', '#94a3b8', closeModal));
+    }
+  );
+}
+
+function openReforgerModal() {
+  showModal(
+    `RESIN REFORGER — MINOR FORGE (Gold: ${Run.gold})`,
+    'Reforge gear affixes (85g) or upgrade Primary/Secondary weapon quality + → ++ → S (160g):',
+    (body) => {
+      const slotDefs = [
+        { key: 'primary', label: 'Primary [J/LMB]', canUpgrade: true },
+        { key: 'secondary', label: 'Secondary [K/RMB]', canUpgrade: true },
+        { key: 'skill1', label: 'Skill 1 [Q]', canUpgrade: false },
+        { key: 'skill2', label: 'Skill 2 [E]', canUpgrade: false },
+      ];
+      slotDefs.forEach((sd) => {
+        const it = Run[sd.key];
+        if (!it) return;
+        const rCol = it.rarityColor || it.color;
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-lg bg-[#16231f] flex flex-col gap-2';
+        card.style.border = `2px solid ${rCol}`;
+
+        const top = document.createElement('div');
+        top.className = 'flex items-center gap-3';
+        if (ASSET_DATA[it.id]) {
+          const im = document.createElement('img');
+          im.src = ASSET_DATA[it.id]; im.className = 'w-10 h-10 pixel-img shrink-0';
+          top.appendChild(im);
+        }
+        const meta = document.createElement('div');
+        meta.className = 'flex-1 min-w-0';
+        meta.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono text-slate-300">${sd.label}</span>
+            <span class="font-bold text-sm sm:text-base text-white">${it.name} Lv.${it.tier}</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-bold" style="color:${rCol};background:${rCol}26;border:1px solid ${rCol}88">${it.rarity || 'Common'}</span>
+            <span class="text-xs text-emerald-300 font-semibold">DMG ${Run.gearDmg(it)} · DPS ${Math.round(Run.getItemDps(it))}</span>
+          </div>
+        `;
+        const afRow = document.createElement('div');
+        afRow.className = 'flex flex-wrap gap-1.5 mt-1';
+        (it.affixes || []).forEach((aid) => {
+          const ad = AFFIX_DEFS[aid];
+          if (!ad) return;
+          const chip = document.createElement('span');
+          chip.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-black/45';
+          chip.style.color = ad.color;
+          chip.style.border = `1px solid ${ad.color}55`;
+          chip.textContent = ad.short;
+          afRow.appendChild(chip);
+        });
+        meta.appendChild(afRow);
+        top.appendChild(meta);
+        card.appendChild(top);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex flex-wrap gap-2';
+        const rfBtn = document.createElement('button');
+        rfBtn.disabled = Run.gold < 85;
+        rfBtn.className = 'px-3 py-1.5 rounded bg-[#1d3238] hover:bg-[#27464f] disabled:opacity-45 border border-cyan-400/75 text-xs sm:text-sm font-bold text-cyan-200 transition';
+        rfBtn.textContent = 'Reforge Affixes (85g)';
+        rfBtn.onclick = () => { if (Run.reforgeSlot(sd.key, 85)) openReforgerModal(); };
+        actions.appendChild(rfBtn);
+
+        if (sd.canUpgrade) {
+          const curIdx = typeof it.rarityIdx === 'number' ? it.rarityIdx : 0;
+          const maxed = curIdx >= 3;
+          const nextName = maxed ? 'MAXED' : RARITY_TIERS[Math.min(3, curIdx + 1)].name;
+          const upBtn = document.createElement('button');
+          upBtn.disabled = maxed || Run.gold < 160;
+          upBtn.className = 'px-3 py-1.5 rounded bg-[#332614] hover:bg-[#4a371b] disabled:opacity-45 border border-amber-400/80 text-xs sm:text-sm font-bold text-amber-200 transition';
+          upBtn.textContent = maxed ? 'Quality MAXED (S/L)' : `Upgrade → ${nextName} (160g)`;
+          upBtn.onclick = () => { if (Run.upgradeSlot(sd.key, 160)) openReforgerModal(); };
+          actions.appendChild(upBtn);
+        }
+        card.appendChild(actions);
+        body.appendChild(card);
+      });
+      body.appendChild(modalBtn('Return to Greenhouse', '#94a3b8', closeModal));
+    }
+  );
+}
+
 function openEndModal(victory) {
   const b = BIOMES[Run.biomeIdx];
   const mins = String(Math.floor(Run.time / 60)).padStart(2, '0');
   const secs = String(Math.floor(Run.time % 60)).padStart(2, '0');
+  const bcCfg = Run.getBcConfig();
   showModal(
-    victory ? 'GLOBAL HARVEST COMPLETE!' : 'CONSUMED BY BLIGHT',
+    victory ? `GLOBAL HARVEST COMPLETE! (${bcCfg.short})` : `CONSUMED BY BLIGHT (${bcCfg.short})`,
     `Reached ${b.name} (${b.region}) · Time ${mins}:${secs} · Kills ${Run.kills} · SAT ${Run.stats[0]} / IND ${Run.stats[1]} / HYB ${Run.stats[2]}`,
     (body) => {
+      if (victory && Run.bossCellsUnlocked > 0) {
+        const note = document.createElement('div');
+        note.className = 'p-3 rounded-lg bg-[#241233] border border-purple-400/75 text-center text-sm font-bold text-purple-200';
+        note.textContent = `Boss Stem Cells Unlocked: ${Run.bossCellsUnlocked} BC — Cycle difficulty in Options or Title HUD!`;
+        body.appendChild(note);
+      }
       body.appendChild(modalBtn('START ANOTHER RUN', '#facc47', () => startNewRun(0)));
+      body.appendChild(modalBtn('Return to Title HUD', '#66d9ff', () => { persistSaveSlot(); showTitleScreen(); }));
     }
   );
 }
 
 // === DEAD CELLS START HUD, SAVE SLOTS & ANIMATED LOADING SCREEN ===
 const LOADING_TIPS = [
-  'Timed parries with the Woven Hemp Buckler reflect toxic pesticide bolts and restore +8 HP.',
-  'Dodge-rolling through wooden doors shatters them and stuns pests hiding on the other side.',
-  'Watch your minimap for cyan-gold rooms — LDtk Secret Lore Vaults hold guaranteed Rare/Legendary loot!',
-  'The Fungus Gnat Matriarch guards the end of Kingston Dub Docks — parry her lance dive to stun her!',
-  'Hover any bottom-left hotbar slot to inspect your gear rarity and rolled synergy affixes.',
-  'Press S + Space in mid-air to perform a Dive Slam shockwave that stuns nearby enemies.',
-  'Cursed Chests grant high-tier gear and a free Terpene Scroll — survive 5 flawless kills to lift the curse.',
+  'Press [B] or click the 5th Backpack HUD slot to swap your stowed weapon mid-combat!',
+  'Standing over dropped gear? Press [G] to Recycle it into Gold (and trigger Botanical Gastronomy!).',
+  'Combine Rosin Oil + Burn affixes to ignite BLUE FLAME (+40% DoT damage)!',
+  'Stack 5 Bleed hits with Serrated Trim to erupt a massive HEMORRHAGE burst!',
+  'Carry a shield in your Backpack with the Resin Shell (Armadillopack) mutation to parry by Dodge Rolling!',
+  'Clear 80% of a biome to trigger Explorer\'s Instinct and reveal the entire minimap!',
+  'The speedrun timer PAUSES inside the Global Greenhouse — take your time with the Alchemist & Resin Reforger!',
+  'Hunting 3 BC? Keep killing enemies to suppress Blight Malaise before pests become frenzied!',
 ];
 
 let titleVisible = true;
@@ -4555,6 +6046,15 @@ const titleEmbers = Array.from({ length: 56 }, () => ({
   col: Math.random() < 0.65 ? '#ffd466' : (Math.random() < 0.5 ? '#7aff9e' : '#d28aff'),
 }));
 
+function updateTitleBcButton() {
+  const btn = document.getElementById('titleBcBtn');
+  if (!btn) return;
+  const cfg = Run.getBcConfig();
+  btn.textContent = `Boss Stem Cells: ${cfg.name} (Click to Cycle 0–3 BC)`;
+  btn.style.borderColor = cfg.color;
+  btn.style.color = cfg.color;
+}
+
 function setMenuFocus(idx, playSfx = false) {
   menuIndex = (idx + menuBtns.length) % menuBtns.length;
   menuBtns.forEach((b, i) => b.classList.toggle('active', i === menuIndex));
@@ -4569,14 +6069,27 @@ function loadSaveSlot(slot) {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.gh) Run.gh = { extra_flask: 0, vitality_soil: 0, trichome_edge: 0, swift_roots: 0, ...parsed.gh };
+      Run.activeBossCells = Math.max(0, Math.min(3, parsed.activeBossCells || 0));
+      Run.bossCellsUnlocked = Math.max(0, Math.min(3, parsed.bossCellsUnlocked || 0));
+      if (parsed.assist) Run.assist = { revealSecrets: false, enemyDmgMult: 1.0, extraLife: false, ...parsed.assist };
     } else {
       Run.gh = { extra_flask: 0, vitality_soil: 0, trichome_edge: 0, swift_roots: 0 };
+      Run.activeBossCells = 0; Run.bossCellsUnlocked = 0;
+      Run.assist = { revealSecrets: false, enemyDmgMult: 1.0, extraLife: false };
     }
   } catch (_) {}
+  updateTitleBcButton();
 }
 
 function persistSaveSlot() {
-  try { localStorage.setItem(`terpene_cells_slot_${saveSlot}`, JSON.stringify({ gh: Run.gh })); } catch (_) {}
+  try {
+    localStorage.setItem(`terpene_cells_slot_${saveSlot}`, JSON.stringify({
+      gh: Run.gh,
+      activeBossCells: Run.activeBossCells,
+      bossCellsUnlocked: Run.bossCellsUnlocked,
+      assist: Run.assist,
+    }));
+  } catch (_) {}
 }
 
 function showTitleScreen() {
@@ -4584,6 +6097,7 @@ function showTitleScreen() {
   paused = false;
   titleVisible = true;
   document.getElementById('titleOverlay').classList.remove('hidden');
+  updateTitleBcButton();
   setMenuFocus(0, false);
   syncDesiredMusic('title');
 }
@@ -4631,7 +6145,7 @@ function launchRunWithLoading(biomeIdx = 0) {
   showLoadingTransition(
     biomeIdx === 3 ? 'BOSS EXPEDITION' : (biomeIdx === 1 ? 'MID-BOSS BIOME' : 'ENTERING BIOME'),
     b.name.toUpperCase(),
-    `${b.region} — ${b.subtitle}`,
+    `${b.region} — ${b.subtitle} (${Run.getBcConfig().short})`,
     () => startNewRun(biomeIdx),
     1050
   );
@@ -4648,38 +6162,79 @@ function toggleMusicMute() {
 }
 
 function openOptionsModal() {
-  showModal('OPTIONS & CONTROLS', `Active Save: Slot ${saveSlot} · Greenhouse Upgrades: ${Object.values(Run.gh).reduce((a, b) => a + b, 0)}`, (body) => {
-    body.appendChild(modalBtn(`Sound Effects: ${SFX.muted ? 'OFF' : 'ON'} (Click to toggle)`, '#59f28c', () => {
-      SFX.muted = !SFX.muted;
-      document.getElementById('btnMute').textContent = SFX.muted ? 'SFX: OFF' : 'SFX: ON';
-      openOptionsModal();
-    }));
-    body.appendChild(modalBtn(`Regional Music: ${MUSIC.muted ? 'OFF' : 'ON'} (Click to toggle)`, '#d28aff', () => {
-      toggleMusicMute();
-      openOptionsModal();
-    }));
-    body.appendChild(modalBtn(`On-Screen Touch Controls: ${touchEnabled ? 'ON' : 'OFF'} (Click to toggle)`, '#38f2e6', () => {
-      setTouchControls(!touchEnabled);
-      openOptionsModal();
-    }));
-    body.appendChild(modalBtn('Controls: WASD Move · Space Jump/2x · S+Space Slam · Shift Roll · J/K Combat · Q/E Skills · H Flask · F Use · Gamepad Supported!', '#66d9ff', () => {}));
-    body.appendChild(modalBtn(`Reset Save Slot ${saveSlot} Upgrades`, '#f5525c', () => {
-      Run.gh = { extra_flask: 0, vitality_soil: 0, trichome_edge: 0, swift_roots: 0 };
-      persistSaveSlot();
-      SFX.play('hurt');
-      openOptionsModal();
-    }));
-    body.appendChild(modalBtn('Back to Start Menu', '#94a3b8', closeModal));
-  });
+  const bcCfg = Run.getBcConfig();
+  const dmgPct = Math.round((Run.assist.enemyDmgMult || 1.0) * 100);
+  showModal(
+    'OPTIONS, BOSS STEM CELLS & ASSIST MODE',
+    `Save Slot ${saveSlot} · Upgrades: ${Object.values(Run.gh).reduce((a, b) => a + b, 0)} · Unlocked: ${Run.bossCellsUnlocked} BC`,
+    (body) => {
+      body.appendChild(modalBtn(`Boss Stem Cells: ${bcCfg.name} (Click to Cycle 0–3 BC)`, bcCfg.color, () => {
+        Run.cycleBossCells();
+        SFX.play('scroll');
+        openOptionsModal();
+      }));
+
+      // Official Assist Mode Section
+      const aHdr = document.createElement('div');
+      aHdr.className = 'text-xs font-extrabold tracking-widest uppercase text-emerald-300 pt-1';
+      aHdr.textContent = 'OFFICIAL ASSIST MODE';
+      body.appendChild(aHdr);
+
+      body.appendChild(modalBtn(`Assist — Secret Runes Glow: ${Run.assist.revealSecrets ? 'ON' : 'OFF'} (Highlights Wall Runes)`, '#ffe047', () => {
+        Run.assist.revealSecrets = !Run.assist.revealSecrets;
+        persistSaveSlot(); SFX.play('ui_click');
+        openOptionsModal();
+      }));
+      body.appendChild(modalBtn(`Assist — Enemy Damage: ${dmgPct}% (Click to cycle 100% / 75% / 50%)`, '#5ce1ff', () => {
+        const next = dmgPct === 100 ? 0.75 : (dmgPct === 75 ? 0.50 : 1.0);
+        Run.assist.enemyDmgMult = next;
+        persistSaveSlot(); SFX.play('ui_click');
+        openOptionsModal();
+      }));
+      body.appendChild(modalBtn(`Assist — Extra Life (1x Revive at 50% HP): ${Run.assist.extraLife ? 'ON' : 'OFF'}`, '#6bf598', () => {
+        Run.assist.extraLife = !Run.assist.extraLife;
+        persistSaveSlot(); SFX.play('ui_click');
+        openOptionsModal();
+      }));
+
+      // Audio & Input Section
+      const oHdr = document.createElement('div');
+      oHdr.className = 'text-xs font-extrabold tracking-widest uppercase text-sky-300 pt-1';
+      oHdr.textContent = 'AUDIO & CONTROLS';
+      body.appendChild(oHdr);
+
+      body.appendChild(modalBtn(`Sound Effects: ${SFX.muted ? 'OFF' : 'ON'} · Regional Music: ${MUSIC.muted ? 'OFF' : 'ON'} (Toggle SFX)`, '#59f28c', () => {
+        SFX.muted = !SFX.muted;
+        document.getElementById('btnMute').textContent = SFX.muted ? 'SFX: OFF' : 'SFX: ON';
+        openOptionsModal();
+      }));
+      body.appendChild(modalBtn(`Regional Music: ${MUSIC.muted ? 'OFF' : 'ON'} (Click to toggle)`, '#d28aff', () => {
+        toggleMusicMute();
+        openOptionsModal();
+      }));
+      body.appendChild(modalBtn(`On-Screen Touch Controls: ${touchEnabled ? 'ON' : 'OFF'} (Click to toggle)`, '#38f2e6', () => {
+        setTouchControls(!touchEnabled);
+        openOptionsModal();
+      }));
+      body.appendChild(modalBtn(`Reset Save Slot ${saveSlot} Progress`, '#f5525c', () => {
+        Run.gh = { extra_flask: 0, vitality_soil: 0, trichome_edge: 0, swift_roots: 0 };
+        Run.activeBossCells = 0; Run.bossCellsUnlocked = 0;
+        Run.assist = { revealSecrets: false, enemyDmgMult: 1.0, extraLife: false };
+        updateTitleBcButton(); persistSaveSlot();
+        SFX.play('hurt');
+        openOptionsModal();
+      }));
+      body.appendChild(modalBtn('Close Options', '#94a3b8', closeModal));
+    }
+  );
 }
 
 function openPatchNotesModal() {
-  showModal('PATCH NOTES — WORLD HARVEST v1.1', 'Terpene Cells: Dead Cells-Style Godot 4 + Web Preview', (body) => {
+  showModal('PATCH NOTES — WORLD HARVEST v2.0', 'Dead Cells Parity Edition · Godot 4 + HD Web Preview', (body) => {
     const notes = [
+      ['v2.0.0 — Dead Cells Parity Edition (9 Major Systems!)', '1. Mutations (12 full Dead Cells-style mutations at The Terpene Alchemist, max 3 slots, 100g reset) · 2. Backpack ([B] swap + clickable 5th HUD slot), Gear Recycling ([G] for Gold), & Side-by-Side DPS Comparison · 3. Elemental Status Synergies (Bleed 5-stack Hemorrhage, Burn+Oil Blue Flame, Slow, Shock Chain Lightning, Poison Spread), 18 Affixes, Breach Stagger & Colorless L items · 4. Minor Forge (Resin Reforger) & Apothecary Shop Reroll (50g) · 5. 48-tile Global Greenhouse Passage (Timer Pauses, Timed & Kill-Streak Vault Doors) · 6. Elite Enemies (3 skills + guaranteed Colorless drops), Explorer\'s Instinct, Secret Wall Runes & Dual-Stat Scrolls · 7. Boss Stem Cells (0–3 BC), 3 BC Blight Malaise, Official Assist Mode & Hero Squash-and-Stretch!'],
       ['v1.1.0 — World Harvest Major Upgrade', 'Added 7-track Regional Procedural Music Engine, Biome 2 Mid-Boss (The Fungus Gnat Matriarch), 10-Affix + 4-Rarity Gear System, LDtk Secret Lore Vaults, Custom Elixir Fountain & Bespoke Per-Weapon VFX, Web Gamepad API & Optional Touch Controls.'],
       ['v1.0.4 — Dead Cells Start HUD & Loading', 'Added sunset botanical citadel backdrop, glowing TERPENE CELLS logo, cyan-fade vertical menu, promo card, Save Slots 1-3, and running-hero loading screens.'],
-      ['v1.0.3 — 12 Pixel-Art Weapons & Skills', 'Added custom 48x48 pixel-art icons + 2D normal maps for all 7 weapons, 4 active skills, and the refillable Elixir Flask.'],
-      ['v1.0.2 — World Props & 4 Biome Tilesets', 'Added Hindu Kush, Kingston, Amsterdam, and Emerald Triangle tilesets plus all 8 interactable props & NPCs.'],
     ];
     notes.forEach(([h, d]) => {
       const card = document.createElement('div');
@@ -4692,7 +6247,7 @@ function openPatchNotesModal() {
 }
 
 function openBiomesModal() {
-  showModal('GLOBAL BIOMES — WORLD HARVEST', 'Explore any regional cannabis biome or challenge a Boss directly:', (body) => {
+  showModal('GLOBAL BIOMES — WORLD HARVEST v2.0', `Active Difficulty: ${Run.getBcConfig().name} — Jump to any biome or the 7-station Greenhouse:`, (body) => {
     BIOMES.forEach((b, idx) => {
       const tag = b.hasBoss ? ' [FINAL BOSS]' : (b.hasMidBoss ? ' [MID-BOSS]' : '');
       body.appendChild(modalBtn(`${idx + 1}. ${b.name}${tag} (${b.region}) — ${b.subtitle}`, b.glow, () => {
@@ -4700,11 +6255,11 @@ function openBiomesModal() {
         launchRunWithLoading(idx);
       }));
     });
-    body.appendChild(modalBtn('Visit The Global Greenhouse (Safe Passage & Upgrades)', '#73ff9e', () => {
+    body.appendChild(modalBtn('Visit The Global Greenhouse (7 Stations: Vaults, Fountain, Cultivator, Alchemist, Reforger)', '#73ff9e', () => {
       closeModal();
       titleVisible = false;
       document.getElementById('titleOverlay').classList.add('hidden');
-      showLoadingTransition('SAFE PASSAGE', 'THE GLOBAL GREENHOUSE', 'Refill Elixir · Spend Cells · Claim Flawless Loot', () => {
+      showLoadingTransition('SAFE PASSAGE (TIMER PAUSED)', 'THE GLOBAL GREENHOUSE', 'Timed & Streak Vaults · Fountain · Cultivator · Alchemist · Reforger', () => {
         if (!Run.active) Run.reset();
         Run.inGreenhouse = true;
         loadLevel(generateGreenhouse(1));
@@ -4736,6 +6291,10 @@ menuBtns.forEach((btn, i) => {
   btn.addEventListener('click', () => executeMenuAction(btn.dataset.action));
 });
 document.getElementById('promoCard').onclick = () => { SFX.play('ui_click'); openBiomesModal(); };
+const titleBcBtnEl = document.getElementById('titleBcBtn');
+if (titleBcBtnEl) {
+  titleBcBtnEl.onclick = () => { SFX.play('scroll'); Run.cycleBossCells(); };
+}
 
 function drawTitleEmbers(dt, now) {
   if (!titleVisible) return;
@@ -4774,8 +6333,9 @@ function loop(now) {
     if (actJust(['KeyM', 'Tab']) && !modalOpen && level) { mapExpanded = !mapExpanded; SFX.play('ui_click'); }
     if (actJust(['Escape']) && level && !modalOpen) {
       paused = !paused;
-      if (paused) showModal('PAUSED', 'Terpene Cells: World Harvest', (b) => {
+      if (paused) showModal('PAUSED', `Terpene Cells: World Harvest v2.0 (${Run.getBcConfig().short})`, (b) => {
         b.appendChild(modalBtn('Resume Harvest', '#59f28c', () => { paused = false; closeModal(); }));
+        b.appendChild(modalBtn('Options, Boss Cells & Assist Mode', '#5ce1ff', () => { paused = false; openOptionsModal(); }));
         b.appendChild(modalBtn(`Music: ${MUSIC.muted ? 'OFF' : 'ON'} (Toggle)`, '#d28aff', () => { toggleMusicMute(); paused = false; closeModal(); }));
         b.appendChild(modalBtn('Restart Run', '#facc47', () => { paused = false; closeModal(); launchRunWithLoading(0); }));
         b.appendChild(modalBtn('Return to Title HUD', '#66d9ff', () => { persistSaveSlot(); showTitleScreen(); }));
@@ -4785,7 +6345,14 @@ function loop(now) {
     if (level && player && !modalOpen && !paused) {
       let dt = rawDt;
       if (hitstop > 0) { hitstop -= rawDt; dt = rawDt * 0.08; }
-      if (Run.active) Run.time += rawDt;
+      // Pause Run.time inside Global Greenhouse!
+      if (Run.active && !Run.inGreenhouse) {
+        Run.time += rawDt;
+        if (Run.getBcConfig().malaise) {
+          Run.malaise = Math.min(100, Run.malaise + rawDt * 0.85);
+        }
+      }
+      MutationSys.update(dt);
       banner.t = Math.max(0, banner.t - rawDt);
       toast.t = Math.max(0, toast.t - rawDt);
       loreBanner.t = Math.max(0, loreBanner.t - rawDt);
@@ -4842,7 +6409,7 @@ document.getElementById('biomeJump').onchange = (e) => {
   closeModal(); paused = false;
   if (!Run.active) Run.reset();
   if (v === 'greenhouse') {
-    showLoadingTransition('SAFE PASSAGE', 'THE GLOBAL GREENHOUSE', 'Refill Elixir · Spend Cells · Claim Flawless Loot', () => {
+    showLoadingTransition('SAFE PASSAGE (TIMER PAUSED)', 'THE GLOBAL GREENHOUSE', 'Timed & Streak Vaults · Fountain · Cultivator · Alchemist · Reforger', () => {
       Run.inGreenhouse = true;
       loadLevel(generateGreenhouse(Math.min(Run.biomeIdx + 1, BIOMES.length - 1)));
     }, 850);
@@ -4852,7 +6419,7 @@ document.getElementById('biomeJump').onchange = (e) => {
     showLoadingTransition(
       idx === 3 ? 'BOSS EXPEDITION' : (idx === 1 ? 'MID-BOSS BIOME' : 'TRAVELING TO BIOME'),
       b.name.toUpperCase(),
-      `${b.region} — ${b.subtitle}`,
+      `${b.region} — ${b.subtitle} (${Run.getBcConfig().short})`,
       () => {
         Run.biomeIdx = idx; Run.inGreenhouse = false;
         loadLevel(generateBiome(idx));

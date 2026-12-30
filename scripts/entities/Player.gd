@@ -60,6 +60,7 @@ var _controls_locked: bool = false
 var _afterimages: Array[Dictionary] = []
 var _dust_particles: Array[Dictionary] = []
 var _scarf_world: Array[Vector2] = []
+var _squash: Vector2 = Vector2.ONE
 var _sprite: Sprite2D = null
 var _head_light: PointLight2D = null
 
@@ -182,8 +183,14 @@ func _update_timers(delta: float) -> void:
 		_roll_timer -= delta
 		_afterimages.append({"pos": global_position, "facing": facing, "alpha": 0.55})
 		_check_door_smash()
+		# Mutation: Resin Shell (Armadillopack) — rolling with a shield in Backpack reflects projectiles!
+		var ms_roll: Node = get_node_or_null("/root/MutationSystem")
+		if ms_roll and ms_roll.has_method("has_mutation") and ms_roll.has_mutation("resin_shell") and RunState.has_shield_in_backpack():
+			_try_reflect_projectiles()
 		if _roll_timer <= 0.0:
 			_is_rolling = false
+
+	_squash = _squash.lerp(Vector2.ONE, minf(1.0, delta * 14.0))
 
 	if _attack_timer > 0.0:
 		_attack_timer -= delta
@@ -193,6 +200,11 @@ func _update_timers(delta: float) -> void:
 
 
 func _handle_inputs() -> void:
+	# Backpack Swap [B] (Dead Cells Backpack!)
+	if Input.is_action_just_pressed("swap_backpack") and not _is_rolling:
+		if RunState.swap_backpack_item():
+			SoundFX.play("ui_click", -5.0)
+
 	# Heal Flask
 	if Input.is_action_just_pressed("heal_flask"):
 		if RunState.use_flask():
@@ -286,6 +298,8 @@ func _apply_movement(delta: float) -> void:
 	move_and_slide()
 
 	if is_on_floor():
+		if not was_on_floor:
+			_squash = Vector2(1.18, 0.84)
 		if _is_slamming:
 			_finish_dive_slam()
 		_coyote_timer = 0.12
@@ -298,6 +312,7 @@ func _apply_movement(delta: float) -> void:
 	if _jump_buffer > 0.0 and not _is_rolling and not _is_slamming:
 		if _coyote_timer > 0.0:
 			velocity.y = JUMP_VELOCITY
+			_squash = Vector2(0.86, 1.18)
 			_coyote_timer = 0.0
 			_jump_buffer = 0.0
 			_jumps_left = 1
@@ -307,6 +322,7 @@ func _apply_movement(delta: float) -> void:
 			var wn: Vector2 = get_wall_normal()
 			velocity.x = wn.x * move_speed * 1.15
 			velocity.y = JUMP_VELOCITY * 0.95
+			_squash = Vector2(0.86, 1.16)
 			facing = 1 if wn.x > 0.0 else -1
 			_wall_jump_lock = 0.12
 			_jump_buffer = 0.0
@@ -315,6 +331,7 @@ func _apply_movement(delta: float) -> void:
 			_spawn_burst(global_position + Vector2(-wn.x * 6.0, -10.0), Color(0.7, 0.95, 0.75), 6)
 		elif _jumps_left > 0:
 			velocity.y = DOUBLE_JUMP_VELOCITY
+			_squash = Vector2(0.88, 1.15)
 			_jumps_left -= 1
 			_jump_buffer = 0.0
 			SoundFX.play("double_jump", -6.0)
@@ -364,10 +381,22 @@ func _start_roll() -> void:
 			if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= 58.0:
 				if enemy.has_method("take_hit"):
 					enemy.take_hit(cloud_dmg, Vector2(float(facing) * 60.0, -40.0), false, 0.15, true)
+	# Mutation: Spore Caltrops (Crow's Foot) — drops sticky resin caltrops that damage & Slow foes!
+	var ms: Node = get_node_or_null("/root/MutationSystem")
+	if ms and ms.has_method("has_mutation") and ms.has_mutation("spore_caltrops"):
+		_spawn_burst(global_position + Vector2(0, -4), Color(0.45, 0.92, 1.0), 12)
+		var caltrop_dmg: int = int(round(14.0 * RunState.get_stat_multiplier(GameData.StatType.HYBRID)))
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= 68.0:
+				if enemy.has_method("apply_status"):
+					enemy.apply_status("slow", 3.0)
+				if enemy.has_method("take_hit"):
+					enemy.take_hit(caltrop_dmg, Vector2(-float(facing) * 50.0, -35.0), false, 0.12, false)
 
 
 func _finish_dive_slam() -> void:
 	_is_slamming = false
+	_squash = Vector2(1.26, 0.76)
 	var drop_dist: float = maxf(0.0, global_position.y - _slam_start_y)
 	SoundFX.play("slam", -3.0)
 	if world_ref and world_ref.has_method("add_camera_shake"):
@@ -419,6 +448,20 @@ func _update_attack_hitbox() -> void:
 	var reach: float = float(w.get("range", 34.0))
 	var hit_origin: Vector2 = global_position + Vector2(float(facing) * (reach * 0.55), -13.0)
 	var hit_any: bool = false
+	var ms: Node = get_node_or_null("/root/MutationSystem")
+
+	# Check Botanical Support mutation proximity to player turrets/traps
+	var near_deployable: bool = false
+	if world_ref and world_ref.has_node("Entities"):
+		for node in world_ref.get_node("Entities").get_children():
+			if is_instance_valid(node) and node.has_method("setup") and node.get("kind") in ["turret", "trap"]:
+				if node.global_position.distance_to(global_position) <= 145.0:
+					near_deployable = true
+					break
+
+	var extra_statuses: Array = AffixSystem.get_on_hit_statuses(w) if AffixSystem and AffixSystem.has_method("get_on_hit_statuses") else []
+	if ms and ms.has_method("has_mutation") and ms.has_mutation("serrated_trim") and not extra_statuses.has("bleed"):
+		extra_statuses.append("bleed")
 
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy):
@@ -428,6 +471,9 @@ func _update_attack_hitbox() -> void:
 			var target_poisoned: bool = enemy.has_method("is_poisoned") and enemy.is_poisoned()
 			var target_stunned: bool = enemy.has_method("is_stunned") and enemy.is_stunned()
 			var target_rooted: bool = enemy.has_method("is_rooted") and enemy.is_rooted()
+			var target_bleeding: bool = enemy.has_method("is_bleeding") and enemy.is_bleeding()
+			var target_burning: bool = enemy.has_method("is_burning") and enemy.is_burning()
+			var target_slowed: bool = enemy.has_method("is_slowed") and enemy.is_slowed()
 
 			var is_crit: bool = false
 			if int(w.get("combo_crit_step", 0)) == _combo_step:
@@ -436,20 +482,27 @@ func _update_attack_hitbox() -> void:
 				is_crit = true
 			if bool(w.get("crit_on_stunned", false)) and target_stunned:
 				is_crit = true
-			if bool(w.get("crit_on_poison", false)) and target_poisoned:
+			if bool(w.get("crit_on_poison", false)) and (target_poisoned or target_burning):
 				is_crit = true
 
-			var affix_mult: float = AffixSystem.get_damage_multiplier(w, target_poisoned, target_stunned, target_rooted)
+			var affix_mult: float = AffixSystem.get_damage_multiplier(w, target_poisoned, target_stunned, target_rooted, target_bleeding, target_burning, target_slowed)
+			var mut_mult: float = float(ms.get_damage_bonus_mult(near_deployable)) if (ms and ms.has_method("get_damage_bonus_mult")) else 1.0
 			var crit_mult: float = float(w.get("crit_mult", 1.8)) if is_crit else 1.0
-			var final_dmg: int = int(round(float(base_dmg) * crit_mult * affix_mult))
+			var final_dmg: int = int(round(float(base_dmg) * crit_mult * affix_mult * mut_mult))
 			var kb: Vector2 = Vector2(float(facing) * float(w.get("knockback", 130.0)), -85.0)
 			var stun_dur: float = float(w.get("stun_duration", 0.20))
 			var apply_poison: bool = bool(w.get("apply_poison", false)) or AffixSystem.has_affix(w, "apply_poison")
 			if enemy.has_method("take_hit"):
-				enemy.take_hit(final_dmg, kb, is_crit, stun_dur, apply_poison)
+				enemy.take_hit(final_dmg, kb, is_crit, stun_dur, apply_poison, extra_statuses)
 			hit_any = true
 			# Dead Cells Rally HP recovery!
 			RunState.recover_rally(float(final_dmg) * 0.26)
+			if ms and ms.has_method("on_melee_hit"):
+				ms.on_melee_hit()
+			# Mutation: Frost Resin (Heart of Ice) — hitting CC'd foes reduces skill cooldowns!
+			if ms and ms.has_method("has_mutation") and ms.has_mutation("frost_resin") and (target_stunned or target_rooted or target_slowed):
+				_skill_1_cd = maxf(0.0, _skill_1_cd - 1.2)
+				_skill_2_cd = maxf(0.0, _skill_2_cd - 1.2)
 			# Affix: Critical strikes restore HP
 			if is_crit:
 				var heal_amt: int = AffixSystem.get_crit_heal_amount(w)
@@ -498,9 +551,11 @@ func _use_secondary() -> void:
 
 func _try_reflect_projectiles() -> void:
 	var w: Dictionary = RunState.secondary_weapon
+	if _is_rolling and RunState.has_shield_in_backpack():
+		w = RunState.backpack_item
 	var parry_center: Vector2 = global_position + Vector2(float(facing) * 12.0, -14.0)
 	for proj in get_tree().get_nodes_in_group("enemy_projectiles"):
-		if is_instance_valid(proj) and proj.global_position.distance_to(parry_center) <= 28.0:
+		if is_instance_valid(proj) and proj.global_position.distance_to(parry_center) <= 32.0:
 			if proj.has_method("reflect_by_player"):
 				proj.reflect_by_player(RunState.get_gear_damage(w) * 2)
 				on_successful_parry(proj.global_position)
@@ -511,7 +566,13 @@ func on_successful_parry(at_pos: Vector2) -> void:
 	_parry_timer = 0.0
 	_secondary_cd = 0.05 # Reset parry cooldown on success (classic Dead Cells!)
 	_invuln_timer = 0.35
-	RunState.heal(8)
+	var heal_amt: int = 8
+	var ms: Node = get_node_or_null("/root/MutationSystem")
+	if ms and ms.has_method("has_mutation") and ms.has_mutation("counter_strain"):
+		heal_amt += int(round(float(RunState.max_hp) * 0.10))
+		_skill_1_cd = maxf(0.0, _skill_1_cd - 3.0)
+		_skill_2_cd = maxf(0.0, _skill_2_cd - 3.0)
+	RunState.heal(heal_amt)
 	_spawn_burst(at_pos, Color(0.85, 0.65, 1.0), 16)
 	# Affix: Parrying unleashes a stunning Indica frost nova
 	if AffixSystem.any_equipped_has_affix("parry_nova"):
@@ -605,11 +666,14 @@ func _check_door_smash() -> void:
 
 
 func take_damage(amount: int, knockback: Vector2, attacker: Node = null) -> void:
-	if _parry_timer > 0.0:
-		# Successful melee parry!
+	var ms: Node = get_node_or_null("/root/MutationSystem")
+	var armadillo: bool = _is_rolling and ms and ms.has_method("has_mutation") and ms.has_mutation("resin_shell") and RunState.has_shield_in_backpack()
+	if _parry_timer > 0.0 or armadillo:
+		# Successful melee parry (manual or Armadillopack roll-parry!)
 		on_successful_parry(global_position + Vector2(float(facing) * 10.0, -14.0))
 		if attacker and is_instance_valid(attacker) and attacker.has_method("take_hit"):
-			var parry_dmg: int = RunState.get_gear_damage(RunState.secondary_weapon)
+			var sh: Dictionary = RunState.backpack_item if armadillo else RunState.secondary_weapon
+			var parry_dmg: int = RunState.get_gear_damage(sh)
 			var stun_bonus: float = 1.0 + float(int(RunState.stat_levels.get(GameData.StatType.INDICA, 1)) - 1) * 0.10
 			attacker.take_hit(parry_dmg, Vector2(float(facing) * 190.0, -110.0), true, 1.5 * stun_bonus, false)
 		return
@@ -618,6 +682,9 @@ func take_damage(amount: int, knockback: Vector2, attacker: Node = null) -> void
 		return
 
 	var dealt: int = RunState.take_damage(amount)
+	if dealt <= 0:
+		_invuln_timer = 0.45
+		return
 	_invuln_timer = 0.68
 	_hit_flash_timer = 0.16
 	velocity = knockback
@@ -714,23 +781,23 @@ func _sync_hero_sprite() -> void:
 
 	if _parry_timer > 0.0:
 		_sprite.frame = 7
-		_sprite.scale = Vector2(base_scale * 1.04, base_scale * 1.04)
+		_sprite.scale = Vector2(base_scale * 1.04, base_scale * 1.04) * _squash
 	elif _attack_timer > 0.0:
 		var is_heavy: bool = _combo_step == 3 or float(RunState.primary_weapon.get("attack_time", 0.24)) > 0.35
 		_sprite.frame = 5 if is_heavy else 4
-		_sprite.scale = Vector2(base_scale * 1.06, base_scale * 1.04)
+		_sprite.scale = Vector2(base_scale * 1.06, base_scale * 1.04) * _squash
 	elif _is_slamming or not is_on_floor():
 		_sprite.frame = 3
-		_sprite.scale = Vector2(base_scale * (0.94 if _is_slamming else 1.0), base_scale * (1.12 if _is_slamming else 1.0))
+		_sprite.scale = Vector2(base_scale * (0.94 if _is_slamming else 1.0), base_scale * (1.12 if _is_slamming else 1.0)) * _squash
 	elif absf(velocity.x) > 18.0:
 		_sprite.frame = 1 if int(_anim_time * 11.0) % 2 == 0 else 2
 		var hop: float = absf(sin(_anim_time * 14.0)) * -1.8
 		_sprite.position = Vector2(0.0, -18.0 + hop)
-		_sprite.scale = Vector2(base_scale, base_scale)
+		_sprite.scale = Vector2(base_scale, base_scale) * _squash
 	else:
 		_sprite.frame = 0
 		var breathe: float = sin(_anim_time * 4.0) * 0.025
-		_sprite.scale = Vector2(base_scale * (1.0 - breathe), base_scale * (1.0 + breathe))
+		_sprite.scale = Vector2(base_scale * (1.0 - breathe), base_scale * (1.0 + breathe)) * _squash
 
 
 func _draw() -> void:
@@ -740,6 +807,15 @@ func _draw() -> void:
 	for a in _afterimages:
 		var local_p: Vector2 = a["pos"] - global_position
 		draw_circle(local_p + Vector2(0, -14), 9.0, Color(0.56, 0.38, 0.96, float(a["alpha"]) * 0.45))
+
+	# Armadillopack (Resin Shell) shimmering parry aura during roll!
+	var ms: Node = get_node_or_null("/root/MutationSystem")
+	if _is_rolling and ms and ms.has_method("has_mutation") and ms.has_mutation("resin_shell") and RunState.has_shield_in_backpack():
+		draw_arc(Vector2(0, -14), 16.0, 0.0, TAU, 18, Color(0.76, 0.50, 1.0, 0.92), 2.5)
+
+	# Second Wind (Disengagement) invulnerable barrier aura!
+	if ms and ms.has_method("is_barrier_active") and ms.is_barrier_active():
+		draw_arc(Vector2(0, -16), 20.0 + sin(_anim_time * 12.0) * 1.5, 0.0, TAU, 20, Color(0.45, 0.92, 1.0, 0.90), 2.8)
 
 	# Dive slam golden speed cone
 	if _is_slamming:

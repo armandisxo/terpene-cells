@@ -4,9 +4,11 @@ extends Node2D
 ## room discovery for the minimap, spikes, loot, teleportation shrines, and boss encounters.
 
 signal run_ended(victory: bool)
-signal request_scroll_modal
+signal request_scroll_modal(allowed_stats: Array)
 signal request_shop_modal(tier: int)
 signal request_cultivator_modal
+signal request_mutations_modal
+signal request_reforger_modal
 signal biome_banner_requested(title: String, subtitle: String)
 signal boss_bar_updated(boss_name: String, cur_hp: int, max_hp: int)
 
@@ -49,6 +51,8 @@ func load_biome(biome_idx: int) -> void:
 	RunState.in_greenhouse = false
 	RunState.best_biome_streak = 0
 	RunState.no_hit_streak = 0
+	RunState.biome_boss_hitless = true
+	RunState.explorer_revealed = false
 	var data: Dictionary = BiomeGenerator.generate_biome(biome_idx, RunState.run_seed)
 	_build_world_from_data(data)
 	var b: Dictionary = data["biome"]
@@ -74,6 +78,7 @@ func enter_next_biome(next_idx: int) -> void:
 
 func trigger_victory() -> void:
 	RunState.is_run_active = false
+	RunState.unlock_next_boss_cell()
 	if player:
 		player.set_controls_locked(true)
 	run_ended.emit(true)
@@ -104,18 +109,22 @@ func _build_world_from_data(data: Dictionary) -> void:
 		entities_root.add_child(door)
 		door.setup({"kind": "door", "pos": dpos}, self)
 
-	# Spawn interactables (scrolls, chests, cursed chests, teleporters, shop, exits, greenhouse, LDtk lore tablets)
+	# Spawn interactables (scrolls, chests, cursed chests, teleporters, shop, exits, greenhouse, LDtk lore tablets, wall runes)
 	for icfg in data["interactables"]:
 		var inter: Node2D = INTERACTABLE_SCENE.instantiate() as Node2D
 		entities_root.add_child(inter)
 		inter.setup(icfg, self)
+		if str(icfg.get("kind", "")) == "wall_rune":
+			inter.add_to_group("breakable_doors")
 
-	# Spawn enemies from budget director
+	# Spawn enemies from budget director (including Dead Cells Elites!)
 	for ecfg in data["enemy_spawns"]:
 		var enemy: CharacterBody2D = ENEMY_SCENE.instantiate() as CharacterBody2D
 		enemy.global_position = ecfg["pos"]
 		entities_root.add_child(enemy)
 		enemy.setup(str(ecfg["id"]), float(ecfg["difficulty"]), self)
+		if bool(ecfg.get("elite", false)) and enemy.has_method("make_elite"):
+			enemy.make_elite(str(ecfg.get("elite_skill", "")))
 
 	# Spawn Biome 2 Mid-Boss (The Fungus Gnat Matriarch) if present
 	var mbspawn: Vector2 = data.get("midboss_spawn", Vector2.ZERO)
@@ -143,7 +152,8 @@ func _build_world_from_data(data: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	if RunState.is_run_active:
+	# Dead Cells Default Timer: pauses inside the Global Greenhouse passage!
+	if RunState.is_run_active and not RunState.in_greenhouse:
 		RunState.run_time += delta
 
 	_spike_cd = maxf(0.0, _spike_cd - delta)
@@ -172,10 +182,21 @@ func _update_room_discovery() -> void:
 	if level_data.is_empty():
 		return
 	var ppos: Vector2 = player.global_position
-	for rnode in level_data["rooms"].values():
+	var rooms: Dictionary = level_data["rooms"]
+	var disc_count: int = 0
+	for rnode in rooms.values():
 		var rect: Rect2 = rnode["world_rect"]
 		if rect.has_point(ppos):
 			rnode["discovered"] = true
+		if bool(rnode.get("discovered", false)):
+			disc_count += 1
+	# Dead Cells Explorer's Instinct Rune: >= 80% discovered reveals the entire biome map!
+	if not RunState.explorer_revealed and rooms.size() >= 3 and float(disc_count) / float(rooms.size()) >= 0.80:
+		RunState.explorer_revealed = true
+		for rnode2 in rooms.values():
+			rnode2["discovered"] = true
+		SoundFX.play("scroll", -4.0)
+		RunState.notify("EXPLORER'S INSTINCT — Full Biome Map Revealed!", Color(0.38, 0.96, 1.0))
 
 
 func trigger_hitstop(duration: float) -> void:
@@ -224,18 +245,31 @@ func on_enemy_killed(pos: Vector2, trichome_count: int, gold_amount: int, is_bos
 		_spawn_pickup({"pos": pos + Vector2(0, -12), "kind": "gear", "gear": item})
 
 
-func spawn_chest_loot(pos: Vector2, tier: int, bonus: bool) -> void:
+func spawn_chest_loot(pos: Vector2, tier: int, bonus: bool, force_colorless: bool = false) -> void:
 	var item: Dictionary
 	if randf() < 0.65:
-		item = RunState.roll_loot_weapon(tier)
+		item = RunState.roll_loot_weapon(tier, "", force_colorless)
 	else:
-		item = RunState.roll_loot_skill(tier)
+		item = RunState.roll_loot_skill(tier, force_colorless)
 	_spawn_pickup({"pos": pos + Vector2(0, -16), "kind": "gear", "gear": item})
 	var gold_burst: int = 5 if bonus else 3
 	for _i in range(gold_burst):
 		_spawn_pickup({"pos": pos + Vector2(0, -14), "kind": "gold", "amount": 15})
 	for _j in range(4 if bonus else 2):
 		_spawn_pickup({"pos": pos + Vector2(0, -14), "kind": "trichome", "amount": 2})
+
+
+func spawn_wall_rune_reward(pos: Vector2) -> void:
+	add_camera_shake(0.24)
+	if randf() < 0.55:
+		_spawn_pickup({"pos": pos + Vector2(0, -12), "kind": "food"})
+		RunState.notify("SECRET WALL RUNE: Found Hidden Herbal Food!", Color(0.42, 0.98, 0.58))
+	else:
+		for _i in range(5):
+			_spawn_pickup({"pos": pos + Vector2(0, -12), "kind": "gold", "amount": 20})
+		for _j in range(3):
+			_spawn_pickup({"pos": pos + Vector2(0, -12), "kind": "trichome", "amount": 2})
+		RunState.notify("SECRET WALL RUNE: Found Hidden Gold & Trichomes!", Color(1.0, 0.88, 0.32))
 
 
 func _spawn_pickup(cfg: Dictionary) -> void:
@@ -252,13 +286,14 @@ func teleport_to_next_shrine(from_shrine: Node2D) -> void:
 	var idx: int = shrines.find(from_shrine)
 	var target: Node2D = shrines[(idx + 1) % shrines.size()] as Node2D
 	player.global_position = target.global_position + Vector2(0, -4)
-	camera.global_position = player.global_position
+	_cam_pos = player.global_position
+	camera.global_position = player.global_position.round()
 	RunState.notify("Warped to %s" % str(target.label_text), Color(0.45, 0.98, 1.0))
 
 
-func open_scroll_modal() -> void:
+func open_scroll_modal(allowed_stats: Array = []) -> void:
 	player.set_controls_locked(true)
-	request_scroll_modal.emit()
+	request_scroll_modal.emit(allowed_stats)
 
 
 func open_shop_modal(tier: int) -> void:
@@ -269,6 +304,16 @@ func open_shop_modal(tier: int) -> void:
 func open_cultivator_modal() -> void:
 	player.set_controls_locked(true)
 	request_cultivator_modal.emit()
+
+
+func open_mutations_modal() -> void:
+	player.set_controls_locked(true)
+	request_mutations_modal.emit()
+
+
+func open_reforger_modal() -> void:
+	player.set_controls_locked(true)
+	request_reforger_modal.emit()
 
 
 func close_modals() -> void:

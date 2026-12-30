@@ -34,6 +34,56 @@ const STAT_META: Dictionary = {
 	},
 }
 
+const TIMED_DOOR_SECONDS: Array = [120.0, 330.0, 540.0, 900.0]
+const KILL_DOOR_TARGETS: Array = [15, 22, 30, 30]
+
+const BOSS_CELL_CONFIG: Array = [
+	{
+		"bc": 0,
+		"name": "0 BC — Normal Harvest",
+		"enemy_hp_mult": 1.0,
+		"enemy_dmg_mult": 1.0,
+		"cell_mult": 1.0,
+		"fountain_mode": "full",
+		"malaise": false,
+		"tier_bonus": 0,
+		"elite_count": 1,
+	},
+	{
+		"bc": 1,
+		"name": "1 BC — Hard (Potent Blight)",
+		"enemy_hp_mult": 1.35,
+		"enemy_dmg_mult": 1.25,
+		"cell_mult": 1.5,
+		"fountain_mode": "single_charge",
+		"malaise": false,
+		"tier_bonus": 1,
+		"elite_count": 2,
+	},
+	{
+		"bc": 2,
+		"name": "2 BC — Very Hard (Overgrown)",
+		"enemy_hp_mult": 1.75,
+		"enemy_dmg_mult": 1.50,
+		"cell_mult": 2.0,
+		"fountain_mode": "single_charge",
+		"malaise": false,
+		"tier_bonus": 2,
+		"elite_count": 2,
+	},
+	{
+		"bc": 3,
+		"name": "3 BC — Nightmare (Blight Malaise)",
+		"enemy_hp_mult": 2.20,
+		"enemy_dmg_mult": 1.75,
+		"cell_mult": 3.0,
+		"fountain_mode": "none",
+		"malaise": true,
+		"tier_bonus": 3,
+		"elite_count": 3,
+	},
+]
+
 const BIOMES: Array = [
 	{
 		"id": "hindu_kush",

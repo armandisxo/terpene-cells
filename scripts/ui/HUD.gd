@@ -24,6 +24,7 @@ var _boss_hp: int = 0
 var _boss_max: int = 0
 
 var _shop_stock: Array[Dictionary] = []
+var _shop_rerolls: int = 0
 var _icon_cache: Dictionary = {}
 
 # Dynamic UI containers built cleanly in code so zero theme/scene path breakage
@@ -43,6 +44,9 @@ func _ready() -> void:
 	RunState.stats_changed.connect(_on_state_changed)
 	RunState.inventory_changed.connect(_on_state_changed)
 	RunState.notification_requested.connect(show_toast)
+	var ms: Node = get_node_or_null("/root/MutationSystem")
+	if ms and ms.has_signal("mutations_changed"):
+		ms.mutations_changed.connect(_on_state_changed)
 
 
 func bind_world(world: Node) -> void:
@@ -54,6 +58,10 @@ func bind_world(world: Node) -> void:
 	world.request_scroll_modal.connect(open_scroll_modal)
 	world.request_shop_modal.connect(open_shop_modal)
 	world.request_cultivator_modal.connect(open_cultivator_modal)
+	if world.has_signal("request_mutations_modal"):
+		world.request_mutations_modal.connect(open_mutations_modal)
+	if world.has_signal("request_reforger_modal"):
+		world.request_reforger_modal.connect(open_reforger_modal)
 
 
 func _build_ui() -> void:
@@ -128,10 +136,10 @@ func _build_ui() -> void:
 
 	_modal_panel = PanelContainer.new()
 	_modal_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_modal_panel.offset_left = -390
-	_modal_panel.offset_right = 390
-	_modal_panel.offset_top = -240
-	_modal_panel.offset_bottom = 240
+	_modal_panel.offset_left = -410
+	_modal_panel.offset_right = 410
+	_modal_panel.offset_top = -270
+	_modal_panel.offset_bottom = 270
 	var mstyle: StyleBoxFlat = StyleBoxFlat.new()
 	mstyle.bg_color = Color(0.07, 0.10, 0.09, 0.97)
 	mstyle.border_color = Color(0.95, 0.80, 0.30, 0.95)
@@ -195,11 +203,20 @@ func show_toast(text: String, col: Color) -> void:
 	_toast_timer = 2.6
 
 
-func open_scroll_modal() -> void:
+func open_scroll_modal(allowed_stats: Array = []) -> void:
 	_clear_modal()
-	_add_modal_header("TERPENE SCROLL OF POWER", "Choose one landrace stat to amplify:")
+	var stat_choices: Array = allowed_stats if allowed_stats.size() > 0 else [
+		GameData.StatType.SATIVA,
+		GameData.StatType.INDICA,
+		GameData.StatType.HYBRID,
+	]
+	if allowed_stats.size() == 2:
+		_add_modal_header("DUAL-STAT LANDRACE SCROLL", "Choose one of two regional terpene stats:")
+	else:
+		_add_modal_header("TERPENE SCROLL OF POWER", "Choose one landrace stat to amplify:")
 
-	for st in [GameData.StatType.SATIVA, GameData.StatType.INDICA, GameData.StatType.HYBRID]:
+	for raw_st in stat_choices:
+		var st: int = int(raw_st)
 		var meta: Dictionary = GameData.STAT_META[st]
 		var lvl: int = int(RunState.stat_levels.get(st, 1))
 		var btn: Button = _make_styled_button(
@@ -217,14 +234,16 @@ func open_scroll_modal() -> void:
 	_modal_backdrop.visible = true
 
 
-func open_shop_modal(tier: int) -> void:
+func open_shop_modal(tier: int, is_reroll: bool = false) -> void:
 	_clear_modal()
+	if not is_reroll:
+		_shop_rerolls = 0
 	_shop_stock = [
 		RunState.roll_loot_weapon(tier, "primary"),
 		RunState.roll_loot_weapon(tier, "secondary"),
 		RunState.roll_loot_skill(tier),
 	]
-	_add_modal_header("GLOBAL APOTHECARY  (Gold: %d)" % RunState.gold, "Spend Gold on higher-tier regional gear or herbal tonic:")
+	_add_modal_header("GLOBAL APOTHECARY  (Gold: %d)" % RunState.gold, "Spend Gold on higher-tier regional gear, herbal tonic, or reroll stock:")
 
 	for item in _shop_stock:
 		var price: int = int(item.get("price", 150)) + (tier - 1) * 35
@@ -241,7 +260,7 @@ func open_shop_modal(tier: int) -> void:
 		if itex:
 			btn.icon = itex
 			btn.expand_icon = true
-			btn.custom_minimum_size = Vector2(0, 56)
+			btn.custom_minimum_size = Vector2(0, 52)
 		var cap_item: Dictionary = item
 		var cap_price: int = price
 		btn.pressed.connect(func() -> void:
@@ -256,12 +275,17 @@ func open_shop_modal(tier: int) -> void:
 		)
 		_modal_vbox.add_child(btn)
 
-	var heal_btn: Button = _make_styled_button("Herbal Tonic (+50% HP) — 75 Gold", Color(0.40, 0.98, 0.56))
+	var util_row: HBoxContainer = HBoxContainer.new()
+	util_row.add_theme_constant_override("separation", 10)
+	_modal_vbox.add_child(util_row)
+
+	var heal_btn: Button = _make_styled_button("Herbal Tonic (+50% HP) — 75g", Color(0.40, 0.98, 0.56))
+	heal_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var ftex: Texture2D = _get_icon("elixir_flask")
 	if ftex:
 		heal_btn.icon = ftex
 		heal_btn.expand_icon = true
-		heal_btn.custom_minimum_size = Vector2(0, 48)
+		heal_btn.custom_minimum_size = Vector2(0, 44)
 	heal_btn.pressed.connect(func() -> void:
 		if RunState.spend_gold(75):
 			SoundFX.play("heal", -3.0)
@@ -270,7 +294,23 @@ func open_shop_modal(tier: int) -> void:
 		else:
 			SoundFX.play("hurt", -8.0)
 	)
-	_modal_vbox.add_child(heal_btn)
+	util_row.add_child(heal_btn)
+
+	var rerolls_left: int = maxi(0, 3 - _shop_rerolls)
+	var reroll_btn: Button = _make_styled_button("Reroll Stock — 50g (%d left)" % rerolls_left, Color(0.45, 0.88, 0.98))
+	reroll_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reroll_btn.disabled = rerolls_left <= 0
+	var cap_tier: int = tier
+	reroll_btn.pressed.connect(func() -> void:
+		if _shop_rerolls < 3 and RunState.spend_gold(50):
+			_shop_rerolls += 1
+			SoundFX.play("scroll", -4.0)
+			call_deferred("open_shop_modal", cap_tier, true)
+		else:
+			SoundFX.play("hurt", -8.0)
+			RunState.notify("Not enough Gold to reroll!", Color(1.0, 0.42, 0.42))
+	)
+	util_row.add_child(reroll_btn)
 
 	var close_btn: Button = _make_styled_button("Leave Shop", Color(0.7, 0.72, 0.75))
 	close_btn.pressed.connect(_close_modal)
@@ -299,6 +339,138 @@ func open_cultivator_modal() -> void:
 				call_deferred("open_cultivator_modal")
 		)
 		_modal_vbox.add_child(btn)
+
+	var close_btn: Button = _make_styled_button("Return to Greenhouse", Color(0.75, 0.82, 0.78))
+	close_btn.pressed.connect(_close_modal)
+	_modal_vbox.add_child(close_btn)
+	_modal_backdrop.visible = true
+
+
+func open_mutations_modal() -> void:
+	_clear_modal()
+	var active_count: int = MutationSystem.active_mutations.size()
+	_add_modal_header(
+		"THE TERPENE ALCHEMIST  (Active: %d / %d)" % [active_count, MutationSystem.MAX_ACTIVE_MUTATIONS],
+		"Equip up to 3 Dead Cells-style Mutations — Reset anytime for 100 Gold (Gold: %d):" % RunState.gold
+	)
+
+	var scroll_box: ScrollContainer = ScrollContainer.new()
+	scroll_box.custom_minimum_size = Vector2(720, 290)
+	scroll_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_modal_vbox.add_child(scroll_box)
+
+	var list_vb: VBoxContainer = VBoxContainer.new()
+	list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_vb.add_theme_constant_override("separation", 6)
+	scroll_box.add_child(list_vb)
+
+	for raw_m in MutationSystem.get_all_mutations():
+		var m: Dictionary = raw_m as Dictionary
+		var mid: String = str(m.get("id", ""))
+		var is_active: bool = MutationSystem.has_mutation(mid)
+		var cat: String = str(m.get("category", "colorless")).substr(0, 3).to_upper()
+		var status_tag: String = "[ACTIVE] " if is_active else ""
+		var lbl: String = "%s[%s] %s (%s) — %s" % [
+			status_tag,
+			cat,
+			str(m.get("name", mid)),
+			str(m.get("short", "")),
+			str(m.get("desc", "")),
+		]
+		var btn: Button = _make_styled_button(lbl, m.get("color", Color.WHITE))
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD
+		btn.disabled = is_active or not MutationSystem.can_add_mutation()
+		var cap_mid: String = mid
+		btn.pressed.connect(func() -> void:
+			if MutationSystem.add_mutation(cap_mid):
+				SoundFX.play("scroll", -4.0)
+				RunState.notify("Mutation Equipped: %s!" % str(m.get("name", cap_mid)), m.get("color", Color.WHITE))
+				call_deferred("open_mutations_modal")
+		)
+		list_vb.add_child(btn)
+
+	var foot_row: HBoxContainer = HBoxContainer.new()
+	foot_row.add_theme_constant_override("separation", 10)
+	_modal_vbox.add_child(foot_row)
+
+	var reset_btn: Button = _make_styled_button("Reset All Mutations (100 Gold)", Color(0.98, 0.56, 0.34))
+	reset_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reset_btn.disabled = active_count == 0
+	reset_btn.pressed.connect(func() -> void:
+		if RunState.spend_gold(100):
+			MutationSystem.clear_mutations()
+			SoundFX.play("scroll", -4.0)
+			RunState.notify("Mutations Reset!", Color(0.98, 0.84, 0.36))
+			call_deferred("open_mutations_modal")
+		else:
+			SoundFX.play("hurt", -8.0)
+			RunState.notify("Need 100 Gold to reset mutations!", Color(1.0, 0.42, 0.42))
+	)
+	foot_row.add_child(reset_btn)
+
+	var close_btn: Button = _make_styled_button("Return to Greenhouse", Color(0.75, 0.82, 0.78))
+	close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close_btn.pressed.connect(_close_modal)
+	foot_row.add_child(close_btn)
+	_modal_backdrop.visible = true
+
+
+func open_reforger_modal() -> void:
+	_clear_modal()
+	_add_modal_header(
+		"RESIN REFORGER — MINOR FORGE  (Gold: %d)" % RunState.gold,
+		"Reroll item affixes (85 Gold) or upgrade weapon quality + -> ++ -> S (160 Gold):"
+	)
+
+	var forge_slots: Array = [
+		{"key": "primary", "label": "Primary", "item": RunState.primary_weapon, "can_upgrade": true},
+		{"key": "secondary", "label": "Secondary", "item": RunState.secondary_weapon, "can_upgrade": true},
+		{"key": "skill_1", "label": "Skill 1", "item": RunState.skill_1, "can_upgrade": false},
+		{"key": "skill_2", "label": "Skill 2", "item": RunState.skill_2, "can_upgrade": false},
+	]
+	for raw_fs in forge_slots:
+		var fs: Dictionary = raw_fs as Dictionary
+		var it: Dictionary = fs["item"]
+		var skey: String = str(fs["key"])
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_modal_vbox.add_child(row)
+
+		var afx: String = AffixSystem.get_affix_summary(it, true)
+		var title_txt: String = "%s: [%s] %s (Lv.%d)" % [
+			str(fs["label"]),
+			str(it.get("rarity", "Common")),
+			str(it.get("name", "Empty")),
+			int(it.get("tier", 1)),
+		]
+		if afx != "":
+			title_txt += "\n" + afx
+		var reforge_btn: Button = _make_styled_button(title_txt + "   |   Reforge (85g)", it.get("rarity_color", Color(0.45, 0.92, 1.0)))
+		reforge_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		reforge_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		reforge_btn.pressed.connect(func() -> void:
+			if RunState.reforge_equipped_slot(skey, 85):
+				SoundFX.play("scroll", -4.0)
+				call_deferred("open_reforger_modal")
+			else:
+				SoundFX.play("hurt", -8.0)
+		)
+		row.add_child(reforge_btn)
+
+		if bool(fs["can_upgrade"]):
+			var ridx: int = int(it.get("rarity_index", 0))
+			var up_txt: String = "MAX (S)" if ridx >= 3 else "Upgrade +/++/S (160g)"
+			var up_btn: Button = _make_styled_button(up_txt, Color(0.98, 0.84, 0.30))
+			up_btn.disabled = ridx >= 3
+			up_btn.pressed.connect(func() -> void:
+				if RunState.upgrade_equipped_slot(skey, 160):
+					SoundFX.play("scroll", -3.0)
+					call_deferred("open_reforger_modal")
+				else:
+					SoundFX.play("hurt", -8.0)
+			)
+			row.add_child(up_btn)
 
 	var close_btn: Button = _make_styled_button("Return to Greenhouse", Color(0.75, 0.82, 0.78))
 	close_btn.pressed.connect(_close_modal)
@@ -420,27 +592,61 @@ func _draw_hud() -> void:
 		c.draw_string_outline(font, Vector2(rx + 10, sy + 20), slbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
 		c.draw_string(font, Vector2(rx + 10, sy + 20), slbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
 
-	# Currency + Flawless Kill Streak + Curse + Timer
+	# Currency + Flawless Kill Streak + Curse + Active Mutations + 3 BC Malaise
 	var cy: float = sy + 36.0
 	var stats_line: String = "Trichomes: %d    Gold: %d    Streak: %d" % [RunState.trichomes, RunState.gold, RunState.no_hit_streak]
 	c.draw_string_outline(font, Vector2(bx, cy + 14), stats_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
 	c.draw_string(font, Vector2(bx, cy + 14), stats_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.92, 0.98, 0.88))
+
+	var next_y: float = cy + 22.0
 	if RunState.curse_remaining > 0:
 		var curse_str: String = "CURSED! %d kills to lift (1-HIT FATAL)" % RunState.curse_remaining
-		c.draw_rect(Rect2(bx - 4, cy + 20, 326, 24), Color(0.14, 0.03, 0.18, 0.88))
-		c.draw_string_outline(font, Vector2(bx + 4, cy + 37), curse_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
-		c.draw_string(font, Vector2(bx + 4, cy + 37), curse_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.98, 0.42, 0.92))
+		c.draw_rect(Rect2(bx - 4, next_y, 326, 24), Color(0.14, 0.03, 0.18, 0.88))
+		c.draw_string_outline(font, Vector2(bx + 4, next_y + 17), curse_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
+		c.draw_string(font, Vector2(bx + 4, next_y + 17), curse_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.98, 0.42, 0.92))
+		next_y += 28.0
 
-	# Speedrun timer top-center
+	# Active Mutation Badges (up to 3 pills)
+	if MutationSystem and not MutationSystem.active_mutations.is_empty():
+		var mx: float = bx
+		for raw_mid in MutationSystem.active_mutations:
+			var mid: String = str(raw_mid)
+			var mdata: Dictionary = MutationSystem.get_mutation_data(mid)
+			var mcol: Color = mdata.get("color", Color(0.85, 0.95, 0.9))
+			var mname: String = str(mdata.get("name", mid)).substr(0, 14)
+			var pw: float = 114.0
+			c.draw_rect(Rect2(mx, next_y, pw, 22), Color(0.06, 0.08, 0.10, 0.88))
+			c.draw_rect(Rect2(mx, next_y, pw, 22), mcol, false, 1.8)
+			c.draw_string(font, Vector2(mx + 6, next_y + 15), mname, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, mcol)
+			mx += pw + 6.0
+		next_y += 28.0
+
+	# 3 BC Blight Malaise Gauge
+	if RunState.active_boss_cells >= 3:
+		var mfrac: float = clampf(RunState.malaise / 100.0, 0.0, 1.0)
+		c.draw_rect(Rect2(bx - 2, next_y, 244, 18), Color(0.08, 0.03, 0.10, 0.90))
+		c.draw_rect(Rect2(bx, next_y + 2, 240.0 * mfrac, 14), Color(0.86, 0.24, 0.92))
+		c.draw_rect(Rect2(bx, next_y + 2, 240.0, 14), Color(0.98, 0.56, 1.0, 0.75), false, 1.5)
+		var mlbl: String = "BLIGHT MALAISE %d%%" % int(round(RunState.malaise))
+		c.draw_string_outline(font, Vector2(bx + 8, next_y + 13), mlbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 2, outline_dark)
+		c.draw_string(font, Vector2(bx + 8, next_y + 13), mlbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.88, 1.0))
+
+	# Speedrun timer + Boss Cell badge top-center
 	var mins: int = int(RunState.run_time) / 60
 	var secs: int = int(RunState.run_time) % 60
-	var t_str: String = "%02d:%02d" % [mins, secs]
-	c.draw_string_outline(font, Vector2(560, 34), t_str, HORIZONTAL_ALIGNMENT_CENTER, 160, 18, 4, outline_dark)
-	c.draw_string(font, Vector2(560, 34), t_str, HORIZONTAL_ALIGNMENT_CENTER, 160, 18, Color(0.92, 0.96, 0.92, 0.95))
+	var t_str: String = "%02d:%02d%s" % [mins, secs, " [PAUSED]" if RunState.in_greenhouse else ""]
+	c.draw_string_outline(font, Vector2(530, 32), t_str, HORIZONTAL_ALIGNMENT_CENTER, 220, 18, 4, outline_dark)
+	c.draw_string(font, Vector2(530, 32), t_str, HORIZONTAL_ALIGNMENT_CENTER, 220, 18, Color(0.92, 0.96, 0.92, 0.95))
 
-	# === BOTTOM-LEFT: DEAD CELLS WEAPONS & SKILLS HOTBAR (FULL READABLE NAMES) ===
+	var bc_cfg: Dictionary = RunState.get_bc_config()
+	var bc_str: String = str(bc_cfg.get("name", "0 BC"))
+	var bc_col: Color = Color(0.98, 0.44, 0.94) if RunState.active_boss_cells > 0 else Color(0.66, 0.92, 0.76)
+	c.draw_string_outline(font, Vector2(530, 52), bc_str, HORIZONTAL_ALIGNMENT_CENTER, 220, 13, 3, outline_dark)
+	c.draw_string(font, Vector2(530, 52), bc_str, HORIZONTAL_ALIGNMENT_CENTER, 220, 13, bc_col)
+
+	# === BOTTOM-LEFT: DEAD CELLS WEAPONS, SKILLS & FADED 5TH BACKPACK SLOT ===
 	var slot_y: float = 626.0
-	var slot_w: float = 194.0
+	var slot_w: float = 186.0
 	var slot_h: float = 76.0
 	var slots: Array[Dictionary] = [
 		{"key": "J / LMB", "item": RunState.primary_weapon, "cd": 0.0, "max": 1.0},
@@ -451,23 +657,23 @@ func _draw_hud() -> void:
 	for i in range(slots.size()):
 		var sl: Dictionary = slots[i]
 		var it: Dictionary = sl["item"]
-		var x: float = 22.0 + float(i) * (slot_w + 12.0)
+		var x: float = 22.0 + float(i) * (slot_w + 8.0)
 		var col: Color = it.get("rarity_color", it.get("color", Color.WHITE))
 		c.draw_rect(Rect2(x, slot_y, slot_w, slot_h), Color(0.05, 0.08, 0.09, 0.92))
 		c.draw_rect(Rect2(x, slot_y, slot_w, slot_h), col, false, 2.2)
 
 		var icon_tex: Texture2D = _get_icon(str(it.get("id", "")))
 		if icon_tex:
-			c.draw_texture_rect(icon_tex, Rect2(x + 8, slot_y + 12, 52, 52), false, Color.WHITE)
+			c.draw_texture_rect(icon_tex, Rect2(x + 8, slot_y + 12, 50, 50), false, Color.WHITE)
 
 		if float(sl["cd"]) > 0.0:
 			var frac: float = clampf(float(sl["cd"]) / maxf(0.01, float(sl["max"])), 0.0, 1.0)
 			c.draw_rect(Rect2(x + 2, slot_y + 2 + (slot_h - 4.0) * (1.0 - frac), slot_w - 4.0, (slot_h - 4.0) * frac), Color(0.02, 0.02, 0.04, 0.72))
 
-		var tx: float = x + 66.0
-		var k_str: String = "[%s]" % sl["key"]
-		c.draw_string(font, Vector2(tx, slot_y + 20), k_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
-		var iname: String = str(it.get("name", "")).substr(0, 15)
+		var tx: float = x + 64.0
+		var k_str: String = "[%s]%s" % [sl["key"], " CLR" if bool(it.get("colorless", false)) else ""]
+		c.draw_string(font, Vector2(tx, slot_y + 20), k_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, col)
+		var iname: String = str(it.get("name", "")).substr(0, 14)
 		c.draw_string(font, Vector2(tx, slot_y + 40), iname, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 		if float(sl["cd"]) > 0.0:
 			c.draw_string(font, Vector2(tx, slot_y + 60), "%.1fs" % float(sl["cd"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.85, 0.35))
@@ -476,10 +682,30 @@ func _draw_hud() -> void:
 			var r_badge: String = " S" if r_str.begins_with("Leg") else (" ++" if r_str.begins_with("Rare") else (" +" if r_str.begins_with("Unc") else ""))
 			c.draw_string(font, Vector2(tx, slot_y + 60), "Lv.%d%s" % [int(it.get("tier", 1)), r_badge], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
 
-	# Controls hint bottom-right inside dark pill
-	var hint_str: String = "WASD:Move  Space:Jump/2x  S+Space:Slam  Shift:Roll  F:Use  M:Map"
-	c.draw_rect(Rect2(852, 676, 412, 26), Color(0.04, 0.06, 0.07, 0.82))
-	c.draw_string(font, Vector2(858, 694), hint_str, HORIZONTAL_ALIGNMENT_RIGHT, 400, 12, Color(0.84, 0.92, 0.86, 0.95))
+	# Faded 5th Backpack Slot ([B] Swap)
+	var bp_x: float = 800.0
+	var bp_w: float = 162.0
+	var bp_it: Dictionary = RunState.backpack_item
+	var bp_col: Color = Color(0.54, 0.86, 0.98, 0.76)
+	c.draw_rect(Rect2(bp_x, slot_y, bp_w, slot_h), Color(0.05, 0.08, 0.11, 0.74))
+	c.draw_rect(Rect2(bp_x, slot_y, bp_w, slot_h), bp_col, false, 1.8)
+	if not bp_it.is_empty():
+		var bp_icon: Texture2D = _get_icon(str(bp_it.get("id", "")))
+		if bp_icon:
+			c.draw_texture_rect(bp_icon, Rect2(bp_x + 6, slot_y + 15, 44, 44), false, Color(1.0, 1.0, 1.0, 0.82))
+		c.draw_string(font, Vector2(bp_x + 56, slot_y + 20), "[B] BACKPACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, bp_col)
+		c.draw_string(font, Vector2(bp_x + 56, slot_y + 40), str(bp_it.get("name", "")).substr(0, 12), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.90, 0.95, 1.0, 0.88))
+		var bp_sub: String = "Roll-Parry!" if (RunState.has_shield_in_backpack() and MutationSystem and MutationSystem.has_mutation("resin_shell")) else ("Lv.%d Stowed" % int(bp_it.get("tier", 1)))
+		var bp_sub_col: Color = Color(0.76, 0.50, 1.0) if bp_sub == "Roll-Parry!" else Color(0.70, 0.84, 0.92, 0.85)
+		c.draw_string(font, Vector2(bp_x + 56, slot_y + 60), bp_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, bp_sub_col)
+	else:
+		c.draw_string(font, Vector2(bp_x + 12, slot_y + 34), "[B] BACKPACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, bp_col)
+		c.draw_string(font, Vector2(bp_x + 12, slot_y + 54), "Empty", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.65, 0.72, 0.76, 0.75))
+
+	# Controls hint bottom-right inside compact 2-line dark pill (zero overlap)
+	c.draw_rect(Rect2(972, 654, 290, 48), Color(0.04, 0.06, 0.07, 0.84))
+	c.draw_string(font, Vector2(980, 673), "WASD:Move  Space:Jump/2x  Shift:Roll", HORIZONTAL_ALIGNMENT_LEFT, 276, 11, Color(0.84, 0.92, 0.86, 0.95))
+	c.draw_string(font, Vector2(980, 693), "S+Space:Slam  F:Use  B:Bag  G:Recycle  M:Map", HORIZONTAL_ALIGNMENT_LEFT, 276, 11, Color(0.76, 0.90, 0.94, 0.95))
 
 	# === BOSS / MID-BOSS HEALTH BAR ===
 	if _boss_max > 0 and _boss_hp > 0:

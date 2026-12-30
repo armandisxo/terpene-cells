@@ -422,21 +422,31 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 			"midboss":
 				midboss_spawn = Vector2(float((o.x + ROOM_W - 6) * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE))
 
-	# Guarantee 1 extra scroll in a combat room
+	# Guarantee 1 Dual-Stat Landrace Scroll + 2 Secret Wall Runes in combat rooms!
 	if not combat_rooms.is_empty():
 		var sroom: Dictionary = combat_rooms[rng.randi() % combat_rooms.size()]
 		var so: Vector2i = sroom["tile_origin"]
 		interactables.append({
-			"kind": "scroll",
+			"kind": "dual_scroll",
 			"pos": Vector2(float((so.x + int(ROOM_W / 2)) * GameData.TILE_SIZE), float((so.y + 3) * GameData.TILE_SIZE)),
 			"room": sroom["grid_pos"],
 		})
+		for r_idx in range(mini(2, combat_rooms.size())):
+			var wroom: Dictionary = combat_rooms[(r_idx + 1) % combat_rooms.size()]
+			var wo: Vector2i = wroom["tile_origin"]
+			interactables.append({
+				"kind": "wall_rune",
+				"pos": Vector2(float((wo.x + 3 + r_idx * 14) * GameData.TILE_SIZE), float((wo.y + ROOM_H - 2) * GameData.TILE_SIZE)),
+				"room": wroom["grid_pos"],
+			})
 
-	# 5. Budget-based AI Director Enemy Spawner (Dead Cells style!)
-	var budget: int = int(biome["enemy_budget"])
+	# 5. Budget-based AI Director Enemy Spawner (Dead Cells style + Boss Cell Elites!)
+	var bc_cfg: Dictionary = RunState.get_bc_config() if RunState and RunState.has_method("get_bc_config") else {"elite_count": 1, "enemy_hp_mult": 1.0}
+	var budget: int = int(biome["enemy_budget"]) + int(RunState.active_boss_cells) * 5
 	var enemy_pool: Array = biome["enemies"]
 	var safety: int = 0
-	while budget > 0 and not combat_rooms.is_empty() and safety < 80:
+	var hp_mult: float = float(bc_cfg.get("enemy_hp_mult", 1.0))
+	while budget > 0 and not combat_rooms.is_empty() and safety < 85:
 		safety += 1
 		var croom: Dictionary = combat_rooms[rng.randi() % combat_rooms.size()]
 		var eid: String = str(enemy_pool[rng.randi() % enemy_pool.size()])
@@ -450,9 +460,18 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 			enemy_spawns.append({
 				"id": eid,
 				"pos": spawn_pos,
-				"difficulty": float(biome["difficulty"]),
+				"difficulty": float(biome["difficulty"]) * hp_mult,
+				"elite": false,
 			})
 			budget -= cost
+
+	# Promote 1-3 enemies per biome into Dead Cells Elites with unique aura abilities!
+	var want_elites: int = mini(int(bc_cfg.get("elite_count", 1)), enemy_spawns.size())
+	var elite_skills: Array = ["laser_cage", "orbit_crystals", "phase_blink"]
+	for ei in range(want_elites):
+		var pick_e: int = rng.randi() % enemy_spawns.size()
+		enemy_spawns[pick_e]["elite"] = true
+		enemy_spawns[pick_e]["elite_skill"] = str(elite_skills[(pick_e + ei) % elite_skills.size()])
 
 	return {
 		"biome": biome,
@@ -475,8 +494,10 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 
 
 static func generate_greenhouse(next_biome_idx: int) -> Dictionary:
-	## Between-biome safe passage ("The Greenhouse") inspired by Dead Cells' Collector/Forge passage.
-	var width_tiles: int = 34
+	## Authentic Dead Cells Passage ("The Global Greenhouse"):
+	## Timed Vault Door, Flawless Streak Door, Elixir Fountain, Master Cultivator (Collector),
+	## Terpene Alchemist (Guillain Mutations), Resin Reforger (Minor Forge), and Next Biome Gate.
+	var width_tiles: int = 48
 	var height_tiles: int = 14
 	var tiles: PackedInt32Array = PackedInt32Array()
 	tiles.resize(width_tiles * height_tiles)
@@ -490,38 +511,57 @@ static func generate_greenhouse(next_biome_idx: int) -> Dictionary:
 	for y in range(height_tiles):
 		_set_tile(tiles, width_tiles, 0, y, Tile.SOLID)
 		_set_tile(tiles, width_tiles, width_tiles - 1, y, Tile.SOLID)
-	# Overhead balcony platforms
-	for x in range(8, 26):
+	# Overhead botanical catwalk
+	for x in range(8, 40):
 		_set_tile(tiles, width_tiles, x, 7, Tile.PLATFORM)
 
 	var floor_y: float = float((height_tiles - 2) * GameData.TILE_SIZE)
+	var prev_idx: int = maxi(0, next_biome_idx - 1)
 	var lights: Array[Vector2] = [
-		_tile_center(6, 4),
-		_tile_center(14, 4),
-		_tile_center(22, 4),
-		_tile_center(29, 4),
+		_tile_center(8, 4),
+		_tile_center(16, 4),
+		_tile_center(24, 4),
+		_tile_center(32, 4),
+		_tile_center(40, 4),
 	]
 	var interactables: Array[Dictionary] = [
 		{
+			"kind": "timed_door",
+			"pos": Vector2(float(9 * GameData.TILE_SIZE), floor_y),
+			"tier": next_biome_idx + 2,
+			"next_biome": prev_idx,
+			"room": Vector2i.ZERO,
+		},
+		{
+			"kind": "streak_door",
+			"pos": Vector2(float(15 * GameData.TILE_SIZE), floor_y),
+			"tier": next_biome_idx + 2,
+			"next_biome": prev_idx,
+			"room": Vector2i.ZERO,
+		},
+		{
 			"kind": "fountain",
-			"pos": Vector2(float(8 * GameData.TILE_SIZE), floor_y),
+			"pos": Vector2(float(21 * GameData.TILE_SIZE), floor_y),
 			"room": Vector2i.ZERO,
 		},
 		{
 			"kind": "cultivator",
-			"pos": Vector2(float(16 * GameData.TILE_SIZE), floor_y),
+			"pos": Vector2(float(27 * GameData.TILE_SIZE), floor_y),
 			"room": Vector2i.ZERO,
 		},
 		{
-			"kind": "streak_chest",
-			"pos": Vector2(float(23 * GameData.TILE_SIZE), floor_y),
-			"tier": next_biome_idx + 2,
-			"required_streak": 10,
+			"kind": "alchemist",
+			"pos": Vector2(float(33 * GameData.TILE_SIZE), floor_y),
+			"room": Vector2i.ZERO,
+		},
+		{
+			"kind": "reforger",
+			"pos": Vector2(float(39 * GameData.TILE_SIZE), floor_y),
 			"room": Vector2i.ZERO,
 		},
 		{
 			"kind": "next_biome_gate",
-			"pos": Vector2(float(30 * GameData.TILE_SIZE), floor_y),
+			"pos": Vector2(float(44 * GameData.TILE_SIZE), floor_y),
 			"next_biome": next_biome_idx,
 			"room": Vector2i.ZERO,
 		},
@@ -541,7 +581,7 @@ static func generate_greenhouse(next_biome_idx: int) -> Dictionary:
 		"id": "greenhouse",
 		"name": "The Global Greenhouse",
 		"region": "Safe Passage",
-		"subtitle": "Refill Elixir • Spend Trichomes • Claim Flawless Loot",
+		"subtitle": "Timed & Streak Vaults • Mutations • Resin Reforger • Cultivator",
 		"sky_top": Color(0.05, 0.14, 0.11),
 		"sky_bottom": Color(0.12, 0.25, 0.18),
 		"far_mountain": Color(0.08, 0.19, 0.14),
