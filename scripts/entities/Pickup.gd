@@ -31,6 +31,30 @@ func setup(cfg: Dictionary) -> void:
 		_gear_sprite.position = Vector2(0.0, -10.0)
 		_gear_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(_gear_sprite)
+	elif kind == "trichome":
+		var tid: String = "trichome_cluster" if amount >= 4 else "trichome_cell"
+		_gear_sprite = Sprite2D.new()
+		_gear_sprite.texture = SpriteFactory.make_lit_canvas_texture(
+			"res://assets/icons/%s.png" % tid,
+			"res://assets/icons/%s_n.png" % tid
+		)
+		_gear_sprite.centered = true
+		var tsc: float = 0.36 if amount >= 4 else 0.30
+		_gear_sprite.scale = Vector2(tsc, tsc)
+		_gear_sprite.position = Vector2(0.0, -6.0)
+		_gear_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_gear_sprite)
+	elif kind == "gold":
+		_gear_sprite = Sprite2D.new()
+		_gear_sprite.texture = SpriteFactory.make_lit_canvas_texture(
+			"res://assets/icons/gold_coin.png",
+			"res://assets/icons/gold_coin_n.png"
+		)
+		_gear_sprite.centered = true
+		_gear_sprite.scale = Vector2(0.24, 0.24)
+		_gear_sprite.position = Vector2(0.0, -5.0)
+		_gear_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_gear_sprite)
 
 
 func _physics_process(delta: float) -> void:
@@ -106,18 +130,17 @@ func _get_player() -> Node2D:
 func _draw() -> void:
 	var bob: float = sin(_time * 5.0) * 2.0
 	if kind == "trichome":
-		draw_circle(Vector2(0, bob - 3), 6.5, Color(0.32, 0.96, 0.85, 0.28))
-		var dia: PackedVector2Array = PackedVector2Array([
-			Vector2(0, bob - 8),
-			Vector2(4, bob - 3),
-			Vector2(0, bob + 2),
-			Vector2(-4, bob - 3),
-		])
-		draw_colored_polygon(dia, Color(0.38, 0.98, 0.88))
-		draw_circle(Vector2(0, bob - 3), 1.4, Color.WHITE)
+		draw_circle(Vector2(0, bob - 6), 8.0, Color(0.32, 0.96, 0.85, 0.26))
+		if _gear_sprite:
+			_gear_sprite.position = Vector2(0.0, bob - 6.0)
+		else:
+			draw_circle(Vector2(0, bob - 3), 4.0, Color(0.38, 0.98, 0.88))
 	elif kind == "gold":
-		draw_circle(Vector2(0, bob - 3), 3.6, Color(0.98, 0.80, 0.22))
-		draw_circle(Vector2(0, bob - 3), 1.6, Color(1.0, 0.95, 0.65))
+		draw_circle(Vector2(0, bob - 5), 6.0, Color(0.98, 0.80, 0.22, 0.24))
+		if _gear_sprite:
+			_gear_sprite.position = Vector2(0.0, bob - 5.0)
+		else:
+			draw_circle(Vector2(0, bob - 3), 3.6, Color(0.98, 0.80, 0.22))
 	elif kind == "food":
 		draw_circle(Vector2(0, bob - 5), 6.0, Color(0.35, 0.95, 0.52, 0.28))
 		SpriteFactory.draw_cannabis_leaf(self, Vector2(0, bob - 5), 6.5, Color(0.38, 0.95, 0.54))

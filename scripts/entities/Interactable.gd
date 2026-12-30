@@ -60,11 +60,16 @@ func _setup_prop_visuals() -> void:
 	var light_y: float = -22.0
 
 	match kind:
-		"scroll", "dual_scroll":
+		"scroll":
 			asset_name = "scroll_pedestal"
 			sc = 0.62
-			light_col = Color(0.86, 0.62, 1.0) if kind == "scroll" else Color(0.32, 0.96, 0.78)
+			light_col = Color(0.86, 0.62, 1.0)
 			light_energy = 0.74
+		"dual_scroll":
+			asset_name = "dual_scroll_pedestal"
+			sc = 0.64
+			light_col = Color(0.32, 0.96, 0.78)
+			light_energy = 0.78
 		"chest", "streak_chest":
 			asset_name = "treasure_chest"
 			sc = 0.58
@@ -96,17 +101,17 @@ func _setup_prop_visuals() -> void:
 			light_energy = 0.68
 			light_y = -24.0
 		"alchemist":
-			asset_name = "master_cultivator"
-			sc = 0.64
+			asset_name = "terpene_alchemist"
+			sc = 0.70
 			light_col = Color(0.76, 0.42, 1.0)
-			light_energy = 0.78
+			light_energy = 0.80
 			light_y = -24.0
 		"reforger":
-			asset_name = "apothecary_shop"
-			sc = 0.66
+			asset_name = "resin_reforger"
+			sc = 0.68
 			light_col = Color(1.0, 0.56, 0.22)
-			light_energy = 0.76
-			light_y = -24.0
+			light_energy = 0.78
+			light_y = -22.0
 		"fountain":
 			asset_name = "elixir_fountain"
 			sc = 0.68
@@ -120,17 +125,23 @@ func _setup_prop_visuals() -> void:
 			light_energy = 0.60
 			light_y = -18.0
 		"wall_rune":
-			asset_name = "warp_shrine"
-			sc = 0.34
-			light_col = Color(0.26, 0.98, 0.96)
-			light_energy = 0.55
-			light_y = -8.0
-		"timed_door", "streak_door":
-			asset_name = "biome_portal"
-			sc = 0.66
-			light_col = Color(0.35, 0.98, 0.65)
-			light_energy = 0.78
-			light_y = -24.0
+			asset_name = "secret_wall_rune"
+			sc = 0.54
+			light_col = Color(0.26, 0.98, 0.72)
+			light_energy = 0.65
+			light_y = -12.0
+		"timed_door":
+			asset_name = "timed_vault_door"
+			sc = 0.70
+			light_col = Color(0.32, 0.96, 0.84)
+			light_energy = 0.82
+			light_y = -26.0
+		"streak_door":
+			asset_name = "flawless_vault_door"
+			sc = 0.70
+			light_col = Color(1.0, 0.42, 0.36)
+			light_energy = 0.82
+			light_y = -26.0
 		"door":
 			asset_name = "wooden_door"
 			sc = 0.76

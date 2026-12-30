@@ -592,13 +592,26 @@ func _draw_hud() -> void:
 		c.draw_string_outline(font, Vector2(rx + 10, sy + 20), slbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
 		c.draw_string(font, Vector2(rx + 10, sy + 20), slbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
 
-	# Currency + Flawless Kill Streak + Curse + Active Mutations + 3 BC Malaise
+	# Currency (with Trichome & Gold Coin sprites!) + Flawless Kill Streak + Curse + Active Mutations + 3 BC Malaise
 	var cy: float = sy + 36.0
-	var stats_line: String = "Trichomes: %d    Gold: %d    Streak: %d" % [RunState.trichomes, RunState.gold, RunState.no_hit_streak]
-	c.draw_string_outline(font, Vector2(bx, cy + 14), stats_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
-	c.draw_string(font, Vector2(bx, cy + 14), stats_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.92, 0.98, 0.88))
+	var tri_tex: Texture2D = _get_icon("trichome_cell")
+	var coin_tex: Texture2D = _get_icon("gold_coin")
+	var cur_x: float = bx
+	if tri_tex:
+		c.draw_texture_rect(tri_tex, Rect2(cur_x, cy - 2, 20, 20), false, Color.WHITE)
+		cur_x += 23.0
+	var tri_str: String = "Trichomes: %d" % RunState.trichomes
+	c.draw_string_outline(font, Vector2(cur_x, cy + 14), tri_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
+	c.draw_string(font, Vector2(cur_x, cy + 14), tri_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.54, 0.98, 0.88))
+	cur_x += 126.0
+	if coin_tex:
+		c.draw_texture_rect(coin_tex, Rect2(cur_x, cy - 1, 19, 19), false, Color.WHITE)
+		cur_x += 22.0
+	var gold_str: String = "Gold: %d   Streak: %d" % [RunState.gold, RunState.no_hit_streak]
+	c.draw_string_outline(font, Vector2(cur_x, cy + 14), gold_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
+	c.draw_string(font, Vector2(cur_x, cy + 14), gold_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.98, 0.88, 0.44))
 
-	var next_y: float = cy + 22.0
+	var next_y: float = cy + 24.0
 	if RunState.curse_remaining > 0:
 		var curse_str: String = "CURSED! %d kills to lift (1-HIT FATAL)" % RunState.curse_remaining
 		c.draw_rect(Rect2(bx - 4, next_y, 326, 24), Color(0.14, 0.03, 0.18, 0.88))
@@ -631,7 +644,7 @@ func _draw_hud() -> void:
 		c.draw_string_outline(font, Vector2(bx + 8, next_y + 13), mlbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 2, outline_dark)
 		c.draw_string(font, Vector2(bx + 8, next_y + 13), mlbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.88, 1.0))
 
-	# Speedrun timer + Boss Cell badge top-center
+	# Speedrun timer + Boss Terpene Cell badge top-center
 	var mins: int = int(RunState.run_time) / 60
 	var secs: int = int(RunState.run_time) % 60
 	var t_str: String = "%02d:%02d%s" % [mins, secs, " [PAUSED]" if RunState.in_greenhouse else ""]
@@ -641,6 +654,9 @@ func _draw_hud() -> void:
 	var bc_cfg: Dictionary = RunState.get_bc_config()
 	var bc_str: String = str(bc_cfg.get("name", "0 BC"))
 	var bc_col: Color = Color(0.98, 0.44, 0.94) if RunState.active_boss_cells > 0 else Color(0.66, 0.92, 0.76)
+	var bc_tex: Texture2D = _get_icon("boss_terpene_cell")
+	if bc_tex:
+		c.draw_texture_rect(bc_tex, Rect2(552, 38, 18, 18), false, Color.WHITE if RunState.active_boss_cells > 0 else Color(0.75, 0.95, 0.85, 0.82))
 	c.draw_string_outline(font, Vector2(530, 52), bc_str, HORIZONTAL_ALIGNMENT_CENTER, 220, 13, 3, outline_dark)
 	c.draw_string(font, Vector2(530, 52), bc_str, HORIZONTAL_ALIGNMENT_CENTER, 220, 13, bc_col)
 
