@@ -1,0 +1,313 @@
+extends Node2D
+## World interactables & breakable Dead Cells doors:
+## - scroll: Terpene Scroll Pedestal (opens Sativa/Indica/Hybrid modal)
+## - chest / cursed_chest / streak_chest: Loot chests
+## - teleporter: Fast-travel Teleportation Shrine
+## - shop: Apothecary Merchant
+## - biome_exit / next_biome_gate / victory_portal: Progression portals
+## - fountain / cultivator: Greenhouse safe passage facilities
+## - door: Breakable Wooden Door (smash with roll or melee to stun enemies behind it!)
+
+var world_ref: Node = null
+var kind: String = "scroll"
+var label_text: String = ""
+var tier: int = 1
+var next_biome: int = 1
+var required_streak: int = 10
+var used: bool = false
+
+var _time: float = 0.0
+var _player_near: bool = false
+var _door_body: StaticBody2D = null
+var _sprite: Sprite2D = null
+var _glow_light: PointLight2D = null
+var _base_sprite_y: float = -20.0
+var _prompt_y: float = -52.0
+
+
+func setup(cfg: Dictionary, world: Node) -> void:
+	world_ref = world
+	global_position = cfg.get("pos", Vector2.ZERO)
+	kind = str(cfg.get("kind", "scroll"))
+	label_text = str(cfg.get("label", ""))
+	tier = int(cfg.get("tier", 1))
+	next_biome = int(cfg.get("next_biome", 1))
+	required_streak = int(cfg.get("required_streak", 10))
+
+	if kind == "door":
+		add_to_group("breakable_doors")
+		_door_body = StaticBody2D.new()
+		_door_body.collision_layer = 1
+		_door_body.collision_mask = 0
+		var cs: CollisionShape2D = CollisionShape2D.new()
+		var rect: RectangleShape2D = RectangleShape2D.new()
+		rect.size = Vector2(8.0, 46.0)
+		cs.shape = rect
+		cs.position = Vector2(0.0, -23.0)
+		_door_body.add_child(cs)
+		add_child(_door_body)
+	elif kind == "teleporter":
+		add_to_group("teleporters")
+
+	_setup_prop_visuals()
+
+
+func _setup_prop_visuals() -> void:
+	var asset_name: String = "scroll_pedestal"
+	var sc: float = 0.62
+	var light_col: Color = Color(0.0, 0.0, 0.0, 0.0)
+	var light_energy: float = 0.65
+	var light_y: float = -22.0
+
+	match kind:
+		"scroll":
+			asset_name = "scroll_pedestal"
+			sc = 0.62
+			light_col = Color(0.86, 0.62, 1.0)
+			light_energy = 0.72
+		"chest", "streak_chest":
+			asset_name = "treasure_chest"
+			sc = 0.58
+			light_col = Color(1.0, 0.80, 0.28)
+			light_energy = 0.55
+			light_y = -14.0
+		"cursed_chest":
+			asset_name = "cursed_chest"
+			sc = 0.62
+			light_col = Color(0.95, 0.28, 0.98)
+			light_energy = 0.85
+			light_y = -18.0
+		"teleporter":
+			asset_name = "warp_shrine"
+			sc = 0.64
+			light_col = Color(0.28, 0.94, 1.0)
+			light_energy = 0.85
+			light_y = -24.0
+		"shop":
+			asset_name = "apothecary_shop"
+			sc = 0.72
+			light_col = Color(1.0, 0.76, 0.34)
+			light_energy = 0.70
+			light_y = -28.0
+		"cultivator":
+			asset_name = "master_cultivator"
+			sc = 0.68
+			light_col = Color(0.42, 1.0, 0.58)
+			light_energy = 0.68
+			light_y = -24.0
+		"fountain":
+			asset_name = "elixir_fountain"
+			sc = 0.68
+			light_col = Color(0.28, 0.98, 0.80)
+			light_energy = 0.88
+			light_y = -24.0
+		"lore_tablet":
+			asset_name = "scroll_pedestal"
+			sc = 0.56
+			light_col = Color(0.95, 0.82, 0.36)
+			light_energy = 0.60
+			light_y = -18.0
+		"door":
+			asset_name = "wooden_door"
+			sc = 0.76
+			light_col = Color(0.0, 0.0, 0.0, 0.0)
+		"biome_exit", "next_biome_gate", "victory_portal":
+			asset_name = "biome_portal"
+			sc = 0.72
+			light_col = Color(0.40, 1.0, 0.55) if kind != "victory_portal" else Color(1.0, 0.86, 0.30)
+			light_energy = 0.92
+			light_y = -26.0
+
+	_sprite = Sprite2D.new()
+	_sprite.texture = SpriteFactory.make_lit_canvas_texture(
+		"res://assets/props/%s.png" % asset_name,
+		"res://assets/props/%s_n.png" % asset_name
+	)
+	_sprite.centered = true
+	_sprite.scale = Vector2(sc, sc)
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var tex_h: float = float(_sprite.texture.get_height()) if _sprite.texture else 64.0
+	_base_sprite_y = -tex_h * sc * 0.5
+	_sprite.position = Vector2(0.0, _base_sprite_y)
+	_prompt_y = -tex_h * sc - 10.0
+	add_child(_sprite)
+
+	if light_col.a > 0.0:
+		_glow_light = PointLight2D.new()
+		_glow_light.texture = SpriteFactory.make_radial_glow_texture(96)
+		_glow_light.color = light_col
+		_glow_light.energy = light_energy
+		_glow_light.texture_scale = 1.65
+		_glow_light.height = 24.0
+		_glow_light.position = Vector2(0.0, light_y)
+		add_child(_glow_light)
+
+
+func smash(dir_facing: int) -> void:
+	if used or kind != "door":
+		return
+	used = true
+	SoundFX.play("door_break", -3.0)
+	if world_ref and world_ref.has_method("add_camera_shake"):
+		world_ref.add_camera_shake(0.32)
+	# Dead Cells signature: smashing a door stuns enemies right behind it!
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= 58.0:
+			if enemy.has_method("take_hit"):
+				enemy.take_hit(18, Vector2(float(dir_facing) * 200.0, -90.0), true, 1.4, false)
+	queue_free()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_sync_prop_visuals()
+	if used and kind != "teleporter" and kind != "shop" and kind != "cultivator" and kind != "fountain":
+		queue_redraw()
+		return
+
+	var player: Node2D = _get_player()
+	if player:
+		_player_near = global_position.distance_to(player.global_position) <= 32.0
+		if _player_near and Input.is_action_just_pressed("interact"):
+			_trigger(player)
+	queue_redraw()
+
+
+func _sync_prop_visuals() -> void:
+	if not _sprite:
+		return
+	var pulse: float = 0.90 + sin(_time * 4.5) * 0.12
+	if _glow_light:
+		_glow_light.visible = not (used and kind in ["scroll", "chest", "cursed_chest", "streak_chest"])
+		_glow_light.energy = pulse * 0.78
+
+	if used and kind in ["scroll", "chest", "cursed_chest", "streak_chest", "lore_tablet"]:
+		_sprite.modulate = Color(0.45, 0.45, 0.50, 0.85)
+	elif kind == "streak_chest":
+		var unlocked: bool = RunState.best_biome_streak >= required_streak
+		_sprite.modulate = Color(1.15, 1.05, 0.75, 1.0) if unlocked else Color(0.50, 0.52, 0.58, 0.95)
+	elif kind == "victory_portal":
+		_sprite.modulate = Color(1.20, 1.05, 0.55, 1.0)
+	else:
+		_sprite.modulate = Color.WHITE
+
+
+func _trigger(player: Node2D) -> void:
+	if not world_ref:
+		return
+	match kind:
+		"door":
+			smash(1 if player.global_position.x < global_position.x else -1)
+		"scroll":
+			used = true
+			SoundFX.play("scroll", -4.0)
+			if world_ref.has_method("open_scroll_modal"):
+				world_ref.open_scroll_modal()
+		"chest":
+			used = true
+			SoundFX.play("scroll", -4.0)
+			if world_ref.has_method("spawn_chest_loot"):
+				world_ref.spawn_chest_loot(global_position, tier, false)
+		"cursed_chest":
+			used = true
+			SoundFX.play("boss_roar", -5.0)
+			RunState.apply_curse(5)
+			if world_ref.has_method("spawn_chest_loot"):
+				world_ref.spawn_chest_loot(global_position, tier + 1, true)
+			if world_ref.has_method("open_scroll_modal"):
+				world_ref.open_scroll_modal()
+		"streak_chest":
+			if RunState.best_biome_streak < required_streak:
+				SoundFX.play("hurt", -8.0)
+				RunState.notify("Locked! Needed %d flawless kills (Best: %d)" % [required_streak, RunState.best_biome_streak], Color(0.95, 0.55, 0.35))
+				return
+			used = true
+			SoundFX.play("scroll", -3.0)
+			RunState.notify("Flawless Harvest Claimed!", Color(1.0, 0.88, 0.30))
+			if world_ref.has_method("spawn_chest_loot"):
+				world_ref.spawn_chest_loot(global_position, tier + 1, true)
+		"teleporter":
+			SoundFX.play("teleport", -4.0)
+			if world_ref.has_method("teleport_to_next_shrine"):
+				world_ref.teleport_to_next_shrine(self)
+		"shop":
+			SoundFX.play("ui_click", -5.0)
+			if world_ref.has_method("open_shop_modal"):
+				world_ref.open_shop_modal(tier)
+		"cultivator":
+			SoundFX.play("ui_click", -5.0)
+			if world_ref.has_method("open_cultivator_modal"):
+				world_ref.open_cultivator_modal()
+		"fountain":
+			SoundFX.play("heal", -3.0)
+			RunState.refill_flask_and_rest()
+			RunState.notify("Elixir Fountain Refilled Flask & Full HP!", Color(0.40, 1.0, 0.72))
+		"lore_tablet":
+			used = true
+			SoundFX.play("scroll", -4.0)
+			RunState.add_currency(5, 25)
+			RunState.notify(label_text if label_text != "" else "Ancient Cultivator Lore (+5 Trichomes, +25 Gold)", Color(1.0, 0.88, 0.42))
+		"biome_exit":
+			SoundFX.play("teleport", -3.0)
+			if world_ref.has_method("enter_greenhouse"):
+				world_ref.enter_greenhouse()
+		"next_biome_gate":
+			SoundFX.play("teleport", -3.0)
+			if world_ref.has_method("enter_next_biome"):
+				world_ref.enter_next_biome(next_biome)
+		"victory_portal":
+			SoundFX.play("scroll", -2.0)
+			if world_ref.has_method("trigger_victory"):
+				world_ref.trigger_victory()
+
+
+func _get_player() -> Node2D:
+	var list: Array[Node] = get_tree().get_nodes_in_group("player")
+	if list.is_empty():
+		return null
+	return list[0] as Node2D
+
+
+func _draw() -> void:
+	if not _player_near:
+		return
+	var prompt: String = ""
+	match kind:
+		"door":
+			prompt = "[Roll/Slash] Smash Door"
+		"scroll":
+			if not used:
+				prompt = "[F] Terpene Scroll"
+		"chest":
+			if not used:
+				prompt = "[F] Open Chest"
+		"cursed_chest":
+			if not used:
+				prompt = "[F] Cursed Chest (5-Kill Curse!)"
+		"streak_chest":
+			if not used:
+				prompt = "[F] Flawless Chest (%d/%d)" % [RunState.best_biome_streak, required_streak]
+		"teleporter":
+			prompt = "[F] Warp Shrine"
+		"shop":
+			prompt = "[F] Apothecary Shop"
+		"cultivator":
+			prompt = "[F] Master Cultivator"
+		"fountain":
+			prompt = "[F] Drink from Elixir Fountain"
+		"lore_tablet":
+			if not used:
+				prompt = "[F] Inspect Secret Lore Tablet"
+		"biome_exit":
+			prompt = "[F] Enter Global Greenhouse"
+		"next_biome_gate":
+			var nb: Dictionary = GameData.get_biome(next_biome)
+			prompt = "[F] Travel: %s" % nb["name"]
+		"victory_portal":
+			prompt = "[F] Claim Golden Harvest!"
+
+	if prompt != "":
+		var font: Font = ThemeDB.fallback_font
+		draw_string(font, Vector2(-79, _prompt_y + 1), prompt, HORIZONTAL_ALIGNMENT_CENTER, 160, 8, Color(0.04, 0.05, 0.05, 0.9))
+		draw_string(font, Vector2(-80, _prompt_y), prompt, HORIZONTAL_ALIGNMENT_CENTER, 160, 8, Color(1.0, 0.98, 0.78))
+

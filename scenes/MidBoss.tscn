@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/MidBoss.gd" id="1_midboss"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_midboss"]
+size = Vector2(24, 30)
+
+[node name="MidBoss" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_midboss")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_midboss")

@@ -1,0 +1,770 @@
+extends CharacterBody2D
+## Dead Cells-inspired Player Controller for Terpene Cells: World Harvest.
+## Features: Coyote time, jump buffer, double jump, auto ledge-mantle, Spider-Rune wall climb/jump,
+## drop-through platforms, dive slam shockwave, i-frame dodge roll with afterimages & door-smash,
+## 3-hit melee combo with weapon crit rules, timed shield parry/reflect, active skills, and Rally HP.
+
+signal player_died
+signal skill_cooldowns_updated(cd1: float, max1: float, cd2: float, max2: float)
+
+const BASE_SPEED: float = 172.0
+const GRAVITY: float = 920.0
+const MAX_FALL_SPEED: float = 470.0
+const JUMP_VELOCITY: float = -315.0
+const DOUBLE_JUMP_VELOCITY: float = -285.0
+const WALL_SLIDE_SPEED: float = 72.0
+const ROLL_SPEED: float = 285.0
+const ROLL_DURATION: float = 0.28
+const ROLL_COOLDOWN: float = 0.36
+const SLAM_SPEED: float = 520.0
+
+var facing: int = 1
+var world_ref: Node = null
+
+var _anim_time: float = 0.0
+var _coyote_timer: float = 0.0
+var _jump_buffer: float = 0.0
+var _jumps_left: int = 2
+var _wall_climb_energy: float = 0.32
+
+var _is_rolling: bool = false
+var _roll_timer: float = 0.0
+var _roll_cd: float = 0.0
+var _post_roll_crit_timer: float = 0.0
+
+var _is_slamming: bool = false
+var _slam_start_y: float = 0.0
+
+var _attack_timer: float = 0.0
+var _attack_duration: float = 0.24
+var _attack_has_hit: bool = false
+var _combo_step: int = 0
+var _combo_reset_timer: float = 0.0
+var _attack_buffer: float = 0.0
+var _active_weapon_color: Color = Color(0.98, 0.80, 0.28)
+var _active_weapon_id: String = "kush_cleaver"
+var _active_reach: float = 34.0
+
+var _secondary_cd: float = 0.0
+var _parry_timer: float = 0.0
+
+var _skill_1_cd: float = 0.0
+var _skill_2_cd: float = 0.0
+
+var _invuln_timer: float = 0.0
+var _hit_flash_timer: float = 0.0
+var _drop_through_timer: float = 0.0
+var _wall_jump_lock: float = 0.0
+var _controls_locked: bool = false
+
+var _afterimages: Array[Dictionary] = []
+var _dust_particles: Array[Dictionary] = []
+var _scarf_world: Array[Vector2] = []
+var _sprite: Sprite2D = null
+var _head_light: PointLight2D = null
+
+
+func _ready() -> void:
+	add_to_group("player")
+	collision_layer = 2
+	collision_mask = 1 | 8 # World + one-way platforms
+	_setup_sprite_and_light()
+	_init_scarf()
+
+
+func _setup_sprite_and_light() -> void:
+	_sprite = Sprite2D.new()
+	_sprite.texture = SpriteFactory.make_lit_canvas_texture(
+		"res://assets/sprites/hero_sheet.png",
+		"res://assets/sprites/hero_sheet_n.png"
+	)
+	_sprite.hframes = 4
+	_sprite.vframes = 2
+	_sprite.frame = 0
+	_sprite.centered = true
+	_sprite.position = Vector2(0.0, -18.0)
+	_sprite.scale = Vector2(0.58, 0.58)
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_sprite)
+
+	_head_light = PointLight2D.new()
+	_head_light.texture = SpriteFactory.make_radial_glow_texture(96)
+	_head_light.color = Color(0.68, 1.0, 0.62)
+	_head_light.energy = 0.65
+	_head_light.texture_scale = 1.6
+	_head_light.height = 24.0
+	_head_light.position = Vector2(0.0, -24.0)
+	add_child(_head_light)
+
+
+func _init_scarf() -> void:
+	_scarf_world.clear()
+	for i in range(6):
+		_scarf_world.append(global_position + Vector2(-float(i * 4), -16.0))
+
+
+func reset_for_level(spawn_pos: Vector2) -> void:
+	global_position = spawn_pos
+	velocity = Vector2.ZERO
+	_is_rolling = false
+	_is_slamming = false
+	_attack_timer = 0.0
+	_parry_timer = 0.0
+	_invuln_timer = 0.4
+	_jumps_left = 2
+	_init_scarf()
+
+
+func set_controls_locked(locked: bool) -> void:
+	_controls_locked = locked
+	if locked:
+		velocity.x = 0.0
+
+
+func is_parrying() -> bool:
+	return _parry_timer > 0.0
+
+
+func is_invulnerable() -> bool:
+	return _is_rolling or _invuln_timer > 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_anim_time += delta
+	RunState.update_rally(delta)
+	_update_timers(delta)
+	_update_visual_fx(delta)
+
+	if _controls_locked:
+		velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
+		move_and_slide()
+		_update_scarf(delta)
+		queue_redraw()
+		return
+
+	_handle_inputs()
+	_apply_movement(delta)
+	_check_ledge_mantle()
+	_update_attack_hitbox()
+	_update_scarf(delta)
+
+	var s1_max: float = maxf(0.1, float(RunState.skill_1.get("cooldown", 5.0)) * RunState.get_cooldown_multiplier())
+	var s2_max: float = maxf(0.1, float(RunState.skill_2.get("cooldown", 5.0)) * RunState.get_cooldown_multiplier())
+	skill_cooldowns_updated.emit(_skill_1_cd, s1_max, _skill_2_cd, s2_max)
+	queue_redraw()
+
+
+func _update_timers(delta: float) -> void:
+	_coyote_timer = maxf(0.0, _coyote_timer - delta)
+	_jump_buffer = maxf(0.0, _jump_buffer - delta)
+	_roll_cd = maxf(0.0, _roll_cd - delta)
+	_post_roll_crit_timer = maxf(0.0, _post_roll_crit_timer - delta)
+	_secondary_cd = maxf(0.0, _secondary_cd - delta)
+	_parry_timer = maxf(0.0, _parry_timer - delta)
+	_skill_1_cd = maxf(0.0, _skill_1_cd - delta)
+	_skill_2_cd = maxf(0.0, _skill_2_cd - delta)
+	_invuln_timer = maxf(0.0, _invuln_timer - delta)
+	_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+	_attack_buffer = maxf(0.0, _attack_buffer - delta)
+	_wall_jump_lock = maxf(0.0, _wall_jump_lock - delta)
+
+	if _combo_reset_timer > 0.0:
+		_combo_reset_timer -= delta
+		if _combo_reset_timer <= 0.0:
+			_combo_step = 0
+
+	if _drop_through_timer > 0.0:
+		_drop_through_timer -= delta
+		if _drop_through_timer <= 0.0:
+			collision_mask = 1 | 8
+
+	if _is_rolling:
+		_roll_timer -= delta
+		_afterimages.append({"pos": global_position, "facing": facing, "alpha": 0.55})
+		_check_door_smash()
+		if _roll_timer <= 0.0:
+			_is_rolling = false
+
+	if _attack_timer > 0.0:
+		_attack_timer -= delta
+		if _attack_timer <= 0.0 and _attack_buffer > 0.0:
+			_attack_buffer = 0.0
+			_start_primary_attack()
+
+
+func _handle_inputs() -> void:
+	# Heal Flask
+	if Input.is_action_just_pressed("heal_flask"):
+		if RunState.use_flask():
+			SoundFX.play("heal", -4.0)
+			_spawn_burst(global_position + Vector2(0, -14), Color(0.40, 1.0, 0.58), 16)
+
+	# Dodge Roll (cancels melee recovery like Dead Cells!)
+	if Input.is_action_just_pressed("dodge_roll") and not _is_rolling and _roll_cd <= 0.0:
+		_start_roll()
+		return
+
+	# Jump / Drop-through / Dive Slam
+	if Input.is_action_just_pressed("jump"):
+		if Input.is_action_pressed("move_down"):
+			if is_on_floor():
+				# Drop through one-way platform
+				collision_mask = 1
+				_drop_through_timer = 0.22
+				global_position.y += 2.0
+				velocity.y = 65.0
+				return
+			elif not _is_slamming and not _is_rolling:
+				# Dead Cells Dive Smash!
+				_is_slamming = true
+				_slam_start_y = global_position.y
+				_attack_timer = 0.0
+				velocity = Vector2(0.0, SLAM_SPEED)
+				SoundFX.play("heavy_slash", -5.0)
+				return
+		_jump_buffer = 0.12
+
+	# Variable jump height
+	if Input.is_action_just_released("jump") and velocity.y < -95.0 and not _is_slamming:
+		velocity.y *= 0.52
+
+	# Primary melee weapon
+	if Input.is_action_just_pressed("attack_primary") and not _is_rolling and not _is_slamming:
+		if _attack_timer <= 0.06:
+			_start_primary_attack()
+		else:
+			_attack_buffer = 0.16
+
+	# Secondary weapon (Buckler Parry or Ranged)
+	if Input.is_action_just_pressed("attack_secondary") and not _is_rolling and not _is_slamming and _secondary_cd <= 0.0:
+		_use_secondary()
+
+	# Skills
+	if Input.is_action_just_pressed("skill_1") and _skill_1_cd <= 0.0:
+		_cast_skill(RunState.skill_1, 1)
+	if Input.is_action_just_pressed("skill_2") and _skill_2_cd <= 0.0:
+		_cast_skill(RunState.skill_2, 2)
+
+
+func _apply_movement(delta: float) -> void:
+	var dir: float = Input.get_axis("move_left", "move_right")
+	if absf(dir) > 0.1 and not _is_rolling and _wall_jump_lock <= 0.0:
+		facing = 1 if dir > 0.0 else -1
+
+	var move_speed: float = BASE_SPEED * RunState.get_move_speed_multiplier()
+
+	if _is_rolling:
+		velocity.x = float(facing) * ROLL_SPEED
+		velocity.y = minf(velocity.y + GRAVITY * 0.45 * delta, MAX_FALL_SPEED)
+	elif _is_slamming:
+		velocity.x = 0.0
+		velocity.y = SLAM_SPEED
+		_afterimages.append({"pos": global_position, "facing": facing, "alpha": 0.45})
+	else:
+		# Horizontal control with crisp acceleration
+		if _wall_jump_lock <= 0.0:
+			var target_vx: float = dir * move_speed
+			if _attack_timer > 0.0:
+				target_vx *= 0.35
+			var accel: float = 1850.0 if is_on_floor() else 1250.0
+			velocity.x = move_toward(velocity.x, target_vx, accel * delta)
+
+		# Gravity + Spider-Rune wall climb/slide!
+		var touching_wall: bool = is_on_wall() and not is_on_floor()
+		if touching_wall and absf(dir) > 0.1 and signf(dir) == -signf(get_wall_normal().x):
+			if _wall_climb_energy > 0.0 and Input.is_action_pressed("move_up"):
+				_wall_climb_energy -= delta
+				velocity.y = -135.0
+			elif velocity.y > WALL_SLIDE_SPEED:
+				velocity.y = WALL_SLIDE_SPEED
+			else:
+				velocity.y = minf(velocity.y + GRAVITY * 0.7 * delta, WALL_SLIDE_SPEED)
+		else:
+			velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
+
+	var was_on_floor: bool = is_on_floor()
+	move_and_slide()
+
+	if is_on_floor():
+		if _is_slamming:
+			_finish_dive_slam()
+		_coyote_timer = 0.12
+		_jumps_left = 2
+		_wall_climb_energy = 0.34
+	elif was_on_floor and velocity.y >= 0.0:
+		_coyote_timer = 0.12
+
+	# Execute buffered jump (Ground / Coyote / Wall Jump / Double Jump)
+	if _jump_buffer > 0.0 and not _is_rolling and not _is_slamming:
+		if _coyote_timer > 0.0:
+			velocity.y = JUMP_VELOCITY
+			_coyote_timer = 0.0
+			_jump_buffer = 0.0
+			_jumps_left = 1
+			SoundFX.play("jump", -7.0)
+			_spawn_burst(global_position, Color(0.85, 0.92, 0.80), 5)
+		elif is_on_wall():
+			var wn: Vector2 = get_wall_normal()
+			velocity.x = wn.x * move_speed * 1.15
+			velocity.y = JUMP_VELOCITY * 0.95
+			facing = 1 if wn.x > 0.0 else -1
+			_wall_jump_lock = 0.12
+			_jump_buffer = 0.0
+			_jumps_left = 1
+			SoundFX.play("jump", -6.0)
+			_spawn_burst(global_position + Vector2(-wn.x * 6.0, -10.0), Color(0.7, 0.95, 0.75), 6)
+		elif _jumps_left > 0:
+			velocity.y = DOUBLE_JUMP_VELOCITY
+			_jumps_left -= 1
+			_jump_buffer = 0.0
+			SoundFX.play("double_jump", -6.0)
+			_spawn_burst(global_position, Color(0.45, 0.96, 0.60), 8)
+
+
+func _check_ledge_mantle() -> void:
+	## Dead Cells signature auto-mantle: if airborne near a ledge corner, vault cleanly on top.
+	if is_on_floor() or _is_rolling or _is_slamming or velocity.y < -120.0:
+		return
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var chest_from: Vector2 = global_position + Vector2(0.0, -12.0)
+	var chest_to: Vector2 = chest_from + Vector2(float(facing) * 11.0, 0.0)
+	var q1: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(chest_from, chest_to, 1)
+	var hit_wall: Dictionary = space.intersect_ray(q1)
+	if hit_wall.is_empty():
+		return
+	# Check if head space just above the ledge is clear
+	var head_from: Vector2 = global_position + Vector2(0.0, -24.0)
+	var head_to: Vector2 = head_from + Vector2(float(facing) * 13.0, 0.0)
+	var q2: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(head_from, head_to, 1)
+	if space.intersect_ray(q2).is_empty():
+		# Mantle up!
+		global_position += Vector2(float(facing) * 7.0, -10.0)
+		velocity.y = -110.0
+		_jumps_left = 1
+		_spawn_burst(global_position, Color(0.8, 0.9, 0.8), 4)
+
+
+func _start_roll() -> void:
+	var dir: float = Input.get_axis("move_left", "move_right")
+	if absf(dir) > 0.1:
+		facing = 1 if dir > 0.0 else -1
+	_is_rolling = true
+	_is_slamming = false
+	_attack_timer = 0.0
+	_roll_timer = ROLL_DURATION
+	_roll_cd = ROLL_COOLDOWN * RunState.get_cooldown_multiplier()
+	_post_roll_crit_timer = 1.25
+	SoundFX.play("roll", -5.0)
+	_spawn_burst(global_position + Vector2(0, -8), Color(0.45, 0.96, 0.62), 6)
+	# Affix: Dodge roll leaves a toxic terpene cloud
+	if AffixSystem.any_equipped_has_affix("roll_cloud"):
+		_spawn_burst(global_position + Vector2(0, -10), Color(0.32, 0.96, 0.56), 14)
+		var cloud_dmg: int = int(round(12.0 * RunState.get_stat_multiplier(GameData.StatType.HYBRID)))
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= 58.0:
+				if enemy.has_method("take_hit"):
+					enemy.take_hit(cloud_dmg, Vector2(float(facing) * 60.0, -40.0), false, 0.15, true)
+
+
+func _finish_dive_slam() -> void:
+	_is_slamming = false
+	var drop_dist: float = maxf(0.0, global_position.y - _slam_start_y)
+	SoundFX.play("slam", -3.0)
+	if world_ref and world_ref.has_method("add_camera_shake"):
+		world_ref.add_camera_shake(0.55)
+	_spawn_burst(global_position, Color(1.0, 0.82, 0.30), 16)
+
+	var slam_dmg: int = int(round((22.0 + minf(drop_dist * 0.18, 36.0)) * RunState.get_stat_multiplier(GameData.StatType.INDICA)))
+	var radius: float = 54.0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= radius:
+			if enemy.has_method("take_hit"):
+				var kb_dir: float = signf(enemy.global_position.x - global_position.x)
+				if kb_dir == 0.0:
+					kb_dir = float(facing)
+				enemy.take_hit(slam_dmg, Vector2(kb_dir * 170.0, -130.0), true, 0.95, false)
+	_check_door_smash()
+
+
+func _start_primary_attack() -> void:
+	var w: Dictionary = RunState.primary_weapon
+	_combo_step = (_combo_step % 3) + 1
+	_combo_reset_timer = 0.72
+	_attack_duration = float(w.get("attack_time", 0.24))
+	_attack_timer = _attack_duration
+	_attack_has_hit = false
+	_active_weapon_color = w.get("color", Color(0.98, 0.80, 0.28))
+	_active_weapon_id = str(w.get("id", "kush_cleaver"))
+	_active_reach = float(w.get("range", 34.0))
+
+	# Forward micro-lunge (Dead Cells combat snap!)
+	velocity.x = float(facing) * float(w.get("lunge", 95.0))
+	if float(w.get("attack_time", 0.24)) > 0.35:
+		SoundFX.play("heavy_slash", -5.0)
+	else:
+		SoundFX.play("slash", -5.0)
+
+
+func _update_attack_hitbox() -> void:
+	if _attack_timer <= 0.0 or _attack_has_hit:
+		return
+	var elapsed: float = _attack_duration - _attack_timer
+	if elapsed < _attack_duration * 0.25:
+		return
+	_attack_has_hit = true
+	_check_door_smash()
+
+	var w: Dictionary = RunState.primary_weapon
+	var base_dmg: int = RunState.get_gear_damage(w)
+	var reach: float = float(w.get("range", 34.0))
+	var hit_origin: Vector2 = global_position + Vector2(float(facing) * (reach * 0.55), -13.0)
+	var hit_any: bool = false
+
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy):
+			continue
+		var diff: Vector2 = (enemy.global_position + Vector2(0, -12)) - hit_origin
+		if absf(diff.x) <= reach * 0.82 and absf(diff.y) <= 26.0:
+			var target_poisoned: bool = enemy.has_method("is_poisoned") and enemy.is_poisoned()
+			var target_stunned: bool = enemy.has_method("is_stunned") and enemy.is_stunned()
+			var target_rooted: bool = enemy.has_method("is_rooted") and enemy.is_rooted()
+
+			var is_crit: bool = false
+			if int(w.get("combo_crit_step", 0)) == _combo_step:
+				is_crit = true
+			if bool(w.get("crit_after_roll", false)) and _post_roll_crit_timer > 0.0:
+				is_crit = true
+			if bool(w.get("crit_on_stunned", false)) and target_stunned:
+				is_crit = true
+			if bool(w.get("crit_on_poison", false)) and target_poisoned:
+				is_crit = true
+
+			var affix_mult: float = AffixSystem.get_damage_multiplier(w, target_poisoned, target_stunned, target_rooted)
+			var crit_mult: float = float(w.get("crit_mult", 1.8)) if is_crit else 1.0
+			var final_dmg: int = int(round(float(base_dmg) * crit_mult * affix_mult))
+			var kb: Vector2 = Vector2(float(facing) * float(w.get("knockback", 130.0)), -85.0)
+			var stun_dur: float = float(w.get("stun_duration", 0.20))
+			var apply_poison: bool = bool(w.get("apply_poison", false)) or AffixSystem.has_affix(w, "apply_poison")
+			if enemy.has_method("take_hit"):
+				enemy.take_hit(final_dmg, kb, is_crit, stun_dur, apply_poison)
+			hit_any = true
+			# Dead Cells Rally HP recovery!
+			RunState.recover_rally(float(final_dmg) * 0.26)
+			# Affix: Critical strikes restore HP
+			if is_crit:
+				var heal_amt: int = AffixSystem.get_crit_heal_amount(w)
+				if heal_amt > 0:
+					RunState.heal(heal_amt)
+					_spawn_burst(global_position + Vector2(0, -18), Color(0.42, 0.98, 0.56), 5)
+
+	if hit_any and world_ref:
+		if world_ref.has_method("trigger_hitstop"):
+			world_ref.trigger_hitstop(0.045 if _combo_step == 3 else 0.025)
+		if world_ref.has_method("add_camera_shake"):
+			world_ref.add_camera_shake(0.32 if _combo_step == 3 else 0.16)
+
+
+func _use_secondary() -> void:
+	var w: Dictionary = RunState.secondary_weapon
+	var kind: String = str(w.get("kind", "shield"))
+	_secondary_cd = float(w.get("cooldown", 0.42)) * RunState.get_cooldown_multiplier()
+
+	if kind == "shield":
+		_parry_timer = float(w.get("parry_window", 0.28))
+		SoundFX.play("slash", -7.0, 0.15)
+		# Immediately check for enemy projectiles in parry arc!
+		_try_reflect_projectiles()
+	elif kind == "ranged":
+		SoundFX.play("shoot", -5.0)
+		var dmg: int = RunState.get_gear_damage(w)
+		var speed: float = float(w.get("projectile_speed", 430.0))
+		var burst: int = int(w.get("burst_count", 1))
+		var poison: bool = bool(w.get("apply_poison", false)) or AffixSystem.has_affix(w, "apply_poison")
+		var col: Color = w.get("color", Color(0.36, 0.92, 0.54))
+		if world_ref and world_ref.has_method("spawn_projectile"):
+			for i in range(burst):
+				var spread: float = (float(i) - float(burst - 1) * 0.5) * 0.11
+				var vel: Vector2 = Vector2(float(facing) * cos(spread), sin(spread)) * speed
+				world_ref.spawn_projectile({
+					"pos": global_position + Vector2(float(facing) * 10.0, -14.0),
+					"vel": vel,
+					"damage": dmg,
+					"from_player": true,
+					"kind": "bolt",
+					"color": col,
+					"poison": poison,
+				})
+
+
+func _try_reflect_projectiles() -> void:
+	var w: Dictionary = RunState.secondary_weapon
+	var parry_center: Vector2 = global_position + Vector2(float(facing) * 12.0, -14.0)
+	for proj in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if is_instance_valid(proj) and proj.global_position.distance_to(parry_center) <= 28.0:
+			if proj.has_method("reflect_by_player"):
+				proj.reflect_by_player(RunState.get_gear_damage(w) * 2)
+				on_successful_parry(proj.global_position)
+
+
+func on_successful_parry(at_pos: Vector2) -> void:
+	SoundFX.play("parry", -2.0, 0.04)
+	_parry_timer = 0.0
+	_secondary_cd = 0.05 # Reset parry cooldown on success (classic Dead Cells!)
+	_invuln_timer = 0.35
+	RunState.heal(8)
+	_spawn_burst(at_pos, Color(0.85, 0.65, 1.0), 16)
+	# Affix: Parrying unleashes a stunning Indica frost nova
+	if AffixSystem.any_equipped_has_affix("parry_nova"):
+		_spawn_burst(global_position + Vector2(0, -14), Color(0.62, 0.78, 1.0), 22)
+		var nova_dmg: int = int(round(24.0 * RunState.get_stat_multiplier(GameData.StatType.INDICA)))
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= 74.0:
+				if enemy.has_method("take_hit"):
+					var kb_dir: float = signf(enemy.global_position.x - global_position.x)
+					if kb_dir == 0.0:
+						kb_dir = float(facing)
+					enemy.take_hit(nova_dmg, Vector2(kb_dir * 180.0, -110.0), true, 1.4, false)
+	if world_ref:
+		if world_ref.has_method("trigger_hitstop"):
+			world_ref.trigger_hitstop(0.08)
+		if world_ref.has_method("add_camera_shake"):
+			world_ref.add_camera_shake(0.42)
+		if world_ref.has_method("spawn_damage_number"):
+			world_ref.spawn_damage_number(global_position + Vector2(0, -30), "PARRY!", Color(0.85, 0.65, 1.0), true)
+
+
+func _cast_skill(skill: Dictionary, slot_num: int) -> void:
+	var cd: float = float(skill.get("cooldown", 6.0)) * RunState.get_cooldown_multiplier()
+	if slot_num == 1:
+		_skill_1_cd = cd
+	else:
+		_skill_2_cd = cd
+
+	var kind: String = str(skill.get("kind", "grenade"))
+	var dmg: int = RunState.get_gear_damage(skill)
+	var col: Color = skill.get("color", Color(1.0, 0.82, 0.22))
+
+	if kind == "grenade":
+		SoundFX.play("shoot", -4.0)
+		if world_ref and world_ref.has_method("spawn_projectile"):
+			world_ref.spawn_projectile({
+				"pos": global_position + Vector2(float(facing) * 8.0, -16.0),
+				"vel": Vector2(float(facing) * 215.0, -175.0),
+				"damage": dmg,
+				"radius": float(skill.get("radius", 62.0)),
+				"from_player": true,
+				"kind": "grenade",
+				"color": col,
+			})
+	elif kind == "turret":
+		SoundFX.play("pickup", -4.0)
+		if world_ref and world_ref.has_method("spawn_projectile"):
+			world_ref.spawn_projectile({
+				"pos": global_position + Vector2(float(facing) * 14.0, -6.0),
+				"vel": Vector2.ZERO,
+				"damage": dmg,
+				"duration": float(skill.get("duration", 10.0)),
+				"fire_interval": float(skill.get("fire_interval", 0.65)),
+				"from_player": true,
+				"kind": "turret",
+				"color": col,
+			})
+	elif kind == "trap":
+		SoundFX.play("pickup", -4.0)
+		if world_ref and world_ref.has_method("spawn_projectile"):
+			world_ref.spawn_projectile({
+				"pos": global_position + Vector2(float(facing) * 14.0, -2.0),
+				"vel": Vector2.ZERO,
+				"damage": dmg,
+				"duration": float(skill.get("duration", 12.0)),
+				"root_duration": float(skill.get("root_duration", 2.8)),
+				"from_player": true,
+				"kind": "trap",
+				"color": col,
+			})
+	elif kind == "nova":
+		SoundFX.play("explosion", -3.0)
+		var rad: float = float(skill.get("radius", 78.0))
+		_spawn_burst(global_position + Vector2(0, -12), col, 24)
+		if world_ref and world_ref.has_method("add_camera_shake"):
+			world_ref.add_camera_shake(0.45)
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= rad:
+				if enemy.has_method("take_hit"):
+					var kb_dir: float = signf(enemy.global_position.x - global_position.x)
+					if kb_dir == 0.0:
+						kb_dir = float(facing)
+					enemy.take_hit(dmg, Vector2(kb_dir * 220.0, -135.0), true, 0.7, true)
+
+
+func _check_door_smash() -> void:
+	for door in get_tree().get_nodes_in_group("breakable_doors"):
+		if is_instance_valid(door) and door.global_position.distance_to(global_position) <= 34.0:
+			if door.has_method("smash"):
+				door.smash(facing)
+
+
+func take_damage(amount: int, knockback: Vector2, attacker: Node = null) -> void:
+	if _parry_timer > 0.0:
+		# Successful melee parry!
+		on_successful_parry(global_position + Vector2(float(facing) * 10.0, -14.0))
+		if attacker and is_instance_valid(attacker) and attacker.has_method("take_hit"):
+			var parry_dmg: int = RunState.get_gear_damage(RunState.secondary_weapon)
+			var stun_bonus: float = 1.0 + float(int(RunState.stat_levels.get(GameData.StatType.INDICA, 1)) - 1) * 0.10
+			attacker.take_hit(parry_dmg, Vector2(float(facing) * 190.0, -110.0), true, 1.5 * stun_bonus, false)
+		return
+
+	if is_invulnerable() or RunState.hp <= 0:
+		return
+
+	var dealt: int = RunState.take_damage(amount)
+	_invuln_timer = 0.68
+	_hit_flash_timer = 0.16
+	velocity = knockback
+	SoundFX.play("hurt", -2.0)
+	_spawn_burst(global_position + Vector2(0, -12), Color(1.0, 0.30, 0.35), 14)
+
+	if world_ref:
+		if world_ref.has_method("trigger_hitstop"):
+			world_ref.trigger_hitstop(0.06)
+		if world_ref.has_method("add_camera_shake"):
+			world_ref.add_camera_shake(0.55)
+		if world_ref.has_method("spawn_damage_number"):
+			world_ref.spawn_damage_number(global_position + Vector2(0, -28), "-%d" % dealt, Color(1.0, 0.32, 0.38), false)
+
+	if RunState.hp <= 0:
+		set_controls_locked(true)
+		player_died.emit()
+
+
+func _spawn_burst(pos: Vector2, color: Color, count: int) -> void:
+	for _i in range(count):
+		var a: float = randf_range(0.0, TAU)
+		var spd: float = randf_range(30.0, 130.0)
+		_dust_particles.append({
+			"pos": pos,
+			"vel": Vector2(cos(a) * spd, sin(a) * spd - 25.0),
+			"life": randf_range(0.18, 0.42),
+			"max_life": 0.42,
+			"color": color,
+			"size": randf_range(1.5, 3.2),
+		})
+
+
+func _update_visual_fx(delta: float) -> void:
+	var kept_after: Array[Dictionary] = []
+	for a in _afterimages:
+		a["alpha"] = float(a["alpha"]) - delta * 2.6
+		if float(a["alpha"]) > 0.02:
+			kept_after.append(a)
+	_afterimages = kept_after
+
+	var kept_dust: Array[Dictionary] = []
+	for p in _dust_particles:
+		p["life"] = float(p["life"]) - delta
+		if float(p["life"]) > 0.0:
+			var pv: Vector2 = p["vel"]
+			pv.y += 220.0 * delta
+			p["vel"] = pv
+			p["pos"] = p["pos"] + pv * delta
+			kept_dust.append(p)
+	_dust_particles = kept_dust
+
+
+func _update_scarf(delta: float) -> void:
+	if _scarf_world.is_empty():
+		_init_scarf()
+	var anchor: Vector2 = global_position + Vector2(-float(facing) * 3.0, -17.0)
+	_scarf_world[0] = anchor
+	for i in range(1, _scarf_world.size()):
+		var prev: Vector2 = _scarf_world[i - 1]
+		var cur: Vector2 = _scarf_world[i]
+		var wind: Vector2 = Vector2(-float(facing) * 26.0, sin(_anim_time * 10.0 + float(i)) * 12.0 + 18.0)
+		cur += wind * delta
+		var diff: Vector2 = cur - prev
+		if diff.length() > 4.2:
+			cur = prev + diff.normalized() * 4.2
+		_scarf_world[i] = cur
+
+
+func _sync_hero_sprite() -> void:
+	if not _sprite:
+		return
+	_sprite.flip_h = facing < 0
+	var base_scale: float = 0.58
+	if _hit_flash_timer > 0.0:
+		_sprite.modulate = Color(3.2, 3.2, 3.2, 1.0)
+	elif _invuln_timer > 0.0 and int(_anim_time * 24.0) % 2 == 0:
+		_sprite.modulate = Color(1.0, 1.0, 1.0, 0.55)
+	else:
+		_sprite.modulate = Color.WHITE
+
+	# Frame map (4x2 hero_sheet.png):
+	# 0: Idle, 1: Run A, 2: Run B, 3: Jump/Air
+	# 4: Slash, 5: Heavy/3rd Crit Slash, 6: Dodge Roll, 7: Shield Parry
+	if _is_rolling:
+		_sprite.frame = 6
+		_sprite.rotation = _anim_time * 18.0 * float(facing)
+		_sprite.position = Vector2(0.0, -14.0)
+		_sprite.scale = Vector2(base_scale, base_scale)
+		return
+
+	_sprite.rotation = 0.0
+	_sprite.position = Vector2(0.0, -18.0)
+
+	if _parry_timer > 0.0:
+		_sprite.frame = 7
+		_sprite.scale = Vector2(base_scale * 1.04, base_scale * 1.04)
+	elif _attack_timer > 0.0:
+		var is_heavy: bool = _combo_step == 3 or float(RunState.primary_weapon.get("attack_time", 0.24)) > 0.35
+		_sprite.frame = 5 if is_heavy else 4
+		_sprite.scale = Vector2(base_scale * 1.06, base_scale * 1.04)
+	elif _is_slamming or not is_on_floor():
+		_sprite.frame = 3
+		_sprite.scale = Vector2(base_scale * (0.94 if _is_slamming else 1.0), base_scale * (1.12 if _is_slamming else 1.0))
+	elif absf(velocity.x) > 18.0:
+		_sprite.frame = 1 if int(_anim_time * 11.0) % 2 == 0 else 2
+		var hop: float = absf(sin(_anim_time * 14.0)) * -1.8
+		_sprite.position = Vector2(0.0, -18.0 + hop)
+		_sprite.scale = Vector2(base_scale, base_scale)
+	else:
+		_sprite.frame = 0
+		var breathe: float = sin(_anim_time * 4.0) * 0.025
+		_sprite.scale = Vector2(base_scale * (1.0 - breathe), base_scale * (1.0 + breathe))
+
+
+func _draw() -> void:
+	_sync_hero_sprite()
+
+	# Afterimages during roll/slam
+	for a in _afterimages:
+		var local_p: Vector2 = a["pos"] - global_position
+		draw_circle(local_p + Vector2(0, -14), 9.0, Color(0.56, 0.38, 0.96, float(a["alpha"]) * 0.45))
+
+	# Dive slam golden speed cone
+	if _is_slamming:
+		var tri: PackedVector2Array = PackedVector2Array([
+			Vector2(-11, -28),
+			Vector2(11, -28),
+			Vector2(0, 4),
+		])
+		draw_colored_polygon(tri, Color(0.98, 0.78, 0.24, 0.38))
+
+	# Particles
+	for p in _dust_particles:
+		var local_p: Vector2 = p["pos"] - global_position
+		var c: Color = p["color"]
+		var frac: float = clampf(float(p["life"]) / float(p["max_life"]), 0.0, 1.0)
+		draw_circle(local_p, float(p["size"]) * frac, Color(c.r, c.g, c.b, frac))
+
+	# Bespoke per-weapon melee VFX overlay on combo strikes
+	if _attack_timer > 0.0:
+		var prog: float = 1.0 - (_attack_timer / maxf(0.01, _attack_duration))
+		SpriteFactory.draw_weapon_vfx(self, _active_weapon_id, facing, _combo_step, prog, _active_reach, _active_weapon_color)
+
+	# Curse floating purple skull halo when cursed!
+	if RunState.curse_remaining > 0:
+		var bob: float = sin(_anim_time * 5.0) * 2.0
+		draw_circle(Vector2(0, -40 + bob), 5.0, Color(0.88, 0.24, 0.96, 0.88))
+		draw_circle(Vector2(-1.6, -40.5 + bob), 1.2, Color(0.08, 0.04, 0.12))
+		draw_circle(Vector2(1.6, -40.5 + bob), 1.2, Color(0.08, 0.04, 0.12))
