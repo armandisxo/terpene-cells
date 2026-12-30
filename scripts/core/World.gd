@@ -26,6 +26,7 @@ const DAMAGE_NUM_SCENE: PackedScene = preload("res://scenes/DamageNumber.tscn")
 
 var player: CharacterBody2D = null
 var level_data: Dictionary = {}
+var _cam_pos: Vector2 = Vector2.ZERO
 var _trauma: float = 0.0
 var _hitstop_timer: float = 0.0
 var _spike_cd: float = 0.0
@@ -94,7 +95,8 @@ func _build_world_from_data(data: Dictionary) -> void:
 	var spawn: Vector2 = data["player_spawn"]
 	player.reset_for_level(spawn)
 	player.set_controls_locked(false)
-	camera.global_position = spawn
+	_cam_pos = spawn
+	camera.global_position = spawn.round()
 
 	# Spawn breakable wooden doors
 	for dpos in data["doors"]:
@@ -152,15 +154,16 @@ func _process(delta: float) -> void:
 		if _hitstop_timer <= 0.0:
 			Engine.time_scale = 1.0
 
-	# Camera smooth follow + trauma shake
+	# Camera smooth follow + trauma shake (integer pixel-snapped to eliminate pixel-art shimmer)
 	if player and is_instance_valid(player):
 		var look_ahead: Vector2 = Vector2(float(player.facing) * 28.0, -18.0)
 		var target: Vector2 = player.global_position + look_ahead
-		camera.global_position = camera.global_position.lerp(target, minf(1.0, delta * 9.5))
+		_cam_pos = _cam_pos.lerp(target, minf(1.0, delta * 9.5))
+		camera.global_position = _cam_pos.round()
 
 		_trauma = maxf(0.0, _trauma - delta * 2.2)
 		var shake: float = _trauma * _trauma * 10.0
-		camera.offset = Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
+		camera.offset = Vector2(round(randf_range(-shake, shake)), round(randf_range(-shake, shake)))
 
 		_update_room_discovery()
 

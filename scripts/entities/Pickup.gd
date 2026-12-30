@@ -124,8 +124,16 @@ func _draw() -> void:
 			var rtag: String = str(gear_data.get("rarity", "Common"))
 			var title: String = "[F] [%s] %s Lv.%d" % [rtag, gear_data.get("name", "Gear"), int(gear_data.get("tier", 1))]
 			var aff: String = AffixSystem.get_affix_summary(gear_data, true)
-			draw_string(font, Vector2(-79, -35), title, HORIZONTAL_ALIGNMENT_CENTER, 160, 8, Color(0.04, 0.05, 0.05, 0.9))
-			draw_string(font, Vector2(-80, -36), title, HORIZONTAL_ALIGNMENT_CENTER, 160, 8, c)
+			var t_w: float = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+			var a_w: float = font.get_string_size(aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x if aff != "" else 0.0
+			var box_w: float = maxf(t_w, a_w) + 12.0
+			var box_h: float = 26.0 if aff != "" else 15.0
+			var bx: float = -box_w * 0.5
+			var by: float = -48.0 if aff != "" else -38.0
+			draw_rect(Rect2(bx, by, box_w, box_h), Color(0.04, 0.06, 0.08, 0.90))
+			draw_rect(Rect2(bx, by, box_w, box_h), c, false, 0.9)
+			draw_string_outline(font, Vector2(bx + 6.0, by + 11.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 2, Color(0.02, 0.03, 0.04, 0.95))
+			draw_string(font, Vector2(bx + 6.0, by + 11.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, c)
 			if aff != "":
-				draw_string(font, Vector2(-89, -25), aff, HORIZONTAL_ALIGNMENT_CENTER, 180, 7, Color(0.04, 0.05, 0.05, 0.9))
-				draw_string(font, Vector2(-90, -26), aff, HORIZONTAL_ALIGNMENT_CENTER, 180, 7, Color(0.76, 0.96, 0.82))
+				draw_string_outline(font, Vector2(bx + 6.0, by + 22.0), aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0.02, 0.03, 0.04, 0.95))
+				draw_string(font, Vector2(bx + 6.0, by + 22.0), aff, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.80, 0.98, 0.86))

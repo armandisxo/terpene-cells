@@ -32,8 +32,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var alpha: float = clampf(_life / _max_life, 0.0, 1.0)
 	var font: Font = ThemeDB.fallback_font
-	var fsize: int = 12 if is_crit else 9
+	var fsize: int = 13 if is_crit else 10
 	var col: Color = Color(color.r, color.g, color.b, alpha)
-	var shadow: Color = Color(0.02, 0.02, 0.04, alpha * 0.85)
-	draw_string(font, Vector2(-39, 1), text_value, HORIZONTAL_ALIGNMENT_CENTER, 80, fsize, shadow)
+	var outline: Color = Color(0.02, 0.02, 0.04, alpha * 0.95)
+	draw_string_outline(font, Vector2(-40, 0), text_value, HORIZONTAL_ALIGNMENT_CENTER, 80, fsize, 3, outline)
 	draw_string(font, Vector2(-40, 0), text_value, HORIZONTAL_ALIGNMENT_CENTER, 80, fsize, col)

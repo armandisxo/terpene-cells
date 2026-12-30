@@ -308,6 +308,15 @@ func _draw() -> void:
 
 	if prompt != "":
 		var font: Font = ThemeDB.fallback_font
-		draw_string(font, Vector2(-79, _prompt_y + 1), prompt, HORIZONTAL_ALIGNMENT_CENTER, 160, 8, Color(0.04, 0.05, 0.05, 0.9))
-		draw_string(font, Vector2(-80, _prompt_y), prompt, HORIZONTAL_ALIGNMENT_CENTER, 160, 8, Color(1.0, 0.98, 0.78))
+		var fsize: int = 9
+		var tw: float = font.get_string_size(prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		var pad_x: float = 6.0
+		var box_w: float = tw + pad_x * 2.0
+		var box_h: float = 15.0
+		var box_x: float = -box_w * 0.5
+		var box_y: float = _prompt_y - 11.5
+		draw_rect(Rect2(box_x, box_y, box_w, box_h), Color(0.04, 0.06, 0.08, 0.88))
+		draw_rect(Rect2(box_x, box_y, box_w, box_h), Color(0.95, 0.84, 0.36, 0.85), false, 0.8)
+		draw_string_outline(font, Vector2(box_x + pad_x, _prompt_y), prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 2, Color(0.02, 0.03, 0.04, 0.95))
+		draw_string(font, Vector2(box_x + pad_x, _prompt_y), prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(1.0, 0.98, 0.82))
 

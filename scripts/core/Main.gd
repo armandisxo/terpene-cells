@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 	if _loading:
 		_load_timer += delta
 		var frac: float = clampf(_load_timer / maxf(0.01, _load_duration), 0.0, 1.0)
-		_load_bar_fill.size.x = 240.0 * frac
+		_load_bar_fill.size.x = 480.0 * frac
 		if _load_hero:
 			_load_hero.frame = 1 if int(_load_timer * 11.0) % 2 == 0 else 2
 		if frac >= 1.0:
@@ -85,7 +85,7 @@ func _start_with_loading(biome_idx: int) -> void:
 	_load_title.text = str(b["name"]).to_upper()
 	_load_sub.text = "%s — %s" % [b["region"], b["subtitle"]]
 	_load_tip.text = "\"%s\"" % str(LOADING_TIPS[randi() % LOADING_TIPS.size()])
-	_load_bar_fill.size.x = 18.0
+	_load_bar_fill.size.x = 36.0
 	_load_timer = 0.0
 	_loading = true
 	_loading_panel.visible = true
@@ -168,7 +168,7 @@ func _set_menu_focus(idx: int, play_sfx: bool) -> void:
 		var is_active: bool = i == _menu_index
 		var sb: StyleBoxFlat = StyleBoxFlat.new()
 		sb.bg_color = Color(0.06, 0.68, 1.0, 0.88) if is_active else Color(0.0, 0.0, 0.0, 0.0)
-		sb.set_content_margin_all(4)
+		sb.set_content_margin_all(8)
 		btn.add_theme_stylebox_override("normal", sb)
 		btn.add_theme_stylebox_override("hover", sb)
 		btn.add_theme_stylebox_override("focus", sb)
@@ -220,7 +220,7 @@ func _open_options_submodal() -> void:
 	var ctrl_lbl: Label = Label.new()
 	ctrl_lbl.text = "WASD/Arrows Move • Space Jump/2x • S+Space Slam • Shift Roll\nJ/LMB Melee • K/RMB Parry/Bow • Q/E Skills • H Flask • F Use • M Map"
 	ctrl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ctrl_lbl.add_theme_font_size_override("font_size", 8)
+	ctrl_lbl.add_theme_font_size_override("font_size", 14)
 	_sub_vbox.add_child(ctrl_lbl)
 
 	var close_btn: Button = _make_btn("Back to Start HUD", Color(0.65, 0.72, 0.78))
@@ -229,15 +229,16 @@ func _open_options_submodal() -> void:
 
 
 func _open_patch_submodal() -> void:
-	_open_submodal("PATCH NOTES — WORLD HARVEST v1.1")
+	_open_submodal("PATCH NOTES — WORLD HARVEST v1.2 HD")
 	var lbl: Label = Label.new()
 	lbl.text = (
+		"• Crisp 1280x720 HD canvas_items UI & 2x Pixel-Snapped Pixel Art\n" +
 		"• 7 Procedural Regional Soundtracks (Sitar, Kingston Dub, Synthwave, Boss)\n" +
 		"• Biome 2 Mid-Boss: The Fungus Gnat Matriarch (2-Phase Airborne Fight)\n" +
 		"• 10 Dead Cells Weapon Affixes & 4 Rarity Tiers + Bespoke Melee VFX\n" +
 		"• LDtk Secret Heritage Vaults (Lore Tablets + Secret Chests) & Elixir Fountain"
 	)
-	lbl.add_theme_font_size_override("font_size", 9)
+	lbl.add_theme_font_size_override("font_size", 15)
 	_sub_vbox.add_child(lbl)
 	var close_btn: Button = _make_btn("Close", Color(0.65, 0.72, 0.78))
 	close_btn.pressed.connect(func() -> void: _sub_modal.visible = false)
@@ -268,7 +269,7 @@ func _build_menus() -> void:
 	_overlay_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_overlay_layer)
 
-	# === DEAD CELLS-STYLE TITLE SCREEN ===
+	# === DEAD CELLS-STYLE FULL HD (1280x720) TITLE SCREEN ===
 	_title_panel = Control.new()
 	_title_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay_layer.add_child(_title_panel)
@@ -276,45 +277,45 @@ func _build_menus() -> void:
 	var bg_tex: TextureRect = TextureRect.new()
 	bg_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg_tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	bg_tex.texture = ResourceLoader.load("res://assets/ui/title_backdrop.png") as Texture2D
 	_title_panel.add_child(bg_tex)
 
 	# Top-Left Glowing TERPENE CELLS Logo + WORLD HARVEST Banner
 	var logo_box: VBoxContainer = VBoxContainer.new()
-	logo_box.position = Vector2(24, 18)
-	logo_box.add_theme_constant_override("separation", 3)
+	logo_box.position = Vector2(48, 34)
+	logo_box.add_theme_constant_override("separation", 6)
 	_title_panel.add_child(logo_box)
 
 	var logo_lbl: Label = Label.new()
 	logo_lbl.text = "TERPENE  CELLS"
-	logo_lbl.add_theme_font_size_override("font_size", 28)
-	logo_lbl.add_theme_color_override("font_color", Color(0.94, 0.99, 1.0))
-	logo_lbl.add_theme_color_override("font_outline_color", Color(0.18, 0.85, 0.72))
-	logo_lbl.add_theme_constant_override("outline_size", 4)
+	logo_lbl.add_theme_font_size_override("font_size", 54)
+	logo_lbl.add_theme_color_override("font_color", Color(0.95, 0.99, 1.0))
+	logo_lbl.add_theme_color_override("font_outline_color", Color(0.14, 0.85, 0.72))
+	logo_lbl.add_theme_constant_override("outline_size", 8)
 	logo_box.add_child(logo_lbl)
 
 	var banner_panel: PanelContainer = PanelContainer.new()
 	var bsb: StyleBoxFlat = StyleBoxFlat.new()
-	bsb.bg_color = Color(0.05, 0.07, 0.14, 0.90)
-	bsb.border_color = Color(0.32, 0.96, 0.56, 0.85)
-	bsb.border_width_top = 2
-	bsb.border_width_bottom = 2
-	bsb.set_content_margin_all(4)
+	bsb.bg_color = Color(0.05, 0.07, 0.14, 0.92)
+	bsb.border_color = Color(0.32, 0.96, 0.56, 0.88)
+	bsb.border_width_top = 3
+	bsb.border_width_bottom = 3
+	bsb.set_content_margin_all(8)
 	banner_panel.add_theme_stylebox_override("panel", bsb)
 	logo_box.add_child(banner_panel)
 
 	var banner_lbl: Label = Label.new()
 	banner_lbl.text = "  WORLD HARVEST   [ED. 1]  "
-	banner_lbl.add_theme_font_size_override("font_size", 10)
-	banner_lbl.add_theme_color_override("font_color", Color(0.68, 1.0, 0.78))
+	banner_lbl.add_theme_font_size_override("font_size", 18)
+	banner_lbl.add_theme_color_override("font_color", Color(0.72, 1.0, 0.80))
 	banner_panel.add_child(banner_lbl)
 
 	# Left Vertical Dead Cells Menu Stack
 	var menu_vbox: VBoxContainer = VBoxContainer.new()
-	menu_vbox.position = Vector2(26, 148)
-	menu_vbox.size = Vector2(180, 160)
-	menu_vbox.add_theme_constant_override("separation", 2)
+	menu_vbox.position = Vector2(52, 286)
+	menu_vbox.size = Vector2(340, 320)
+	menu_vbox.add_theme_constant_override("separation", 6)
 	_title_panel.add_child(menu_vbox)
 
 	var labels: Array = ["Play", "Options", "Save: Slot 1", "Patch notes", "Global Biomes", "Quit game"]
@@ -323,63 +324,64 @@ func _build_menus() -> void:
 		var b: Button = Button.new()
 		b.text = str(labels[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_font_size_override("font_size", 24)
 		b.add_theme_color_override("font_color", Color(0.97, 0.86, 0.24) if i == 4 else Color(0.96, 0.98, 1.0))
-		b.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.92))
-		b.add_theme_constant_override("outline_size", 2)
+		b.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
+		b.add_theme_constant_override("outline_size", 4)
 		var cap_i: int = i
 		b.mouse_entered.connect(func() -> void: _set_menu_focus(cap_i, true))
 		b.pressed.connect(func() -> void: _activate_menu_index(cap_i))
 		menu_vbox.add_child(b)
 		_menu_buttons.append(b)
 
-	# Top-Right Dead Cells Promo Card
+	# Top-Right Dead Cells Promo Card (HD 640x360 source)
 	var promo: PanelContainer = PanelContainer.new()
-	promo.position = Vector2(448, 12)
-	promo.size = Vector2(180, 144)
+	promo.position = Vector2(896, 24)
+	promo.size = Vector2(356, 288)
 	var psb: StyleBoxFlat = StyleBoxFlat.new()
 	psb.bg_color = Color(0.05, 0.10, 0.20, 0.92)
-	psb.border_color = Color(0.45, 0.78, 0.96, 0.35)
-	psb.set_border_width_all(1)
-	psb.set_corner_radius_all(3)
-	psb.set_content_margin_all(5)
+	psb.border_color = Color(0.45, 0.78, 0.96, 0.42)
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(6)
+	psb.set_content_margin_all(10)
 	promo.add_theme_stylebox_override("panel", psb)
 	_title_panel.add_child(promo)
 
 	var pvbox: VBoxContainer = VBoxContainer.new()
-	pvbox.add_theme_constant_override("separation", 3)
+	pvbox.add_theme_constant_override("separation", 6)
 	promo.add_child(pvbox)
 
 	var phdr: Label = Label.new()
 	phdr.text = "World Harvest Edition is live!"
 	phdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	phdr.add_theme_font_size_override("font_size", 9)
+	phdr.add_theme_font_size_override("font_size", 17)
 	pvbox.add_child(phdr)
 
 	var pimg: TextureRect = TextureRect.new()
-	pimg.custom_minimum_size = Vector2(168, 92)
+	pimg.custom_minimum_size = Vector2(332, 184)
 	pimg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pimg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	pimg.texture = ResourceLoader.load("res://assets/ui/title_promo_card.png") as Texture2D
 	pvbox.add_child(pimg)
 
 	var pcap: Label = Label.new()
 	pcap.text = "Journey 4 global biomes & best The Blight Exterminator!"
 	pcap.autowrap_mode = TextServer.AUTOWRAP_WORD
-	pcap.add_theme_font_size_override("font_size", 7)
-	pcap.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96))
+	pcap.add_theme_font_size_override("font_size", 13)
+	pcap.add_theme_color_override("font_color", Color(0.86, 0.92, 0.98))
 	pvbox.add_child(pcap)
 
 	# Bottom-Left Classic Crimson-Ember Tip
 	var tip_lbl: Label = Label.new()
-	tip_lbl.position = Vector2(26, 332)
-	tip_lbl.text = "We recommend playing Terpene Cells with keyboard + mouse (Roll through doors to stun pests!)"
-	tip_lbl.add_theme_font_size_override("font_size", 9)
-	tip_lbl.add_theme_color_override("font_color", Color(0.92, 0.20, 0.16))
+	tip_lbl.position = Vector2(52, 666)
+	tip_lbl.text = "We recommend playing Terpene Cells with keyboard + mouse or gamepad (Roll through doors to stun pests!)"
+	tip_lbl.add_theme_font_size_override("font_size", 16)
+	tip_lbl.add_theme_color_override("font_color", Color(0.95, 0.24, 0.20))
 	tip_lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
-	tip_lbl.add_theme_constant_override("outline_size", 2)
+	tip_lbl.add_theme_constant_override("outline_size", 4)
 	_title_panel.add_child(tip_lbl)
 
-	# === DEAD CELLS LOADING SCREEN WITH RUNNING HERO ===
+	# === DEAD CELLS LOADING SCREEN WITH RUNNING HERO (HD 1280x720) ===
 	_loading_panel = ColorRect.new()
 	_loading_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	(_loading_panel as ColorRect).color = Color(0.03, 0.05, 0.05, 1.0)
@@ -388,47 +390,47 @@ func _build_menus() -> void:
 
 	var lvbox: VBoxContainer = VBoxContainer.new()
 	lvbox.set_anchors_preset(Control.PRESET_CENTER)
-	lvbox.offset_left = -220
-	lvbox.offset_right = 220
-	lvbox.offset_top = -65
-	lvbox.offset_bottom = 65
+	lvbox.offset_left = -420
+	lvbox.offset_right = 420
+	lvbox.offset_top = -120
+	lvbox.offset_bottom = 120
 	lvbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	lvbox.add_theme_constant_override("separation", 6)
+	lvbox.add_theme_constant_override("separation", 14)
 	_loading_panel.add_child(lvbox)
 
 	_load_title = Label.new()
 	_load_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_load_title.add_theme_font_size_override("font_size", 20)
+	_load_title.add_theme_font_size_override("font_size", 38)
 	_load_title.add_theme_color_override("font_color", Color(0.94, 0.99, 1.0))
 	lvbox.add_child(_load_title)
 
 	_load_sub = Label.new()
 	_load_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_load_sub.add_theme_font_size_override("font_size", 10)
+	_load_sub.add_theme_font_size_override("font_size", 18)
 	_load_sub.add_theme_color_override("font_color", Color(0.98, 0.84, 0.34))
 	lvbox.add_child(_load_sub)
 
 	var bar_bg: ColorRect = ColorRect.new()
-	bar_bg.custom_minimum_size = Vector2(240, 6)
+	bar_bg.custom_minimum_size = Vector2(480, 10)
 	bar_bg.color = Color(0.12, 0.16, 0.16, 1.0)
 	lvbox.add_child(bar_bg)
 
 	_load_bar_fill = ColorRect.new()
-	_load_bar_fill.size = Vector2(18, 6)
+	_load_bar_fill.size = Vector2(36, 10)
 	_load_bar_fill.color = Color(0.36, 0.96, 0.56, 1.0)
 	bar_bg.add_child(_load_bar_fill)
 
 	_load_tip = Label.new()
 	_load_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_load_tip.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_load_tip.add_theme_font_size_override("font_size", 8)
-	_load_tip.add_theme_color_override("font_color", Color(0.76, 0.86, 0.80))
+	_load_tip.add_theme_font_size_override("font_size", 16)
+	_load_tip.add_theme_color_override("font_color", Color(0.80, 0.90, 0.84))
 	lvbox.add_child(_load_tip)
 
 	var load_lbl: Label = Label.new()
-	load_lbl.position = Vector2(516, 326)
+	load_lbl.position = Vector2(1036, 650)
 	load_lbl.text = "LOADING..."
-	load_lbl.add_theme_font_size_override("font_size", 9)
+	load_lbl.add_theme_font_size_override("font_size", 18)
 	load_lbl.add_theme_color_override("font_color", Color(0.50, 0.96, 0.68))
 	_loading_panel.add_child(load_lbl)
 
@@ -437,73 +439,73 @@ func _build_menus() -> void:
 	_load_hero.hframes = 4
 	_load_hero.vframes = 2
 	_load_hero.frame = 1
-	_load_hero.scale = Vector2(0.65, 0.65)
-	_load_hero.position = Vector2(604, 328)
+	_load_hero.scale = Vector2(1.25, 1.25)
+	_load_hero.position = Vector2(1208, 652)
 	_load_hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_loading_panel.add_child(_load_hero)
 
 	# === SUB-MODAL (Options / Patch Notes / Global Biomes) ===
 	_sub_modal = ColorRect.new()
 	_sub_modal.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_sub_modal.color = Color(0.02, 0.04, 0.04, 0.78)
+	_sub_modal.color = Color(0.02, 0.04, 0.04, 0.80)
 	_sub_modal.visible = false
 	_overlay_layer.add_child(_sub_modal)
 
 	var spanel: PanelContainer = PanelContainer.new()
 	spanel.set_anchors_preset(Control.PRESET_CENTER)
-	spanel.offset_left = -200
-	spanel.offset_right = 200
-	spanel.offset_top = -115
-	spanel.offset_bottom = 115
+	spanel.offset_left = -360
+	spanel.offset_right = 360
+	spanel.offset_top = -220
+	spanel.offset_bottom = 220
 	var sstyle: StyleBoxFlat = StyleBoxFlat.new()
-	sstyle.bg_color = Color(0.08, 0.11, 0.10, 0.96)
+	sstyle.bg_color = Color(0.07, 0.10, 0.09, 0.97)
 	sstyle.border_color = Color(0.95, 0.80, 0.30, 0.95)
-	sstyle.set_border_width_all(2)
-	sstyle.set_corner_radius_all(6)
-	sstyle.set_content_margin_all(12)
+	sstyle.set_border_width_all(3)
+	sstyle.set_corner_radius_all(10)
+	sstyle.set_content_margin_all(22)
 	spanel.add_theme_stylebox_override("panel", sstyle)
 	_sub_modal.add_child(spanel)
 
 	var outer_v: VBoxContainer = VBoxContainer.new()
-	outer_v.add_theme_constant_override("separation", 8)
+	outer_v.add_theme_constant_override("separation", 14)
 	spanel.add_child(outer_v)
 
 	_sub_title = Label.new()
 	_sub_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sub_title.add_theme_font_size_override("font_size", 13)
+	_sub_title.add_theme_font_size_override("font_size", 24)
 	_sub_title.add_theme_color_override("font_color", Color(0.98, 0.86, 0.34))
 	outer_v.add_child(_sub_title)
 
 	_sub_vbox = VBoxContainer.new()
-	_sub_vbox.add_theme_constant_override("separation", 6)
+	_sub_vbox.add_theme_constant_override("separation", 10)
 	outer_v.add_child(_sub_vbox)
 
 	# === END SCREEN (DEATH / VICTORY) ===
 	_end_panel = ColorRect.new()
 	_end_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	(_end_panel as ColorRect).color = Color(0.04, 0.05, 0.06, 0.88)
+	(_end_panel as ColorRect).color = Color(0.04, 0.05, 0.06, 0.90)
 	_end_panel.visible = false
 	_overlay_layer.add_child(_end_panel)
 
 	var evbox: VBoxContainer = VBoxContainer.new()
 	evbox.set_anchors_preset(Control.PRESET_CENTER)
-	evbox.offset_left = -220
-	evbox.offset_right = 220
-	evbox.offset_top = -110
-	evbox.offset_bottom = 110
+	evbox.offset_left = -380
+	evbox.offset_right = 380
+	evbox.offset_top = -200
+	evbox.offset_bottom = 200
 	evbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	evbox.add_theme_constant_override("separation", 10)
+	evbox.add_theme_constant_override("separation", 16)
 	_end_panel.add_child(evbox)
 
 	_end_title = Label.new()
 	_end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_end_title.add_theme_font_size_override("font_size", 20)
+	_end_title.add_theme_font_size_override("font_size", 38)
 	evbox.add_child(_end_title)
 
 	_end_stats = Label.new()
 	_end_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_end_stats.add_theme_font_size_override("font_size", 10)
-	_end_stats.add_theme_color_override("font_color", Color(0.88, 0.94, 0.88))
+	_end_stats.add_theme_font_size_override("font_size", 18)
+	_end_stats.add_theme_color_override("font_color", Color(0.90, 0.96, 0.90))
 	evbox.add_child(_end_stats)
 
 	var retry_btn: Button = _make_btn("START ANOTHER RUN", Color(0.98, 0.80, 0.28))
@@ -517,24 +519,24 @@ func _build_menus() -> void:
 	# === PAUSE OVERLAY ===
 	_pause_panel = ColorRect.new()
 	_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	(_pause_panel as ColorRect).color = Color(0.04, 0.06, 0.05, 0.72)
+	(_pause_panel as ColorRect).color = Color(0.04, 0.06, 0.05, 0.76)
 	_pause_panel.visible = false
 	_overlay_layer.add_child(_pause_panel)
 
 	var pvbox2: VBoxContainer = VBoxContainer.new()
 	pvbox2.set_anchors_preset(Control.PRESET_CENTER)
-	pvbox2.offset_left = -140
-	pvbox2.offset_right = 140
-	pvbox2.offset_top = -80
-	pvbox2.offset_bottom = 80
+	pvbox2.offset_left = -240
+	pvbox2.offset_right = 240
+	pvbox2.offset_top = -160
+	pvbox2.offset_bottom = 160
 	pvbox2.alignment = BoxContainer.ALIGNMENT_CENTER
-	pvbox2.add_theme_constant_override("separation", 8)
+	pvbox2.add_theme_constant_override("separation", 14)
 	_pause_panel.add_child(pvbox2)
 
 	var plbl: Label = Label.new()
 	plbl.text = "PAUSED"
 	plbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	plbl.add_theme_font_size_override("font_size", 18)
+	plbl.add_theme_font_size_override("font_size", 34)
 	plbl.add_theme_color_override("font_color", Color(0.98, 0.86, 0.34))
 	pvbox2.add_child(plbl)
 
@@ -554,13 +556,13 @@ func _build_menus() -> void:
 func _make_btn(txt: String, border_col: Color) -> Button:
 	var btn: Button = Button.new()
 	btn.text = txt
-	btn.add_theme_font_size_override("font_size", 10)
+	btn.add_theme_font_size_override("font_size", 17)
 	var st: StyleBoxFlat = StyleBoxFlat.new()
 	st.bg_color = Color(0.11, 0.16, 0.14, 0.96)
 	st.border_color = border_col
 	st.set_border_width_all(2)
-	st.set_corner_radius_all(5)
-	st.set_content_margin_all(7)
+	st.set_corner_radius_all(6)
+	st.set_content_margin_all(11)
 	btn.add_theme_stylebox_override("normal", st)
 	var hov: StyleBoxFlat = st.duplicate() as StyleBoxFlat
 	hov.bg_color = Color(0.18, 0.27, 0.22, 0.98)

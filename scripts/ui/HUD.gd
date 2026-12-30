@@ -69,73 +69,80 @@ func _build_ui() -> void:
 	_draw_overlay.draw.connect(_draw_hud)
 	_root.add_child(_draw_overlay)
 
-	# Biome intro banner
+	# Biome intro banner (1280x720 HD)
 	_banner_box = PanelContainer.new()
 	_banner_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_banner_box.offset_left = -190
-	_banner_box.offset_right = 190
-	_banner_box.offset_top = 42
-	_banner_box.offset_bottom = 94
+	_banner_box.offset_left = -360
+	_banner_box.offset_right = 360
+	_banner_box.offset_top = 62
+	_banner_box.offset_bottom = 152
 	_banner_box.visible = false
 	_banner_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bstyle: StyleBoxFlat = StyleBoxFlat.new()
-	bstyle.bg_color = Color(0.06, 0.09, 0.08, 0.88)
-	bstyle.border_color = Color(0.42, 0.96, 0.56, 0.9)
-	bstyle.set_border_width_all(2)
-	bstyle.set_corner_radius_all(4)
+	bstyle.bg_color = Color(0.05, 0.08, 0.07, 0.92)
+	bstyle.border_color = Color(0.42, 0.96, 0.56, 0.92)
+	bstyle.set_border_width_all(3)
+	bstyle.set_corner_radius_all(8)
+	bstyle.set_content_margin_all(12)
 	_banner_box.add_theme_stylebox_override("panel", bstyle)
 	_root.add_child(_banner_box)
 
 	var bvbox: VBoxContainer = VBoxContainer.new()
 	bvbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	bvbox.add_theme_constant_override("separation", 4)
 	_banner_box.add_child(bvbox)
 	_banner_title = Label.new()
 	_banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner_title.add_theme_font_size_override("font_size", 15)
+	_banner_title.add_theme_font_size_override("font_size", 28)
 	_banner_title.add_theme_color_override("font_color", Color(0.98, 0.88, 0.36))
+	_banner_title.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
+	_banner_title.add_theme_constant_override("outline_size", 4)
 	bvbox.add_child(_banner_title)
 	_banner_sub = Label.new()
 	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner_sub.add_theme_font_size_override("font_size", 9)
-	_banner_sub.add_theme_color_override("font_color", Color(0.76, 0.94, 0.82))
+	_banner_sub.add_theme_font_size_override("font_size", 16)
+	_banner_sub.add_theme_color_override("font_color", Color(0.82, 0.96, 0.86))
 	bvbox.add_child(_banner_sub)
 
 	# Toast notification
 	_toast_label = Label.new()
 	_toast_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_toast_label.offset_left = -220
-	_toast_label.offset_right = 220
-	_toast_label.offset_top = 102
-	_toast_label.offset_bottom = 124
+	_toast_label.offset_left = -460
+	_toast_label.offset_right = 460
+	_toast_label.offset_top = 166
+	_toast_label.offset_bottom = 210
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast_label.add_theme_font_size_override("font_size", 11)
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_toast_label.add_theme_font_size_override("font_size", 19)
+	_toast_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.96))
+	_toast_label.add_theme_constant_override("outline_size", 5)
 	_toast_label.visible = false
 	_root.add_child(_toast_label)
 
 	# Modal backdrop & dialog panel (Scrolls / Shop / Cultivator)
 	_modal_backdrop = ColorRect.new()
 	_modal_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_modal_backdrop.color = Color(0.03, 0.05, 0.04, 0.72)
+	_modal_backdrop.color = Color(0.03, 0.05, 0.04, 0.76)
 	_modal_backdrop.visible = false
 	_root.add_child(_modal_backdrop)
 
 	_modal_panel = PanelContainer.new()
 	_modal_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_modal_panel.offset_left = -215
-	_modal_panel.offset_right = 215
-	_modal_panel.offset_top = -125
-	_modal_panel.offset_bottom = 125
+	_modal_panel.offset_left = -390
+	_modal_panel.offset_right = 390
+	_modal_panel.offset_top = -240
+	_modal_panel.offset_bottom = 240
 	var mstyle: StyleBoxFlat = StyleBoxFlat.new()
-	mstyle.bg_color = Color(0.08, 0.11, 0.10, 0.96)
+	mstyle.bg_color = Color(0.07, 0.10, 0.09, 0.97)
 	mstyle.border_color = Color(0.95, 0.80, 0.30, 0.95)
-	mstyle.set_border_width_all(2)
-	mstyle.set_corner_radius_all(6)
-	mstyle.set_content_margin_all(12)
+	mstyle.set_border_width_all(3)
+	mstyle.set_corner_radius_all(10)
+	mstyle.set_content_margin_all(20)
 	_modal_panel.add_theme_stylebox_override("panel", mstyle)
 	_modal_backdrop.add_child(_modal_panel)
 
 	_modal_vbox = VBoxContainer.new()
-	_modal_vbox.add_theme_constant_override("separation", 8)
+	_modal_vbox.add_theme_constant_override("separation", 12)
 	_modal_panel.add_child(_modal_vbox)
 
 
@@ -234,7 +241,7 @@ func open_shop_modal(tier: int) -> void:
 		if itex:
 			btn.icon = itex
 			btn.expand_icon = true
-			btn.custom_minimum_size = Vector2(0, 32)
+			btn.custom_minimum_size = Vector2(0, 56)
 		var cap_item: Dictionary = item
 		var cap_price: int = price
 		btn.pressed.connect(func() -> void:
@@ -254,7 +261,7 @@ func open_shop_modal(tier: int) -> void:
 	if ftex:
 		heal_btn.icon = ftex
 		heal_btn.expand_icon = true
-		heal_btn.custom_minimum_size = Vector2(0, 26)
+		heal_btn.custom_minimum_size = Vector2(0, 48)
 	heal_btn.pressed.connect(func() -> void:
 		if RunState.spend_gold(75):
 			SoundFX.play("heal", -3.0)
@@ -308,29 +315,29 @@ func _add_modal_header(title: String, sub: String) -> void:
 	var t: Label = Label.new()
 	t.text = title
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 13)
+	t.add_theme_font_size_override("font_size", 24)
 	t.add_theme_color_override("font_color", Color(0.98, 0.86, 0.34))
 	_modal_vbox.add_child(t)
 
 	var s: Label = Label.new()
 	s.text = sub
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	s.add_theme_font_size_override("font_size", 9)
-	s.add_theme_color_override("font_color", Color(0.80, 0.88, 0.82))
+	s.add_theme_font_size_override("font_size", 15)
+	s.add_theme_color_override("font_color", Color(0.84, 0.92, 0.86))
 	_modal_vbox.add_child(s)
 
 
 func _make_styled_button(txt: String, accent: Color) -> Button:
 	var btn: Button = Button.new()
 	btn.text = txt
-	btn.add_theme_font_size_override("font_size", 9)
+	btn.add_theme_font_size_override("font_size", 15)
 	btn.add_theme_color_override("font_color", Color(0.96, 0.98, 0.96))
 	var st: StyleBoxFlat = StyleBoxFlat.new()
-	st.bg_color = Color(0.13, 0.17, 0.16, 0.95)
+	st.bg_color = Color(0.12, 0.16, 0.15, 0.96)
 	st.border_color = accent
 	st.set_border_width_all(2)
-	st.set_corner_radius_all(4)
-	st.set_content_margin_all(6)
+	st.set_corner_radius_all(6)
+	st.set_content_margin_all(10)
 	btn.add_theme_stylebox_override("normal", st)
 	var hov: StyleBoxFlat = st.duplicate() as StyleBoxFlat
 	hov.bg_color = Color(0.20, 0.28, 0.24, 0.98)
@@ -360,13 +367,14 @@ func _get_icon(icon_id: String) -> Texture2D:
 func _draw_hud() -> void:
 	var font: Font = ThemeDB.fallback_font
 	var c: Control = _draw_overlay
+	var outline_dark: Color = Color(0.02, 0.03, 0.04, 0.95)
 
-	# === TOP-LEFT: HP + RALLY BAR + FLASK + SCROLLS ===
-	var bx: float = 12.0
-	var by: float = 10.0
-	var bw: float = 160.0
-	var bh: float = 12.0
-	c.draw_rect(Rect2(bx - 2, by - 2, bw + 4, bh + 4), Color(0.05, 0.07, 0.07, 0.90))
+	# === TOP-LEFT: HP + RALLY BAR + FLASK + SCROLLS (1280x720 HD) ===
+	var bx: float = 22.0
+	var by: float = 18.0
+	var bw: float = 316.0
+	var bh: float = 24.0
+	c.draw_rect(Rect2(bx - 3, by - 3, bw + 6, bh + 6), Color(0.04, 0.06, 0.07, 0.92))
 
 	var hp_frac: float = clampf(float(RunState.hp) / float(maxi(1, RunState.max_hp)), 0.0, 1.0)
 	var rally_frac: float = clampf((float(RunState.hp) + RunState.rally_hp) / float(maxi(1, RunState.max_hp)), 0.0, 1.0)
@@ -375,95 +383,115 @@ func _draw_hud() -> void:
 		c.draw_rect(Rect2(bx, by, bw * rally_frac, bh), Color(0.98, 0.62, 0.18))
 	# Main HP bar
 	c.draw_rect(Rect2(bx, by, bw * hp_frac, bh), Color(0.26, 0.86, 0.44))
-	c.draw_rect(Rect2(bx, by, bw, bh), Color(0.82, 0.94, 0.84, 0.55), false, 1.0)
-	c.draw_string(font, Vector2(bx + 6, by + 10), "HP %d / %d" % [RunState.hp, RunState.max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.WHITE)
+	c.draw_rect(Rect2(bx, by, bw, bh), Color(0.84, 0.96, 0.86, 0.65), false, 2.0)
+	var hp_str: String = "HP %d / %d" % [RunState.hp, RunState.max_hp]
+	c.draw_string_outline(font, Vector2(bx + 10, by + 18), hp_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, outline_dark)
+	c.draw_string(font, Vector2(bx + 10, by + 18), hp_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
 
 	# Elixir Flask icons [H]
 	var fx: float = bx
-	var fy: float = by + 17.0
+	var fy: float = by + 32.0
 	var flask_tex: Texture2D = _get_icon("elixir_flask")
 	for i in range(RunState.flask_max):
 		var full: bool = i < RunState.flask_charges
-		var r_flask: Rect2 = Rect2(fx + float(i) * 16.0, fy - 1.0, 15, 15)
+		var r_flask: Rect2 = Rect2(fx + float(i) * 32.0, fy, 28, 28)
 		if flask_tex:
 			c.draw_texture_rect(flask_tex, r_flask, false, Color.WHITE if full else Color(0.32, 0.36, 0.38, 0.55))
 		else:
 			var fc: Color = Color(0.35, 0.98, 0.58) if full else Color(0.20, 0.25, 0.24)
-			c.draw_rect(Rect2(fx + float(i) * 14.0, fy, 10, 12), fc)
-	c.draw_string(font, Vector2(fx + float(RunState.flask_max) * 16.0 + 4.0, fy + 10.0), "[H] Flask", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.75, 0.96, 0.82))
+			c.draw_rect(Rect2(fx + float(i) * 28.0, fy + 2.0, 20, 24), fc)
+	var flask_lbl: String = "[H] Elixir Flask"
+	c.draw_string_outline(font, Vector2(fx + float(RunState.flask_max) * 32.0 + 8.0, fy + 20.0), flask_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
+	c.draw_string(font, Vector2(fx + float(RunState.flask_max) * 32.0 + 8.0, fy + 20.0), flask_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.78, 0.98, 0.86))
 
 	# Sativa / Indica / Hybrid Scroll Counters
 	var sx: float = bx
-	var sy: float = fy + 18.0
+	var sy: float = fy + 36.0
 	var stat_list: Array[int] = [GameData.StatType.SATIVA, GameData.StatType.INDICA, GameData.StatType.HYBRID]
 	for idx in range(stat_list.size()):
 		var st: int = stat_list[idx]
 		var meta: Dictionary = GameData.STAT_META[st]
 		var col: Color = meta["color"]
 		var lvl: int = int(RunState.stat_levels.get(st, 1))
-		var rx: float = sx + float(idx) * 52.0
-		c.draw_rect(Rect2(rx, sy, 46, 15), Color(0.08, 0.10, 0.10, 0.85))
-		c.draw_rect(Rect2(rx, sy, 46, 15), col, false, 1.4)
-		c.draw_string(font, Vector2(rx + 4, sy + 11), "%s %d" % [meta["short"], lvl], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+		var rx: float = sx + float(idx) * 102.0
+		c.draw_rect(Rect2(rx, sy, 92, 28), Color(0.06, 0.09, 0.10, 0.88))
+		c.draw_rect(Rect2(rx, sy, 92, 28), col, false, 2.0)
+		var slbl: String = "%s  %d" % [meta["short"], lvl]
+		c.draw_string_outline(font, Vector2(rx + 10, sy + 20), slbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
+		c.draw_string(font, Vector2(rx + 10, sy + 20), slbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
 
 	# Currency + Flawless Kill Streak + Curse + Timer
-	var cy: float = sy + 20.0
-	c.draw_string(font, Vector2(bx, cy + 8), "Trichomes: %d   Gold: %d   Streak: %d" % [RunState.trichomes, RunState.gold, RunState.no_hit_streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.88, 0.96, 0.84))
+	var cy: float = sy + 36.0
+	var stats_line: String = "Trichomes: %d    Gold: %d    Streak: %d" % [RunState.trichomes, RunState.gold, RunState.no_hit_streak]
+	c.draw_string_outline(font, Vector2(bx, cy + 14), stats_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
+	c.draw_string(font, Vector2(bx, cy + 14), stats_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.92, 0.98, 0.88))
 	if RunState.curse_remaining > 0:
-		c.draw_string(font, Vector2(bx, cy + 20), "CURSED! %d kills to lift (1-HIT FATAL)" % RunState.curse_remaining, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.98, 0.34, 0.88))
+		var curse_str: String = "CURSED! %d kills to lift (1-HIT FATAL)" % RunState.curse_remaining
+		c.draw_rect(Rect2(bx - 4, cy + 20, 326, 24), Color(0.14, 0.03, 0.18, 0.88))
+		c.draw_string_outline(font, Vector2(bx + 4, cy + 37), curse_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, outline_dark)
+		c.draw_string(font, Vector2(bx + 4, cy + 37), curse_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.98, 0.42, 0.92))
 
 	# Speedrun timer top-center
 	var mins: int = int(RunState.run_time) / 60
 	var secs: int = int(RunState.run_time) % 60
-	c.draw_string(font, Vector2(280, 18), "%02d:%02d" % [mins, secs], HORIZONTAL_ALIGNMENT_CENTER, 80, 10, Color(0.86, 0.92, 0.88, 0.85))
+	var t_str: String = "%02d:%02d" % [mins, secs]
+	c.draw_string_outline(font, Vector2(560, 34), t_str, HORIZONTAL_ALIGNMENT_CENTER, 160, 18, 4, outline_dark)
+	c.draw_string(font, Vector2(560, 34), t_str, HORIZONTAL_ALIGNMENT_CENTER, 160, 18, Color(0.92, 0.96, 0.92, 0.95))
 
-	# === BOTTOM-LEFT: DEAD CELLS WEAPONS & SKILLS HOTBAR WITH PIXEL-ART ICONS ===
-	var slot_y: float = 310.0
+	# === BOTTOM-LEFT: DEAD CELLS WEAPONS & SKILLS HOTBAR (FULL READABLE NAMES) ===
+	var slot_y: float = 626.0
+	var slot_w: float = 194.0
+	var slot_h: float = 76.0
 	var slots: Array[Dictionary] = [
-		{"key": "J/LMB", "item": RunState.primary_weapon, "cd": 0.0, "max": 1.0},
-		{"key": "K/RMB", "item": RunState.secondary_weapon, "cd": 0.0, "max": 1.0},
+		{"key": "J / LMB", "item": RunState.primary_weapon, "cd": 0.0, "max": 1.0},
+		{"key": "K / RMB", "item": RunState.secondary_weapon, "cd": 0.0, "max": 1.0},
 		{"key": "Q", "item": RunState.skill_1, "cd": _cd1, "max": _max1},
 		{"key": "E", "item": RunState.skill_2, "cd": _cd2, "max": _max2},
 	]
 	for i in range(slots.size()):
 		var sl: Dictionary = slots[i]
 		var it: Dictionary = sl["item"]
-		var x: float = 12.0 + float(i) * 86.0
+		var x: float = 22.0 + float(i) * (slot_w + 12.0)
 		var col: Color = it.get("rarity_color", it.get("color", Color.WHITE))
-		c.draw_rect(Rect2(x, slot_y, 80, 38), Color(0.06, 0.08, 0.08, 0.90))
-		c.draw_rect(Rect2(x, slot_y, 80, 38), col, false, 1.5)
+		c.draw_rect(Rect2(x, slot_y, slot_w, slot_h), Color(0.05, 0.08, 0.09, 0.92))
+		c.draw_rect(Rect2(x, slot_y, slot_w, slot_h), col, false, 2.2)
 
 		var icon_tex: Texture2D = _get_icon(str(it.get("id", "")))
 		if icon_tex:
-			c.draw_texture_rect(icon_tex, Rect2(x + 3, slot_y + 5, 28, 28), false, Color.WHITE)
+			c.draw_texture_rect(icon_tex, Rect2(x + 8, slot_y + 12, 52, 52), false, Color.WHITE)
 
 		if float(sl["cd"]) > 0.0:
 			var frac: float = clampf(float(sl["cd"]) / maxf(0.01, float(sl["max"])), 0.0, 1.0)
-			c.draw_rect(Rect2(x + 1, slot_y + 1 + 36.0 * (1.0 - frac), 78, 36.0 * frac), Color(0.02, 0.02, 0.04, 0.68))
+			c.draw_rect(Rect2(x + 2, slot_y + 2 + (slot_h - 4.0) * (1.0 - frac), slot_w - 4.0, (slot_h - 4.0) * frac), Color(0.02, 0.02, 0.04, 0.72))
 
-		var tx: float = x + 33.0
-		c.draw_string(font, Vector2(tx, slot_y + 11), "[%s]" % sl["key"], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, col)
-		var iname: String = str(it.get("name", "")).substr(0, 8)
-		c.draw_string(font, Vector2(tx, slot_y + 23), iname, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color.WHITE)
+		var tx: float = x + 66.0
+		var k_str: String = "[%s]" % sl["key"]
+		c.draw_string(font, Vector2(tx, slot_y + 20), k_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
+		var iname: String = str(it.get("name", "")).substr(0, 15)
+		c.draw_string(font, Vector2(tx, slot_y + 40), iname, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 		if float(sl["cd"]) > 0.0:
-			c.draw_string(font, Vector2(tx, slot_y + 34), "%.1fs" % float(sl["cd"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.85, 0.35))
+			c.draw_string(font, Vector2(tx, slot_y + 60), "%.1fs" % float(sl["cd"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.85, 0.35))
 		else:
 			var r_str: String = str(it.get("rarity", "Common"))
-			var r_badge: String = "S" if r_str.begins_with("Leg") else ("++" if r_str.begins_with("Rare") else ("+" if r_str.begins_with("Unc") else ""))
-			c.draw_string(font, Vector2(tx, slot_y + 34), "Lv.%d%s" % [int(it.get("tier", 1)), r_badge], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, col)
+			var r_badge: String = " S" if r_str.begins_with("Leg") else (" ++" if r_str.begins_with("Rare") else (" +" if r_str.begins_with("Unc") else ""))
+			c.draw_string(font, Vector2(tx, slot_y + 60), "Lv.%d%s" % [int(it.get("tier", 1)), r_badge], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
 
-	# Controls hint bottom-right
-	c.draw_string(font, Vector2(362, 348), "WASD:Move  Space:Jump/2x  S+Space:Slam  Shift:Roll  F:Use  M:Map", HORIZONTAL_ALIGNMENT_RIGHT, 270, 7, Color(0.76, 0.84, 0.78, 0.8))
+	# Controls hint bottom-right inside dark pill
+	var hint_str: String = "WASD:Move  Space:Jump/2x  S+Space:Slam  Shift:Roll  F:Use  M:Map"
+	c.draw_rect(Rect2(852, 676, 412, 26), Color(0.04, 0.06, 0.07, 0.82))
+	c.draw_string(font, Vector2(858, 694), hint_str, HORIZONTAL_ALIGNMENT_RIGHT, 400, 12, Color(0.84, 0.92, 0.86, 0.95))
 
-	# === BOSS HEALTH BAR ===
+	# === BOSS / MID-BOSS HEALTH BAR ===
 	if _boss_max > 0 and _boss_hp > 0:
-		var bbar_w: float = 280.0
-		var bbar_x: float = (640.0 - bbar_w) * 0.5
-		var bbar_y: float = 282.0
-		c.draw_rect(Rect2(bbar_x - 2, bbar_y - 2, bbar_w + 4, 14), Color(0.06, 0.04, 0.08, 0.92))
+		var bbar_w: float = 540.0
+		var bbar_x: float = (1280.0 - bbar_w) * 0.5
+		var bbar_y: float = 576.0
+		c.draw_rect(Rect2(bbar_x - 3, bbar_y - 3, bbar_w + 6, 24), Color(0.05, 0.03, 0.07, 0.94))
 		var bfrac: float = clampf(float(_boss_hp) / float(_boss_max), 0.0, 1.0)
-		c.draw_rect(Rect2(bbar_x, bbar_y, bbar_w * bfrac, 10), Color(0.92, 0.24, 0.56))
-		c.draw_string(font, Vector2(bbar_x, bbar_y - 4), _boss_name, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 10, Color(1.0, 0.84, 0.34))
+		c.draw_rect(Rect2(bbar_x, bbar_y, bbar_w * bfrac, 18), Color(0.92, 0.24, 0.56))
+		c.draw_rect(Rect2(bbar_x, bbar_y, bbar_w, 18), Color(1.0, 0.84, 0.34, 0.85), false, 2.0)
+		c.draw_string_outline(font, Vector2(bbar_x, bbar_y - 8), _boss_name, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 18, 4, outline_dark)
+		c.draw_string(font, Vector2(bbar_x, bbar_y - 8), _boss_name, HORIZONTAL_ALIGNMENT_CENTER, bbar_w, 18, Color(1.0, 0.88, 0.36))
 
 	# === TOP-RIGHT: LIVE DEAD CELLS MINIMAP ===
 	_draw_minimap(c, font)
@@ -474,26 +502,26 @@ func _draw_minimap(c: Control, font: Font) -> void:
 		return
 	var rooms: Dictionary = world_ref.level_data["rooms"]
 	var min_r: Vector2i = world_ref.level_data["min_room"]
-	var cell_w: float = 22.0 if _map_expanded else 13.0
-	var cell_h: float = 14.0 if _map_expanded else 8.0
-	var map_w: float = 210.0 if _map_expanded else 112.0
-	var map_h: float = 128.0 if _map_expanded else 68.0
-	var ox: float = 640.0 - map_w - 10.0
-	var oy: float = 10.0
+	var cell_w: float = 44.0 if _map_expanded else 26.0
+	var cell_h: float = 28.0 if _map_expanded else 16.0
+	var map_w: float = 420.0 if _map_expanded else 224.0
+	var map_h: float = 256.0 if _map_expanded else 136.0
+	var ox: float = 1280.0 - map_w - 18.0
+	var oy: float = 18.0
 
-	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.04, 0.06, 0.06, 0.82))
-	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.38, 0.86, 0.54, 0.75), false, 1.2)
+	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.04, 0.06, 0.06, 0.86))
+	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.38, 0.86, 0.54, 0.85), false, 2.0)
 
 	for pos in rooms.keys():
 		var rnode: Dictionary = rooms[pos]
 		var discovered: bool = bool(rnode.get("discovered", false))
 		var rtype: String = str(rnode["type"])
-		var rx: float = ox + 12.0 + float(pos.x - min_r.x) * (cell_w + 3.0)
-		var ry: float = oy + 14.0 + float(pos.y - min_r.y) * (cell_h + 3.0)
-		if rx + cell_w > ox + map_w - 4.0 or ry + cell_h > oy + map_h - 4.0:
+		var rx: float = ox + 20.0 + float(pos.x - min_r.x) * (cell_w + 5.0)
+		var ry: float = oy + 22.0 + float(pos.y - min_r.y) * (cell_h + 5.0)
+		if rx + cell_w > ox + map_w - 8.0 or ry + cell_h > oy + map_h - 24.0:
 			continue
 
-		var col: Color = Color(0.24, 0.44, 0.34, 0.85) if discovered else Color(0.14, 0.18, 0.18, 0.45)
+		var col: Color = Color(0.24, 0.44, 0.34, 0.88) if discovered else Color(0.14, 0.18, 0.18, 0.48)
 		if discovered:
 			match rtype:
 				"start":
@@ -516,6 +544,6 @@ func _draw_minimap(c: Control, font: Font) -> void:
 		if world_ref.player and is_instance_valid(world_ref.player):
 			var wr: Rect2 = rnode["world_rect"]
 			if wr.has_point(world_ref.player.global_position):
-				c.draw_circle(Vector2(rx + cell_w * 0.5, ry + cell_h * 0.5), 2.5, Color.WHITE)
+				c.draw_circle(Vector2(rx + cell_w * 0.5, ry + cell_h * 0.5), 4.5, Color.WHITE)
 
-	c.draw_string(font, Vector2(ox + 6, oy + map_h - 4), "[M] Biome Map", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.75, 0.92, 0.80))
+	c.draw_string(font, Vector2(ox + 10, oy + map_h - 8), "[M] Biome Map", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.80, 0.96, 0.86))
