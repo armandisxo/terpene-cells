@@ -155,7 +155,7 @@ func _toggle_pause() -> void:
 func _refresh_bc_badge() -> void:
 	if _bc_badge_lbl:
 		var bc_cfg: Dictionary = RunState.get_bc_config()
-		_bc_badge_lbl.text = "  DIFFICULTY: %s  (Unlocked: %d/3 BC)  " % [str(bc_cfg.get("name", "0 BC")), RunState.boss_cells_unlocked]
+		_bc_badge_lbl.text = "  %s (%d/3 Unlocked)  " % [str(bc_cfg.get("name", "0 BC")), RunState.boss_cells_unlocked]
 
 
 func _show_title_screen() -> void:
@@ -343,37 +343,39 @@ func _build_menus() -> void:
 	bg_tex.texture = ResourceLoader.load("res://assets/ui/title_backdrop.png") as Texture2D
 	_title_panel.add_child(bg_tex)
 
-	# Top-Left Glowing TERPENE CELLS Logo + WORLD HARVEST Banner
+	# Top-Left Glowing TERPENE CELLS Logo + Sleek WORLD HARVEST Banner
 	var logo_box: VBoxContainer = VBoxContainer.new()
-	logo_box.position = Vector2(48, 34)
-	logo_box.add_theme_constant_override("separation", 6)
+	logo_box.position = Vector2(48, 36)
+	logo_box.add_theme_constant_override("separation", 8)
 	_title_panel.add_child(logo_box)
 
 	var logo_lbl: Label = Label.new()
 	logo_lbl.text = "TERPENE  CELLS"
-	logo_lbl.add_theme_font_size_override("font_size", 54)
+	logo_lbl.add_theme_font_size_override("font_size", 50)
 	logo_lbl.add_theme_color_override("font_color", Color(0.95, 0.99, 1.0))
 	logo_lbl.add_theme_color_override("font_outline_color", Color(0.14, 0.85, 0.72))
-	logo_lbl.add_theme_constant_override("outline_size", 8)
+	logo_lbl.add_theme_constant_override("outline_size", 7)
 	logo_box.add_child(logo_lbl)
 
 	var banner_panel: PanelContainer = PanelContainer.new()
+	banner_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var bsb: StyleBoxFlat = StyleBoxFlat.new()
 	bsb.bg_color = Color(0.05, 0.07, 0.14, 0.92)
 	bsb.border_color = Color(0.32, 0.96, 0.56, 0.88)
-	bsb.border_width_top = 3
-	bsb.border_width_bottom = 3
-	bsb.set_content_margin_all(8)
+	bsb.border_width_top = 2
+	bsb.border_width_bottom = 2
+	bsb.set_content_margin_all(6)
 	banner_panel.add_theme_stylebox_override("panel", bsb)
 	logo_box.add_child(banner_panel)
 
 	var banner_lbl: Label = Label.new()
-	banner_lbl.text = "  WORLD HARVEST  v2.0  [DEAD CELLS ED.]  "
-	banner_lbl.add_theme_font_size_override("font_size", 18)
+	banner_lbl.text = "  WORLD HARVEST  ·  v2.1  "
+	banner_lbl.add_theme_font_size_override("font_size", 16)
 	banner_lbl.add_theme_color_override("font_color", Color(0.72, 1.0, 0.80))
 	banner_panel.add_child(banner_lbl)
 
 	var bc_panel: PanelContainer = PanelContainer.new()
+	bc_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var bcsb: StyleBoxFlat = StyleBoxFlat.new()
 	bcsb.bg_color = Color(0.11, 0.05, 0.14, 0.88)
 	bcsb.border_color = Color(0.96, 0.44, 0.90, 0.85)
@@ -384,25 +386,25 @@ func _build_menus() -> void:
 	logo_box.add_child(bc_panel)
 
 	_bc_badge_lbl = Label.new()
-	_bc_badge_lbl.text = "  DIFFICULTY: 0 BC — Sprout  (Unlocked: 0/3 BC)  "
-	_bc_badge_lbl.add_theme_font_size_override("font_size", 14)
+	_bc_badge_lbl.text = "  0 BC · Sprout (0/3 Unlocked)  "
+	_bc_badge_lbl.add_theme_font_size_override("font_size", 13)
 	_bc_badge_lbl.add_theme_color_override("font_color", Color(0.98, 0.72, 0.98))
 	bc_panel.add_child(_bc_badge_lbl)
 
-	# Left Vertical Dead Cells Menu Stack
+	# Left Vertical Dead Cells Menu Stack (Generous spacing below header & above tip)
 	var menu_vbox: VBoxContainer = VBoxContainer.new()
-	menu_vbox.position = Vector2(52, 286)
-	menu_vbox.size = Vector2(340, 320)
+	menu_vbox.position = Vector2(48, 280)
+	menu_vbox.size = Vector2(300, 310)
 	menu_vbox.add_theme_constant_override("separation", 6)
 	_title_panel.add_child(menu_vbox)
 
-	var labels: Array = ["Play", "Options", "Save: Slot 1", "Patch notes", "Global Biomes", "Quit game"]
+	var labels: Array = ["Play", "Options & Assist", "Save: Slot 1", "Patch notes", "Global Biomes", "Quit game"]
 	_menu_buttons.clear()
 	for i in range(labels.size()):
 		var b: Button = Button.new()
 		b.text = str(labels[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size", 24)
+		b.add_theme_font_size_override("font_size", 22)
 		b.add_theme_color_override("font_color", Color(0.97, 0.86, 0.24) if i == 4 else Color(0.96, 0.98, 1.0))
 		b.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
 		b.add_theme_constant_override("outline_size", 4)
@@ -412,10 +414,13 @@ func _build_menus() -> void:
 		menu_vbox.add_child(b)
 		_menu_buttons.append(b)
 
-	# Top-Right Dead Cells Promo Card (HD 640x360 source)
+	# Top-Right Dead Cells Promo Card (Right-anchored so it NEVER cuts off!)
 	var promo: PanelContainer = PanelContainer.new()
-	promo.position = Vector2(896, 24)
-	promo.size = Vector2(356, 288)
+	promo.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	promo.offset_left = -336
+	promo.offset_right = -36
+	promo.offset_top = 34
+	promo.offset_bottom = 294
 	var psb: StyleBoxFlat = StyleBoxFlat.new()
 	psb.bg_color = Color(0.05, 0.10, 0.20, 0.92)
 	psb.border_color = Color(0.45, 0.78, 0.96, 0.42)
@@ -430,30 +435,35 @@ func _build_menus() -> void:
 	promo.add_child(pvbox)
 
 	var phdr: Label = Label.new()
-	phdr.text = "v2.0 Dead Cells Edition is live!"
+	phdr.text = "World Harvest v2.1 is live!"
 	phdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	phdr.add_theme_font_size_override("font_size", 17)
+	phdr.add_theme_font_size_override("font_size", 16)
 	pvbox.add_child(phdr)
 
 	var pimg: TextureRect = TextureRect.new()
-	pimg.custom_minimum_size = Vector2(332, 184)
+	pimg.custom_minimum_size = Vector2(280, 158)
 	pimg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pimg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	pimg.texture = ResourceLoader.load("res://assets/ui/title_promo_card.png") as Texture2D
 	pvbox.add_child(pimg)
 
 	var pcap: Label = Label.new()
-	pcap.text = "12 Mutations, Backpack, Elites, Minor Forge & 0-3 Boss Cells!"
+	pcap.text = "12 Mutations · Backpack · Minor Forge · Elites & 0–3 BC"
+	pcap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pcap.autowrap_mode = TextServer.AUTOWRAP_WORD
-	pcap.add_theme_font_size_override("font_size", 13)
+	pcap.add_theme_font_size_override("font_size", 12)
 	pcap.add_theme_color_override("font_color", Color(0.86, 0.92, 0.98))
 	pvbox.add_child(pcap)
 
-	# Bottom-Left Classic Crimson-Ember Tip
+	# Bottom-Left Classic Crimson-Ember Tip (Anchored cleanly at bottom, never overflows!)
 	var tip_lbl: Label = Label.new()
-	tip_lbl.position = Vector2(52, 666)
-	tip_lbl.text = "We recommend playing Terpene Cells with keyboard + mouse or gamepad (Press [B] Backpack, [G] Recycle!)"
-	tip_lbl.add_theme_font_size_override("font_size", 16)
+	tip_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	tip_lbl.offset_left = 48
+	tip_lbl.offset_right = -48
+	tip_lbl.offset_top = -42
+	tip_lbl.offset_bottom = -14
+	tip_lbl.text = "Best played with keyboard + mouse or gamepad — [B] Backpack · [G] Recycle · [M] Biome Map"
+	tip_lbl.add_theme_font_size_override("font_size", 15)
 	tip_lbl.add_theme_color_override("font_color", Color(0.95, 0.24, 0.20))
 	tip_lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
 	tip_lbl.add_theme_constant_override("outline_size", 4)

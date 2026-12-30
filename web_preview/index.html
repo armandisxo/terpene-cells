@@ -26,6 +26,7 @@
       max-width: 1280px;
       aspect-ratio: 16 / 9;
       margin-inline: auto;
+      container-type: inline-size;
     }
     .topbar {
       max-width: 1280px;
@@ -72,6 +73,54 @@
       background: rgba(82, 240, 148, 0.42);
       border-color: #ffe266;
       transform: scale(0.94);
+    }
+    /* Proportional Start Menu scaling so nothing crowds or clips at any window size */
+    .title-shell {
+      padding: 2.8cqw 3.4cqw 2.4cqw 3.8cqw;
+    }
+    .title-logo-word {
+      font-size: clamp(1.35rem, 4.2cqw, 3.4rem);
+      line-height: 1;
+    }
+    .title-flame-svg {
+      width: clamp(1.4rem, 3.3cqw, 2.75rem);
+      height: clamp(1.7rem, 3.9cqw, 3.25rem);
+    }
+    .title-sub-pill {
+      margin-top: 0.7cqw;
+      padding: 0.36cqw 1.15cqw;
+      font-size: clamp(0.60rem, 1.05cqw, 0.86rem);
+      letter-spacing: 0.16em;
+    }
+    .title-bc-btn {
+      margin-top: 0.65cqw;
+      padding: 0.32cqw 0.9cqw;
+      font-size: clamp(0.60rem, 0.98cqw, 0.82rem);
+    }
+    .title-nav {
+      width: clamp(168px, 24cqw, 276px);
+      gap: 0.28cqw;
+    }
+    .title-nav .dc-menu-btn {
+      padding: 0.36cqw 1.0cqw;
+      font-size: clamp(0.78rem, 1.5cqw, 1.22rem);
+      line-height: 1.25;
+    }
+    .title-promo {
+      width: clamp(175px, 23cqw, 286px);
+    }
+    .title-promo-hdr {
+      padding: 0.55cqw 0.8cqw;
+      font-size: clamp(0.66rem, 1.12cqw, 0.92rem);
+    }
+    .title-promo-cap {
+      padding: 0.55cqw 0.85cqw;
+      font-size: clamp(0.56rem, 0.88cqw, 0.75rem);
+      line-height: 1.35;
+    }
+    .title-tip-text {
+      font-size: clamp(0.62rem, 1.05cqw, 0.88rem);
+      padding: 0.3cqw 0.85cqw;
     }
   </style>
 </head>
@@ -134,77 +183,84 @@
         </div>
       </div>
 
-      <!-- Dead Cells-Style Title / Start HUD Overlay -->
+      <!-- Dead Cells-Style Title / Start HUD Overlay (Clean, Balanced & Responsive) -->
       <div id="titleOverlay" class="absolute inset-0 z-20 overflow-hidden bg-[#1a1020]">
         <!-- HD 1280x720 Sunset Conservatory Island Citadel Backdrop -->
         <img id="titleBgImg" alt="Terpene Cells Sunset Citadel" class="absolute inset-0 w-full h-full object-cover hd-img" style="image-rendering: auto;" />
         <!-- Animated drifting sunset embers & water shimmer (HD 1280x720) -->
         <canvas id="titleFx" width="1280" height="720" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-        <!-- Subtle left vignette for crisp text readability -->
-        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(12,6,20,0.66) 0%, rgba(12,6,20,0.22) 48%, rgba(12,6,20,0.10) 100%);"></div>
+        <!-- Subtle left-side scrim for crisp typography while leaving sunset citadel open -->
+        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(10,6,18,0.72) 0%, rgba(10,6,18,0.34) 40%, rgba(10,6,18,0.08) 72%, rgba(10,6,18,0.28) 100%);"></div>
 
-        <!-- TOP-LEFT: Iconic Glowing TERPENE [Leaf-Flame] CELLS Logo + WORLD HARVEST v2.0 Banner -->
-        <div class="absolute top-[6%] left-[4%] z-10 flex flex-col items-start pointer-events-none">
-          <div class="flex items-center gap-2 sm:gap-2.5">
-            <span class="dc-logo-text text-4xl sm:text-5xl lg:text-6xl leading-none font-black">TERPENE</span>
-            <!-- Glowing Purple-Lime Cannabis Flame Emblem (Beheaded homage) -->
-            <svg viewBox="0 0 48 56" class="w-8 h-10 sm:w-11 sm:h-13 lg:w-13 lg:h-16 dc-flame-anim shrink-0">
-              <defs>
-                <linearGradient id="tcFlame" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#c47aff"/>
-                  <stop offset="55%" stop-color="#62f58c"/>
-                  <stop offset="100%" stop-color="#e8fff4"/>
-                </linearGradient>
-              </defs>
-              <path d="M24 2 C28 14 31 24 28 34 C34 25 39 18 44 14 C39 26 35 34 29 40 C36 37 42 35 46 36 C38 43 32 46 26 48 C25 51 24 54 24 54 C24 54 23 51 22 48 C16 46 10 43 2 36 C6 35 12 37 19 40 C13 34 9 26 4 14 C9 18 14 25 20 34 C17 24 20 14 24 2 Z" fill="url(#tcFlame)" stroke="#0c2620" stroke-width="2" stroke-linejoin="round"/>
-              <circle cx="24" cy="36" r="5" fill="#fff6a8"/>
-            </svg>
-            <span class="dc-logo-text text-4xl sm:text-5xl lg:text-6xl leading-none font-black">CELLS</span>
-          </div>
+        <!-- Clean Flexbox Shell: Never overflows or overlaps at any screen size -->
+        <div class="title-shell relative z-10 w-full h-full flex flex-col justify-between box-border">
+          <!-- Upper Main Row: Left (Logo + Spaced Menu) & Right (Compact Promo Card) -->
+          <div class="flex-1 min-h-0 flex items-stretch justify-between gap-4">
+            <!-- LEFT COLUMN -->
+            <div class="flex flex-col justify-between min-w-0 max-w-[62%]">
+              <!-- Top-Left Brand Header -->
+              <div class="flex flex-col items-start">
+                <div class="flex items-center gap-2">
+                  <span class="dc-logo-text title-logo-word font-black">TERPENE</span>
+                  <svg viewBox="0 0 48 56" class="title-flame-svg dc-flame-anim shrink-0">
+                    <defs>
+                      <linearGradient id="tcFlame" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#c47aff"/>
+                        <stop offset="55%" stop-color="#62f58c"/>
+                        <stop offset="100%" stop-color="#e8fff4"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M24 2 C28 14 31 24 28 34 C34 25 39 18 44 14 C39 26 35 34 29 40 C36 37 42 35 46 36 C38 43 32 46 26 48 C25 51 24 54 24 54 C24 54 23 51 22 48 C16 46 10 43 2 36 C6 35 12 37 19 40 C13 34 9 26 4 14 C9 18 14 25 20 34 C17 24 20 14 24 2 Z" fill="url(#tcFlame)" stroke="#0c2620" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="24" cy="36" r="5" fill="#fff6a8"/>
+                  </svg>
+                  <span class="dc-logo-text title-logo-word font-black">CELLS</span>
+                </div>
 
-          <!-- WORLD HARVEST v2.0 Dark Battlement & Emerald-Flame Subtitle Banner -->
-          <div class="relative mt-2 px-4 sm:px-6 py-1.5 sm:py-2 bg-[#0b1020]/94 border-y-2 border-emerald-400/85 shadow-[0_0_20px_rgba(72,245,148,0.45)] flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_8px_#c084fc]"></span>
-            <span class="font-bold tracking-[0.16em] text-xs sm:text-sm md:text-base text-emerald-200 uppercase" style="text-shadow: 0 0 8px rgba(82,255,155,0.75);">WORLD HARVEST v2.0 — DEAD CELLS EDITION</span>
-          </div>
-          <!-- Clickable Boss Stem Cell Difficulty Selector right below banner -->
-          <button id="titleBcBtn" type="button" class="pointer-events-auto mt-2 px-3 py-1 rounded bg-[#150c24]/92 border border-purple-400/80 hover:border-amber-300 text-xs sm:text-sm font-bold text-purple-200 shadow-md transition">
-            Boss Stem Cells: 0 BC — Normal Harvest (Click to Cycle)
-          </button>
-        </div>
+                <!-- Sleek Subtitle Banner -->
+                <div class="title-sub-pill bg-[#0b1020]/90 border-y-2 border-emerald-400/85 shadow-[0_0_18px_rgba(72,245,148,0.38)] inline-flex items-center gap-2 font-bold text-emerald-200 uppercase whitespace-nowrap" style="text-shadow: 0 0 8px rgba(82,255,155,0.72);">
+                  <span class="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#c084fc] shrink-0"></span>
+                  <span>WORLD HARVEST · v2.1</span>
+                </div>
 
-        <!-- LEFT: Authentic Dead Cells Vertical Menu Stack with Cyan Fade Highlight -->
-        <nav id="dcMenu" class="absolute left-[4.2%] top-[41%] z-10 flex flex-col items-start w-[240px] sm:w-[300px] space-y-1">
-          <button data-idx="0" data-action="play" class="dc-menu-btn active w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-semibold text-white rounded-l-sm">Play</button>
-          <button data-idx="1" data-action="options" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-100 rounded-l-sm">Options &amp; Assist Mode</button>
-          <button data-idx="2" data-action="save" id="menuSaveBtn" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-100 rounded-l-sm">Save: Slot 1</button>
-          <button data-idx="3" data-action="patch" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-100 rounded-l-sm">Patch notes (v2.0)</button>
-          <button data-idx="4" data-action="biomes" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-semibold text-[#f7dc3c] rounded-l-sm">Global Biomes</button>
-          <button data-idx="5" data-action="quit" class="dc-menu-btn w-full text-left px-3.5 py-1 sm:py-1.5 text-base sm:text-lg lg:text-xl font-medium text-slate-200 rounded-l-sm">Quit game</button>
-        </nav>
+                <!-- Compact Boss Stem Cell Selector Chip -->
+                <button id="titleBcBtn" type="button" class="title-bc-btn inline-flex items-center gap-1.5 rounded bg-[#140b22]/90 border border-purple-400/80 hover:border-amber-300 font-bold text-purple-200 shadow-md transition whitespace-nowrap">
+                  0 BC · Normal Harvest ▸
+                </button>
+              </div>
 
-        <!-- TOP-RIGHT: Authentic Dead Cells Feature / DLC Promo Card -->
-        <div id="promoCard" class="hidden sm:flex flex-col absolute top-[4%] right-[2.8%] z-10 w-[260px] md:w-[320px] rounded-md bg-[#0a162a]/94 border border-sky-300/35 shadow-2xl overflow-hidden cursor-pointer hover:border-emerald-300/80 transition">
-          <div class="px-3 py-2 text-center text-sm md:text-base font-semibold text-white leading-tight">
-            v2.0 Dead Cells Edition is live!
-          </div>
-          <div class="relative w-full aspect-[16/9] bg-black overflow-hidden">
-            <img id="titlePromoImg" alt="Purple Haze Cultivator vs Blight Exterminator" class="w-full h-full object-cover hd-img" style="image-rendering: auto;" />
-            <div class="absolute bottom-1.5 right-2 text-right pointer-events-none">
-              <div class="dc-logo-text text-sm leading-none font-black">TERPENE CELLS</div>
-              <div class="text-[10px] font-bold tracking-widest text-emerald-300" style="text-shadow:0 1px 4px #000;">WORLD HARVEST v2.0</div>
+              <!-- Middle-Left Authentic Dead Cells Vertical Menu (Generous Breathing Room) -->
+              <nav id="dcMenu" class="title-nav my-auto flex flex-col items-start">
+                <button data-idx="0" data-action="play" class="dc-menu-btn active w-full text-left font-semibold text-white rounded-l-sm">Play</button>
+                <button data-idx="1" data-action="options" class="dc-menu-btn w-full text-left font-medium text-slate-100 rounded-l-sm">Options &amp; Assist</button>
+                <button data-idx="2" data-action="save" id="menuSaveBtn" class="dc-menu-btn w-full text-left font-medium text-slate-100 rounded-l-sm">Save: Slot 1</button>
+                <button data-idx="3" data-action="patch" class="dc-menu-btn w-full text-left font-medium text-slate-100 rounded-l-sm">Patch notes</button>
+                <button data-idx="4" data-action="biomes" class="dc-menu-btn w-full text-left font-semibold text-[#f7dc3c] rounded-l-sm">Global Biomes</button>
+                <button data-idx="5" data-action="quit" class="dc-menu-btn w-full text-left font-medium text-slate-200 rounded-l-sm">Quit game</button>
+              </nav>
+            </div>
+
+            <!-- RIGHT COLUMN: Sleek Framed Feature Card (Always Inside Safe Margin) -->
+            <div class="hidden sm:flex flex-col items-end justify-start shrink-0">
+              <div id="promoCard" class="title-promo flex flex-col rounded-md bg-[#0a162a]/92 border border-sky-300/35 shadow-2xl overflow-hidden cursor-pointer hover:border-emerald-300/80 transition">
+                <div class="title-promo-hdr text-center font-semibold text-white leading-tight truncate">
+                  World Harvest v2.1 is live!
+                </div>
+                <div class="relative w-full aspect-[16/9] bg-black overflow-hidden">
+                  <img id="titlePromoImg" alt="Purple Haze Cultivator vs Blight Exterminator" class="w-full h-full object-cover hd-img" style="image-rendering: auto;" />
+                </div>
+                <div class="title-promo-cap text-slate-200/95 text-center">
+                  12 Mutations · Backpack · Minor Forge · Elites &amp; 0–3 BC
+                </div>
+              </div>
             </div>
           </div>
-          <div class="px-3 py-2 text-xs md:text-sm text-slate-100/95 leading-snug">
-            12 Mutations, Backpack &amp; Recycle, 18 Elemental Affixes, Minor Forge, Timed/Streak Doors, Elites, 0–3 BC Malaise &amp; Assist Mode!
-          </div>
-        </div>
 
-        <!-- BOTTOM-LEFT: Classic Dead Cells Red-Ember Tip Text -->
-        <div class="absolute bottom-[4%] left-[4.2%] right-[4%] z-10 pointer-events-none">
-          <span class="dc-tip-red inline-block px-3 py-1 rounded bg-black/45 text-sm sm:text-base font-bold">
-            v2.0: Press [B] to swap Backpack, [G] to Recycle gear for Gold, and visit the Terpene Alchemist &amp; Resin Reforger in the Greenhouse!
-          </span>
+          <!-- BOTTOM ROW: Clean Single-Line Red-Ember Tip (Never Crowds Menu) -->
+          <div class="pt-1.5 flex items-center justify-start pointer-events-none">
+            <span class="dc-tip-red title-tip-text inline-block rounded bg-black/50 font-bold truncate max-w-full">
+              Best played with keyboard + mouse or gamepad — [B] Backpack · [G] Recycle · [M] Biome Map
+            </span>
+          </div>
         </div>
       </div>
 
@@ -6808,7 +6864,7 @@ function updateTitleBcButton() {
   const btn = document.getElementById('titleBcBtn');
   if (!btn) return;
   const cfg = Run.getBcConfig();
-  btn.textContent = `Boss Stem Cells: ${cfg.name} (Click to Cycle 0–3 BC)`;
+  btn.textContent = `${cfg.name}  ▸`;
   btn.style.borderColor = cfg.color;
   btn.style.color = cfg.color;
 }
