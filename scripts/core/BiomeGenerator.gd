@@ -106,6 +106,224 @@ const SPECIAL_TEMPLATE: Array = [
 	"########################",
 ]
 
+# Dedicated Dead Cells-style architectural room templates (all 24x14):
+# Narrow stone hallways, vertical drop shafts, cozy chest pockets, and secret item alcoves.
+const HALLWAY_TEMPLATES: Array = [
+	# Hallway 0: Long vaulted stone corridor
+	[
+		"########################",
+		"########################",
+		"########################",
+		"########################",
+		"########################",
+		"###..................###",
+		"##..L..............L..##",
+		"#......----------......#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"########################",
+		"########################",
+	],
+	# Hallway 1: Stepped gallery corridor with raised central bay
+	[
+		"########################",
+		"########################",
+		"########################",
+		"######............######",
+		"######............######",
+		"######..L......L..######",
+		"#####....------....#####",
+		"#......................#",
+		"#..----..........----..#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"########################",
+		"########################",
+	],
+	# Hallway 2: Dual-lane hall with narrow underpass tunnel
+	[
+		"########################",
+		"########################",
+		"########################",
+		"########################",
+		"#...L..............L...#",
+		"#......................#",
+		"#......................#",
+		"#..####---####---####..#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"########################",
+		"########################",
+	],
+]
+
+const SHAFT_TEMPLATES: Array = [
+	# Shaft 0: Twin-ledge vertical stone stairwell
+	[
+		"########################",
+		"#####..............#####",
+		"#####..L........L..#####",
+		"#####....------....#####",
+		"#####..............#####",
+		"#####.----....----.#####",
+		"#####..............#####",
+		"#####....------....#####",
+		"#####..............#####",
+		"#####.----....----.#####",
+		"#####..............#####",
+		"#####..............#####",
+		"########################",
+		"########################",
+	],
+	# Shaft 1: Offset alcove stone chimney
+	[
+		"########################",
+		"######............######",
+		"######.L........L.######",
+		"######..-----.....######",
+		"######............######",
+		"######.....-----..######",
+		"####..............######",
+		"####.----.........######",
+		"######.....-----..######",
+		"######............######",
+		"######..------....######",
+		"######............######",
+		"########################",
+		"########################",
+	],
+]
+
+const CHEST_ALCOVE_TEMPLATES: Array = [
+	# Chest Alcove 0: Compact vaulted treasure pocket
+	[
+		"########################",
+		"########################",
+		"########################",
+		"########################",
+		"########################",
+		"#######..........#######",
+		"######.L........L.######",
+		"#####..............#####",
+		"#####....------....#####",
+		"#####..............#####",
+		"#####..............#####",
+		"#####..............#####",
+		"########################",
+		"########################",
+	],
+	# Chest Alcove 1: Sunken crypt chest chamber
+	[
+		"########################",
+		"########################",
+		"########################",
+		"########################",
+		"########........########",
+		"######.L........L.######",
+		"######............######",
+		"#####...--------...#####",
+		"#####..............#####",
+		"#####..............#####",
+		"#####..............#####",
+		"#####..............#####",
+		"########################",
+		"########################",
+	],
+]
+
+const SECRET_ALCOVE_TEMPLATES: Array = [
+	# Secret Alcove 0: Tucked mountain secret stash
+	[
+		"########################",
+		"########################",
+		"########################",
+		"########################",
+		"########################",
+		"########........########",
+		"#######.L......L.#######",
+		"######............######",
+		"######...------...######",
+		"######............######",
+		"######............######",
+		"######............######",
+		"########################",
+		"########################",
+	],
+	# Secret Alcove 1: Twin-shelf hidden cubby
+	[
+		"########################",
+		"########################",
+		"########################",
+		"#######..........#######",
+		"#######.L......L.#######",
+		"#######..------..#######",
+		"#######..........#######",
+		"#######..........#######",
+		"#####....------....#####",
+		"#####..............#####",
+		"#####..............#####",
+		"#####..............#####",
+		"########################",
+		"########################",
+	],
+]
+
+const START_TEMPLATE: Array = [
+	"########################",
+	"########################",
+	"########################",
+	"####................####",
+	"###..L............L..###",
+	"##....................##",
+	"##......--------......##",
+	"#......................#",
+	"#......................#",
+	"#......................#",
+	"#......................#",
+	"#......................#",
+	"########################",
+	"########################",
+]
+
+const SHOP_TEMPLATE: Array = [
+	"########################",
+	"########################",
+	"########################",
+	"########################",
+	"####................####",
+	"###..L............L..###",
+	"###....----------....###",
+	"##....................##",
+	"##....................##",
+	"#......................#",
+	"#......................#",
+	"#......................#",
+	"########################",
+	"########################",
+]
+
+const EXIT_TEMPLATE: Array = [
+	"########################",
+	"########################",
+	"########################",
+	"#####..............#####",
+	"####..L..........L..####",
+	"###..................###",
+	"###....----------....###",
+	"##....................##",
+	"#......................#",
+	"#......................#",
+	"#......................#",
+	"#......................#",
+	"########################",
+	"########################",
+]
+
 const BOSS_TEMPLATE: Array = [
 	"########################",
 	"#......................#",
@@ -124,6 +342,83 @@ const BOSS_TEMPLATE: Array = [
 ]
 
 
+static func _build_biome1_graph(rng: RandomNumberGenerator) -> Dictionary:
+	## Dead Cells Prisoners' Quarters-style grand multi-wing concept graph for Biome 1:
+	## 18 interconnected rooms with long hallways, vertical drop shafts, looping hubs,
+	## dedicated chest pockets, and hidden secret item alcoves.
+	var rooms: Dictionary = {}
+	var order: Array[Vector2i] = []
+	var variant: int = rng.randi() % 3
+	var yflip: int = -1 if rng.randf() < 0.35 else 1
+
+	var add_room := func(gx: int, gy: int, rtype: String) -> void:
+		var p: Vector2i = Vector2i(gx, gy * yflip)
+		if not rooms.has(p):
+			rooms[p] = _make_room_node(p, rtype)
+			order.append(p)
+
+	# West Entry Wing + Central Multi-Tiered Spine (left -> right)
+	add_room.call(0, 0, "start")
+	add_room.call(1, 0, "hallway")
+	add_room.call(2, 0, "shaft")
+	add_room.call(3, 0, "combat")
+	add_room.call(4, 0, "hallway")
+	add_room.call(5, 0, "combat")
+	add_room.call(6, 0, "hallway" if variant == 0 else "shop")
+	add_room.call(7, 0, "exit")
+
+	# Lower Chest Pocket tucked right below the West Entry Hallway (like Dead Cells!)
+	add_room.call(1, 1, "chest_alcove")
+
+	# Upper Shrine Gallery Wing (loops above central spine)
+	if variant == 0:
+		add_room.call(2, -1, "hallway")
+		add_room.call(3, -1, "combat")
+		add_room.call(4, -1, "hallway")
+		add_room.call(2, -2, "scroll_shrine")
+		add_room.call(4, -2, "secret_alcove")
+		add_room.call(5, -1, "shop")
+	elif variant == 1:
+		add_room.call(2, -1, "combat")
+		add_room.call(3, -1, "hallway")
+		add_room.call(4, -1, "shaft")
+		add_room.call(3, -2, "scroll_shrine")
+		add_room.call(5, -1, "secret_alcove")
+		add_room.call(6, -1, "chest_alcove")
+	else:
+		add_room.call(1, -1, "scroll_shrine")
+		add_room.call(2, -1, "hallway")
+		add_room.call(3, -1, "combat")
+		add_room.call(4, -1, "hallway")
+		add_room.call(5, -1, "secret_alcove")
+		add_room.call(3, -2, "chest_alcove")
+
+	# Lower Undercroft Catacomb Wing (loops below central spine + chest & LDtk secret vault!)
+	if variant == 0:
+		add_room.call(2, 1, "combat")
+		add_room.call(3, 1, "hallway")
+		add_room.call(4, 1, "shaft")
+		add_room.call(3, 2, "treasure")
+		add_room.call(4, 2, "ldtk_secret")
+		add_room.call(6, 1, "chest_alcove")
+	elif variant == 1:
+		add_room.call(2, 1, "hallway")
+		add_room.call(3, 1, "combat")
+		add_room.call(4, 1, "hallway")
+		add_room.call(5, 1, "shaft")
+		add_room.call(2, 2, "treasure")
+		add_room.call(4, 2, "ldtk_secret")
+	else:
+		add_room.call(2, 1, "combat")
+		add_room.call(3, 1, "shaft")
+		add_room.call(4, 1, "hallway")
+		add_room.call(5, 1, "treasure")
+		add_room.call(3, 2, "ldtk_secret")
+		add_room.call(6, 1, "hallway")
+
+	return {"rooms": rooms, "order": order}
+
+
 static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_val + biome_idx * 7919
@@ -133,65 +428,70 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 	# 1. Build biome room graph on a 2D room grid
 	var rooms: Dictionary = {} # Vector2i -> Dictionary
 	var order: Array[Vector2i] = []
-	var cur: Vector2i = Vector2i(0, 0)
-	rooms[cur] = _make_room_node(cur, "start")
-	order.append(cur)
 
-	# Build a winding main spine mostly rightward with occasional verticality
-	var spine_len: int = maxi(4, target_rooms - 2)
-	for i in range(1, spine_len):
-		var candidates: Array[Vector2i] = []
-		var right: Vector2i = cur + Vector2i(1, 0)
-		var down: Vector2i = cur + Vector2i(0, 1)
-		var up: Vector2i = cur + Vector2i(0, -1)
-		if not rooms.has(right):
-			candidates.append(right)
-			candidates.append(right) # Bias rightward flow
-		if not rooms.has(down) and cur.y < 1:
-			candidates.append(down)
-		if not rooms.has(up) and cur.y > -1 and i > 1:
-			candidates.append(up)
-		if candidates.is_empty():
-			# Fallback extend right from rightmost room
-			var rightmost: Vector2i = order[0]
-			for pos in order:
-				if pos.x > rightmost.x:
-					rightmost = pos
-			cur = rightmost + Vector2i(1, 0)
-		else:
-			cur = candidates[rng.randi() % candidates.size()]
-		var rtype: String = "combat"
-		if i == spine_len - 1:
-			if bool(biome.get("has_boss", false)):
-				rtype = "boss"
-			elif bool(biome.get("has_midboss", false)):
-				rtype = "midboss"
-			else:
-				rtype = "exit"
-		rooms[cur] = _make_room_node(cur, rtype)
+	if biome_idx == 0:
+		var b1: Dictionary = _build_biome1_graph(rng)
+		rooms = b1["rooms"]
+		order = b1["order"]
+	else:
+		var cur: Vector2i = Vector2i(0, 0)
+		rooms[cur] = _make_room_node(cur, "start")
 		order.append(cur)
 
-	# Add side branches (Treasure / Shop / Cursed / LDtk Secret Lore Vault)
-	var side_roles: Array[String] = ["treasure", "shop", "cursed" if biome_idx >= 1 else "scroll_shrine", "ldtk_secret"]
-	for role in side_roles:
-		if order.size() >= target_rooms + 3:
-			break
-		var placed: bool = false
-		for _attempt in range(16):
-			var anchor: Vector2i = order[rng.randi_range(0, maxi(0, order.size() - 2))]
-			var dirs: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0)]
-			var d: Vector2i = dirs[rng.randi() % dirs.size()]
-			var np: Vector2i = anchor + d
-			if not rooms.has(np) and np.x >= 0 and abs(np.y) <= 2:
-				rooms[np] = _make_room_node(np, role)
-				order.append(np)
-				placed = true
+		# Build a winding main spine mostly rightward with occasional verticality
+		var spine_len: int = maxi(4, target_rooms - 2)
+		for i in range(1, spine_len):
+			var candidates: Array[Vector2i] = []
+			var right: Vector2i = cur + Vector2i(1, 0)
+			var down: Vector2i = cur + Vector2i(0, 1)
+			var up: Vector2i = cur + Vector2i(0, -1)
+			if not rooms.has(right):
+				candidates.append(right)
+				candidates.append(right) # Bias rightward flow
+			if not rooms.has(down) and cur.y < 1:
+				candidates.append(down)
+			if not rooms.has(up) and cur.y > -1 and i > 1:
+				candidates.append(up)
+			if candidates.is_empty():
+				var rightmost: Vector2i = order[0]
+				for pos in order:
+					if pos.x > rightmost.x:
+						rightmost = pos
+				cur = rightmost + Vector2i(1, 0)
+			else:
+				cur = candidates[rng.randi() % candidates.size()]
+			var rtype: String = "combat"
+			if i == spine_len - 1:
+				if bool(biome.get("has_boss", false)):
+					rtype = "boss"
+				elif bool(biome.get("has_midboss", false)):
+					rtype = "midboss"
+				else:
+					rtype = "exit"
+			rooms[cur] = _make_room_node(cur, rtype)
+			order.append(cur)
+
+		# Add side branches (Treasure / Shop / Cursed / LDtk Secret Lore Vault)
+		var side_roles: Array[String] = ["treasure", "shop", "cursed" if biome_idx >= 1 else "scroll_shrine", "ldtk_secret"]
+		for role in side_roles:
+			if order.size() >= target_rooms + 3:
 				break
-		if not placed:
-			var fallback: Vector2i = order[order.size() - 1] + Vector2i(0, -1)
-			if not rooms.has(fallback):
-				rooms[fallback] = _make_room_node(fallback, role)
-				order.append(fallback)
+			var placed: bool = false
+			for _attempt in range(16):
+				var anchor: Vector2i = order[rng.randi_range(0, maxi(0, order.size() - 2))]
+				var dirs: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0)]
+				var d: Vector2i = dirs[rng.randi() % dirs.size()]
+				var np: Vector2i = anchor + d
+				if not rooms.has(np) and np.x >= 0 and abs(np.y) <= 2:
+					rooms[np] = _make_room_node(np, role)
+					order.append(np)
+					placed = true
+					break
+			if not placed:
+				var fallback: Vector2i = order[order.size() - 1] + Vector2i(0, -1)
+				if not rooms.has(fallback):
+					rooms[fallback] = _make_room_node(fallback, role)
+					order.append(fallback)
 
 	# Load hand-crafted LDtk secret/lore rooms from res://data/secret_rooms.ldtk
 	var ldtk_rooms: Array = LDtkLoader.load_secret_rooms("res://data/secret_rooms.ldtk")
@@ -248,6 +548,8 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 				for tx in range(ROOM_W):
 					var idx_l: int = ty * ROOM_W + tx
 					var val_l: int = ltiles[idx_l] if idx_l < ltiles.size() else Tile.EMPTY
+					if tx == 0 or tx == ROOM_W - 1:
+						val_l = Tile.SOLID
 					tiles[(oy + ty) * width_tiles + (ox + tx)] = val_l
 			for ent in ldtk_secret.get("entities", []):
 				var epos: Vector2 = Vector2(float(ox * GameData.TILE_SIZE), float(oy * GameData.TILE_SIZE)) + ent.get("pos", Vector2.ZERO)
@@ -264,12 +566,27 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 			continue
 
 		var tmpl: Array
-		if rtype == "boss" or rtype == "midboss":
-			tmpl = BOSS_TEMPLATE
-		elif rtype == "combat":
-			tmpl = COMBAT_TEMPLATES[rng.randi() % COMBAT_TEMPLATES.size()]
-		else:
-			tmpl = SPECIAL_TEMPLATE
+		match rtype:
+			"boss", "midboss":
+				tmpl = BOSS_TEMPLATE
+			"combat":
+				tmpl = COMBAT_TEMPLATES[rng.randi() % COMBAT_TEMPLATES.size()]
+			"hallway":
+				tmpl = HALLWAY_TEMPLATES[rng.randi() % HALLWAY_TEMPLATES.size()]
+			"shaft":
+				tmpl = SHAFT_TEMPLATES[rng.randi() % SHAFT_TEMPLATES.size()]
+			"chest_alcove", "treasure":
+				tmpl = CHEST_ALCOVE_TEMPLATES[rng.randi() % CHEST_ALCOVE_TEMPLATES.size()]
+			"secret_alcove":
+				tmpl = SECRET_ALCOVE_TEMPLATES[rng.randi() % SECRET_ALCOVE_TEMPLATES.size()]
+			"start":
+				tmpl = START_TEMPLATE
+			"shop":
+				tmpl = SHOP_TEMPLATE
+			"exit":
+				tmpl = EXIT_TEMPLATE
+			_:
+				tmpl = SPECIAL_TEMPLATE
 
 		for ty in range(ROOM_H):
 			var row_str: String = str(tmpl[ty])
@@ -292,22 +609,34 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 						tval = Tile.EMPTY
 				tiles[gy * width_tiles + gx] = tval
 
-	# 3. Carve doorways between adjacent rooms + breakable doors on horizontal links
+	# 3. Carve smart doorways & vertical shafts through thick hallway/alcove masonry!
 	for pos in rooms.keys():
 		var node: Dictionary = rooms[pos]
 		var o: Vector2i = node["tile_origin"]
 		var ox: int = o.x
 		var oy: int = o.y
 
-		# Right neighbor
+		# Right neighbor — carve stone doorway tunnel cleanly into BOTH room interiors
 		if rooms.has(pos + Vector2i(1, 0)):
 			node["exits"].append("right")
-			for dy in range(ROOM_H - 5, ROOM_H - 2):
-				_set_tile(tiles, width_tiles, ox + ROOM_W - 1, oy + dy, Tile.EMPTY)
-				_set_tile(tiles, width_tiles, ox + ROOM_W, oy + dy, Tile.EMPTY)
-				# Ensure solid floor under doorway
-			_set_tile(tiles, width_tiles, ox + ROOM_W - 1, oy + ROOM_H - 2, Tile.SOLID)
-			_set_tile(tiles, width_tiles, ox + ROOM_W, oy + ROOM_H - 2, Tile.SOLID)
+			# Carve inward to the left inside this room until hitting open space
+			for step_l in range(0, 9):
+				var lx: int = ox + ROOM_W - 1 - step_l
+				var cur_t: int = _get_tile(tiles, width_tiles, height_tiles, lx, oy + ROOM_H - 3)
+				if step_l >= 1 and (cur_t == Tile.EMPTY or cur_t == Tile.PLATFORM):
+					break
+				for dy in range(ROOM_H - 5, ROOM_H - 2):
+					_set_tile(tiles, width_tiles, lx, oy + dy, Tile.EMPTY)
+				_set_tile(tiles, width_tiles, lx, oy + ROOM_H - 2, Tile.SOLID)
+			# Carve inward to the right inside the neighbor until hitting open space
+			for step_r in range(0, 9):
+				var rx_t: int = ox + ROOM_W + step_r
+				var cur_r: int = _get_tile(tiles, width_tiles, height_tiles, rx_t, oy + ROOM_H - 3)
+				if step_r >= 1 and (cur_r == Tile.EMPTY or cur_r == Tile.PLATFORM):
+					break
+				for dy in range(ROOM_H - 5, ROOM_H - 2):
+					_set_tile(tiles, width_tiles, rx_t, oy + dy, Tile.EMPTY)
+				_set_tile(tiles, width_tiles, rx_t, oy + ROOM_H - 2, Tile.SOLID)
 			var right_type: String = str(rooms[pos + Vector2i(1, 0)]["type"])
 			if str(node["type"]) != "boss" and right_type != "boss":
 				doors.append(Vector2(float((ox + ROOM_W) * GameData.TILE_SIZE), float((oy + ROOM_H - 2) * GameData.TILE_SIZE)))
@@ -316,29 +645,42 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 		if rooms.has(pos + Vector2i(-1, 0)):
 			node["exits"].append("left")
 
-		# Bottom neighbor (carve vertical drop shaft with stepping platforms — never cut a hole in a Boss arena floor!)
+		# Bottom neighbor (carve vertical shaft piercing thick ceilings + stepping platforms!)
 		if rooms.has(pos + Vector2i(0, 1)) and str(node["type"]) != "boss" and str(node["type"]) != "midboss":
-			node["exits"].append("down")
-			var shaft_x: int = ox + int(ROOM_W / 2) - 2
-			for dx in range(4):
-				for dy in range(ROOM_H - 2, ROOM_H + 2):
-					_set_tile(tiles, width_tiles, shaft_x + dx, oy + dy, Tile.EMPTY)
-				# Clear any spikes beneath shaft
-				_set_tile(tiles, width_tiles, shaft_x + dx, oy + ROOM_H + 11, Tile.EMPTY)
-			# Stepping platforms so player can jump back up easily
-			for dx in range(4):
-				_set_tile(tiles, width_tiles, shaft_x + dx, oy + ROOM_H - 2, Tile.PLATFORM)
-				_set_tile(tiles, width_tiles, shaft_x + dx, oy + ROOM_H + 2, Tile.PLATFORM)
-				_set_tile(tiles, width_tiles, shaft_x + dx, oy + ROOM_H + 6, Tile.PLATFORM)
-				_set_tile(tiles, width_tiles, shaft_x + dx, oy + ROOM_H + 9, Tile.PLATFORM)
+			var below_type: String = str(rooms[pos + Vector2i(0, 1)]["type"])
+			if below_type != "boss":
+				node["exits"].append("down")
+				var shaft_x: int = ox + int(ROOM_W / 2) - 2
+				# Pierces floor of upper room AND thick vaulted ceiling of lower room until air!
+				for dx in range(4):
+					var col_x: int = shaft_x + dx
+					# Carve through bottom of upper room
+					for dy_u in range(ROOM_H - 3, ROOM_H):
+						_set_tile(tiles, width_tiles, col_x, oy + dy_u, Tile.EMPTY)
+					# Carve downward through roof of lower room until open interior (max 8 tiles)
+					for dy_d in range(0, 8):
+						var gy_d: int = oy + ROOM_H + dy_d
+						var t_d: int = _get_tile(tiles, width_tiles, height_tiles, col_x, gy_d)
+						if dy_d >= 2 and (t_d == Tile.EMPTY or t_d == Tile.PLATFORM):
+							break
+						_set_tile(tiles, width_tiles, col_x, gy_d, Tile.EMPTY)
+					# Clear any spikes beneath shaft
+					if _get_tile(tiles, width_tiles, height_tiles, col_x, oy + ROOM_H + 11) == Tile.SPIKE:
+						_set_tile(tiles, width_tiles, col_x, oy + ROOM_H + 11, Tile.EMPTY)
+					# Stepping platforms every 3-4 rows so player can drop down OR jump back up effortlessly
+					for plat_y in [oy + ROOM_H - 2, oy + ROOM_H + 2, oy + ROOM_H + 6, oy + ROOM_H + 9]:
+						if _get_tile(tiles, width_tiles, height_tiles, col_x, plat_y) == Tile.EMPTY:
+							_set_tile(tiles, width_tiles, col_x, plat_y, Tile.PLATFORM)
 
 		if rooms.has(pos + Vector2i(0, -1)):
 			var above_type: String = str(rooms[pos + Vector2i(0, -1)]["type"])
 			if above_type != "boss" and above_type != "midboss":
 				node["exits"].append("up")
 
-	# 4. Place spawns, scrolls, chests, cursed chest, shop, teleport shrines, and exit/boss
+	# 4. Place spawns, scrolls, chests, secret alcoves, cursed chest, shop, teleport shrines, and exit/boss
 	var combat_rooms: Array[Dictionary] = []
+	var enemy_rooms: Array[Dictionary] = []
+	var max_shrines: int = 6 if biome_idx == 0 else 3
 	var shrine_count: int = 0
 	for pos in order:
 		var node: Dictionary = rooms[pos]
@@ -346,6 +688,11 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 		var rtype: String = str(node["type"])
 		var floor_y: int = o.y + ROOM_H - 2
 		var cx: int = o.x + int(ROOM_W / 2)
+		if node["exits"].has("down") and _get_tile(tiles, width_tiles, height_tiles, cx, floor_y) != Tile.SOLID:
+			if _get_tile(tiles, width_tiles, height_tiles, o.x + 15, floor_y) == Tile.SOLID and _get_tile(tiles, width_tiles, height_tiles, o.x + 15, floor_y - 1) == Tile.EMPTY:
+				cx = o.x + 15
+			elif _get_tile(tiles, width_tiles, height_tiles, o.x + 8, floor_y) == Tile.SOLID and _get_tile(tiles, width_tiles, height_tiles, o.x + 8, floor_y - 1) == Tile.EMPTY:
+				cx = o.x + 8
 
 		match rtype:
 			"start":
@@ -357,7 +704,6 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 					"room": pos,
 				})
 				shrine_count += 1
-				# Starting biome 1 gives a welcome scroll right near the start!
 				if biome_idx == 0:
 					interactables.append({
 						"kind": "scroll",
@@ -366,19 +712,43 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 					})
 			"combat":
 				combat_rooms.append(node)
-				if shrine_count < 3 and combat_rooms.size() % 2 == 0:
+				enemy_rooms.append(node)
+				if shrine_count < max_shrines and combat_rooms.size() % 2 == 1:
 					interactables.append({
 						"kind": "teleporter",
 						"pos": Vector2(float((o.x + 4) * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE)),
-						"label": "Biome Shrine %d" % shrine_count,
+						"label": "Highland Shrine %d" % shrine_count if biome_idx == 0 else "Biome Shrine %d" % shrine_count,
 						"room": pos,
 					})
 					shrine_count += 1
-			"treasure":
+			"hallway", "shaft":
+				enemy_rooms.append(node)
+				if rtype == "shaft" and shrine_count < max_shrines:
+					interactables.append({
+						"kind": "teleporter",
+						"pos": Vector2(float((o.x + 8) * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE)),
+						"label": "Shaft Shrine %d" % shrine_count,
+						"room": pos,
+					})
+					shrine_count += 1
+			"treasure", "chest_alcove":
 				interactables.append({
 					"kind": "chest",
 					"pos": Vector2(float(cx * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE)),
 					"tier": biome_idx + 2,
+					"room": pos,
+				})
+			"secret_alcove":
+				# Dedicated hidden secret-item room: high-tier chest + wall rune!
+				interactables.append({
+					"kind": "chest",
+					"pos": Vector2(float(cx * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE)),
+					"tier": biome_idx + 3,
+					"room": pos,
+				})
+				interactables.append({
+					"kind": "wall_rune",
+					"pos": Vector2(float((o.x + 8) * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE)),
 					"room": pos,
 				})
 			"scroll_shrine":
@@ -403,7 +773,7 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 				})
 				interactables.append({
 					"kind": "teleporter",
-					"pos": Vector2(float((o.x + 5) * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE)),
+					"pos": Vector2(float((o.x + 6) * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE)),
 					"label": "Apothecary Shrine",
 					"room": pos,
 				})
@@ -424,22 +794,26 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 			"midboss":
 				midboss_spawn = Vector2(float((o.x + ROOM_W - 6) * GameData.TILE_SIZE), float(floor_y * GameData.TILE_SIZE))
 
-	# Guarantee 1 Dual-Stat Landrace Scroll + 2 floor-snapped Secret Wall Runes in combat rooms!
-	if not combat_rooms.is_empty():
-		var sroom: Dictionary = combat_rooms[rng.randi() % combat_rooms.size()]
-		var so: Vector2i = sroom["tile_origin"]
-		interactables.append({
-			"kind": "dual_scroll",
-			"pos": Vector2(float((so.x + int(ROOM_W / 2)) * GameData.TILE_SIZE), float((so.y + ROOM_H - 2) * GameData.TILE_SIZE)),
-			"room": sroom["grid_pos"],
-		})
-		for r_idx in range(mini(2, combat_rooms.size())):
-			var wroom: Dictionary = combat_rooms[(r_idx + 1) % combat_rooms.size()]
+	# Guarantee Dual-Stat Landrace Scrolls + floor-snapped Secret Wall Runes across combat & hallway rooms!
+	var dual_count: int = 2 if biome_idx == 0 else 1
+	var rune_count: int = 4 if biome_idx == 0 else 2
+	if not enemy_rooms.is_empty():
+		for di in range(mini(dual_count, enemy_rooms.size())):
+			var sroom: Dictionary = enemy_rooms[(di * 2 + rng.randi() % enemy_rooms.size()) % enemy_rooms.size()]
+			var so: Vector2i = sroom["tile_origin"]
+			var stx: int = so.x + int(ROOM_W / 2)
+			if _get_tile(tiles, width_tiles, height_tiles, stx, so.y + ROOM_H - 3) == Tile.SPIKE:
+				stx = so.x + 7
+			interactables.append({
+				"kind": "dual_scroll",
+				"pos": Vector2(float(stx * GameData.TILE_SIZE), float((so.y + ROOM_H - 2) * GameData.TILE_SIZE)),
+				"room": sroom["grid_pos"],
+			})
+		for r_idx in range(mini(rune_count, enemy_rooms.size())):
+			var wroom: Dictionary = enemy_rooms[(r_idx * 2 + 1) % enemy_rooms.size()]
 			var wo: Vector2i = wroom["tile_origin"]
-			# Place flush on solid floor near an interior wall edge (never floating in empty space!)
-			var rune_tx: int = wo.x + (2 if r_idx % 2 == 0 else ROOM_W - 3)
+			var rune_tx: int = wo.x + (7 if r_idx % 2 == 0 else ROOM_W - 8)
 			var rune_ty: int = wo.y + ROOM_H - 2
-			# Avoid spikes at rune tile
 			if _get_tile(tiles, width_tiles, height_tiles, rune_tx, rune_ty - 1) == Tile.SPIKE:
 				rune_tx = wo.x + int(ROOM_W / 2)
 			interactables.append({
@@ -448,19 +822,19 @@ static func generate_biome(biome_idx: int, seed_val: int) -> Dictionary:
 				"room": wroom["grid_pos"],
 			})
 
-	# 5. Budget-based AI Director Enemy Spawner (Dead Cells style + Boss Cell Elites!)
+	# 5. Budget-based AI Director Enemy Spawner (spread across combat chambers, hallways & shafts!)
 	var bc_cfg: Dictionary = RunState.get_bc_config() if RunState and RunState.has_method("get_bc_config") else {"elite_count": 1, "enemy_hp_mult": 1.0}
 	var budget: int = int(biome["enemy_budget"]) + int(RunState.active_boss_cells) * 5
 	var enemy_pool: Array = biome["enemies"]
 	var safety: int = 0
 	var hp_mult: float = float(bc_cfg.get("enemy_hp_mult", 1.0))
-	while budget > 0 and not combat_rooms.is_empty() and safety < 85:
+	while budget > 0 and not enemy_rooms.is_empty() and safety < 140:
 		safety += 1
-		var croom: Dictionary = combat_rooms[rng.randi() % combat_rooms.size()]
+		var croom: Dictionary = enemy_rooms[rng.randi() % enemy_rooms.size()]
 		var eid: String = str(enemy_pool[rng.randi() % enemy_pool.size()])
 		var edef: Dictionary = GameData.ENEMIES[eid]
 		var cost: int = int(edef["cost"])
-		if cost > budget and safety < 60:
+		if cost > budget and safety < 100:
 			continue
 		var co: Vector2i = croom["tile_origin"]
 		var spawn_pos: Vector2 = _find_valid_enemy_spot(tiles, width_tiles, co, str(edef["behavior"]) == "flying", rng)

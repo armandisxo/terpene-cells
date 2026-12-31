@@ -1431,7 +1431,7 @@ const STAT_META = {
   2: { name: 'Hybrid', short: 'HYB', color: '#52e085', terpene: 'Pinene', desc: '+15% Hybrid & skill dmg, +18% Max HP, -5% CD' },
 };
 
-const TIMED_DOOR_SECONDS = [120, 330, 540, 900];
+const TIMED_DOOR_SECONDS = [150, 360, 570, 900];
 const KILL_DOOR_TARGETS = [15, 22, 30, 30];
 
 const BOSS_CELL_CONFIG = [
@@ -1708,8 +1708,8 @@ const AffixSys = {
 };
 
 const BIOMES = [
-  { id: 'hindu_kush', name: 'Hindu Kush Highlands', region: 'Afghanistan & Pakistan', subtitle: 'Ancient Landrace Mountain Shrines',
-    difficulty: 1.0, roomCount: 6, budget: 15, hasBoss: false, hasMidBoss: false, skyTop: '#141729', skyBot: '#382933', far: '#241f2e', mid: '#2e2630',
+  { id: 'hindu_kush', name: 'Hindu Kush Highlands', region: 'Afghanistan & Pakistan', subtitle: 'Ancient Landrace Mountain Shrines & Catacomb Halls',
+    difficulty: 1.0, roomCount: 21, budget: 52, hasBoss: false, hasMidBoss: false, skyTop: '#141729', skyBot: '#382933', far: '#241f2e', mid: '#2e2630',
     glow: '#ffb847', spore: 'rgba(242,204,107,0.65)', enemies: ['resin_crawler', 'spore_archer', 'blight_brute'], style: 'mountains' },
   { id: 'kingston_docks', name: 'Kingston Dub Docks', region: 'Jamaica', subtitle: 'Blue Mountain Piers & Fungus Gnat Matriarch',
     difficulty: 1.35, roomCount: 7, budget: 20, hasBoss: false, hasMidBoss: true, skyTop: '#0d1c33', skyBot: '#2b3d47', far: '#172e38', mid: '#1f3830',
@@ -1753,12 +1753,33 @@ const GREENHOUSE_UPGRADES = [
   { id: 'swift_roots', name: 'Sativa Stride', cost: 15, max: 3, desc: '-12% dodge & skill cooldowns.' },
 ];
 
-// === ROOM TEMPLATES (mirrors BiomeGenerator.gd) ===
+// === ROOM TEMPLATES (mirrors BiomeGenerator.gd Dead Cells architecture!) ===
 const COMBAT_TMPLS = [
   ['########################','#......................#','#..L................L..#','#......----------......#','#......................#','#..-----........-----..#','#......................#','#........------........#','#......................#','#....----......----....#','#......................#','#..........^^..........#','########################','########################'],
   ['########################','#......................#','#.....L..........L.....#','#..------......------..#','#......................#','#........------........#','#......................#','#..-----........-----..#','#......................#','#......----------......#','#......................#','#......................#','########################','########################'],
   ['########################','#......................#','#...L..............L...#','#..........##..........#','#.....----.##.----.....#','#..........##..........#','#......................#','#..-----........-----..#','#......................#','#........------........#','#......................#','#......^^......^^......#','########################','########################'],
+  ['########################','#......................#','#......L........L......#','#....--------------....#','#......................#','#..----..........----..#','#........------........#','#......................#','#....----......----....#','#......................#','#......................#','#......................#','########################','########################'],
 ];
+const HALLWAY_TMPLS = [
+  ['########################','########################','########################','########################','########################','###..................###','##..L..............L..##','#......----------......#','#......................#','#......................#','#......................#','#......................#','########################','########################'],
+  ['########################','########################','########################','######............######','######............######','######..L......L..######','#####....------....#####','#......................#','#..----..........----..#','#......................#','#......................#','#......................#','########################','########################'],
+  ['########################','########################','########################','########################','#...L..............L...#','#......................#','#......................#','#..####---####---####..#','#......................#','#......................#','#......................#','#......................#','########################','########################'],
+];
+const SHAFT_TMPLS = [
+  ['########################','#####..............#####','#####..L........L..#####','#####....------....#####','#####..............#####','#####.----....----.#####','#####..............#####','#####....------....#####','#####..............#####','#####.----....----.#####','#####..............#####','#####..............#####','########################','########################'],
+  ['########################','######............######','######.L........L.######','######..-----.....######','######............######','######.....-----..######','####..............######','####.----.........######','######.....-----..######','######............######','######..------....######','######............######','########################','########################'],
+];
+const CHEST_ALCOVE_TMPLS = [
+  ['########################','########################','########################','########################','########################','#######..........#######','######.L........L.######','#####..............#####','#####....------....#####','#####..............#####','#####..............#####','#####..............#####','########################','########################'],
+  ['########################','########################','########################','########################','########........########','######.L........L.######','######............######','#####...--------...#####','#####..............#####','#####..............#####','#####..............#####','#####..............#####','########################','########################'],
+];
+const SECRET_ALCOVE_TMPLS = [
+  ['########################','########################','########################','########################','########################','########........########','#######.L......L.#######','######............######','######...------...######','######............######','######............######','######............######','########################','########################'],
+  ['########################','########################','########################','#######..........#######','#######.L......L.#######','#######..------..#######','#######..........#######','#######..........#######','#####....------....#####','#####..............#####','#####..............#####','#####..............#####','########################','########################'],
+];
+const START_TMPL = ['########################','########################','########################','####................####','###..L............L..###','##....................##','##......--------......##','#......................#','#......................#','#......................#','#......................#','#......................#','########################','########################'];
+const SHOP_TMPL = ['########################','########################','########################','########################','####................####','###..L............L..###','###....----------....###','##....................##','##....................##','#......................#','#......................#','#......................#','########################','########################'];
+const EXIT_TMPL = ['########################','########################','########################','#####..............#####','####..L..........L..####','###..................###','###....----------....###','##....................##','#......................#','#......................#','#......................#','#......................#','########################','########################'];
 const SPECIAL_TMPL = ['########################','#......................#','#....L............L....#','#......................#','#......................#','#......----------......#','#......................#','#..----..........----..#','#......................#','#......................#','#......................#','#......................#','########################','########################'];
 const BOSS_TMPL = ['########################','#......................#','#...L......L.......L...#','#......................#','#......................#','#...-----......-----...#','#......................#','#.........----.........#','#......................#','#......................#','#......................#','#......................#','########################','########################'];
 
@@ -2099,59 +2120,136 @@ const Run = {
 };
 
 // === LEVEL GENERATOR (Hybrid Dead Cells Room Graph + LDtk Secret Vaults) ===
+function buildBiome1Graph(rooms, order, key) {
+  const variant = Math.floor(Math.random() * 3);
+  const yflip = Math.random() < 0.35 ? -1 : 1;
+  const addRoom = (gx, gy, type) => {
+    const ry = gy * yflip;
+    const k = key(gx, ry);
+    if (!rooms.has(k)) {
+      rooms.set(k, { gx, gy: ry, type, discovered: type === 'start' });
+      order.push([gx, ry]);
+    }
+  };
+
+  // West Entry Wing + Central Multi-Tiered Spine (left -> right)
+  addRoom(0, 0, 'start');
+  addRoom(1, 0, 'hallway');
+  addRoom(2, 0, 'shaft');
+  addRoom(3, 0, 'combat');
+  addRoom(4, 0, 'hallway');
+  addRoom(5, 0, 'combat');
+  addRoom(6, 0, variant === 0 ? 'hallway' : 'shop');
+  addRoom(7, 0, 'exit');
+
+  // Lower Chest Pocket tucked right below the West Entry Hallway (Dead Cells signature!)
+  addRoom(1, 1, 'chest_alcove');
+
+  // Upper Shrine Gallery Wing (loops above central spine)
+  if (variant === 0) {
+    addRoom(2, -1, 'hallway');
+    addRoom(3, -1, 'combat');
+    addRoom(4, -1, 'hallway');
+    addRoom(2, -2, 'scroll_shrine');
+    addRoom(4, -2, 'secret_alcove');
+    addRoom(5, -1, 'shop');
+  } else if (variant === 1) {
+    addRoom(2, -1, 'combat');
+    addRoom(3, -1, 'hallway');
+    addRoom(4, -1, 'shaft');
+    addRoom(3, -2, 'scroll_shrine');
+    addRoom(5, -1, 'secret_alcove');
+    addRoom(6, -1, 'chest_alcove');
+  } else {
+    addRoom(1, -1, 'scroll_shrine');
+    addRoom(2, -1, 'hallway');
+    addRoom(3, -1, 'combat');
+    addRoom(4, -1, 'hallway');
+    addRoom(5, -1, 'secret_alcove');
+    addRoom(3, -2, 'chest_alcove');
+  }
+
+  // Lower Undercroft Catacomb Wing (loops below central spine + chest & LDtk secret vault!)
+  if (variant === 0) {
+    addRoom(2, 1, 'combat');
+    addRoom(3, 1, 'hallway');
+    addRoom(4, 1, 'shaft');
+    addRoom(3, 2, 'treasure');
+    addRoom(4, 2, 'secret_vault');
+    addRoom(6, 1, 'chest_alcove');
+  } else if (variant === 1) {
+    addRoom(2, 1, 'hallway');
+    addRoom(3, 1, 'combat');
+    addRoom(4, 1, 'hallway');
+    addRoom(5, 1, 'shaft');
+    addRoom(2, 2, 'treasure');
+    addRoom(4, 2, 'secret_vault');
+  } else {
+    addRoom(2, 1, 'combat');
+    addRoom(3, 1, 'shaft');
+    addRoom(4, 1, 'hallway');
+    addRoom(5, 1, 'treasure');
+    addRoom(3, 2, 'secret_vault');
+    addRoom(6, 1, 'hallway');
+  }
+}
+
 function generateBiome(biomeIdx) {
   const b = BIOMES[biomeIdx];
   const rooms = new Map();
   const order = [];
   const key = (x, y) => `${x},${y}`;
-  let cx = 0, cy = 0;
-  rooms.set(key(0, 0), { gx: 0, gy: 0, type: 'start', discovered: true });
-  order.push([0, 0]);
-  const spineLen = Math.max(4, b.roomCount - 1);
-  const spineRoomCount = b.hasBoss ? Math.max(4, b.roomCount - 1) : spineLen;
-  for (let i = 1; i < spineRoomCount; i++) {
-    const cands = [];
-    if (!rooms.has(key(cx + 1, cy))) { cands.push([cx + 1, cy], [cx + 1, cy], [cx + 1, cy]); }
-    if (!rooms.has(key(cx, cy + 1)) && cy < 1) cands.push([cx, cy + 1]);
-    if (!rooms.has(key(cx, cy - 1)) && cy > -1 && i > 1) cands.push([cx, cy - 1]);
-    const pick = cands.length ? cands[Math.floor(Math.random() * cands.length)] : [cx + 1, cy];
-    cx = pick[0]; cy = pick[1];
-    const isSpineEnd = i === spineRoomCount - 1;
-    const rtype = (!b.hasBoss && isSpineEnd) ? (b.hasMidBoss ? 'midboss' : 'exit') : 'combat';
-    rooms.set(key(cx, cy), { gx: cx, gy: cy, type: rtype, discovered: false });
-    order.push([cx, cy]);
-  }
-  const sideRoles = ['treasure', 'shop', biomeIdx >= 1 ? 'cursed' : 'scroll_shrine', 'secret_vault'];
-  for (const role of sideRoles) {
-    let placed = false;
-    // Prefer horizontal attachment for secret_vault so the hand-crafted LDtk layout stays untouched
-    const prefDirs = role === 'secret_vault' ? [[1, 0], [-1, 0], [0, -1], [0, 1]] : [[0, -1], [0, 1], [1, 0], [-1, 0]];
-    for (let pass = 0; pass < 2 && !placed; pass++) {
-      for (let tries = 0; tries < 24 && !placed; tries++) {
-        const anc = order[Math.floor(Math.random() * Math.max(1, order.length - 1))];
-        const ancRoom = rooms.get(key(anc[0], anc[1]));
-        if (ancRoom && (ancRoom.type === 'boss' || ancRoom.type === 'midboss')) continue;
-        const dirs = (role === 'secret_vault' && pass === 0) ? [[1, 0], [-1, 0]] : prefDirs;
-        const d = dirs[Math.floor(Math.random() * dirs.length)];
-        const nx = anc[0] + d[0], ny = anc[1] + d[1];
-        if (!rooms.has(key(nx, ny)) && nx >= 0 && Math.abs(ny) <= 2) {
-          rooms.set(key(nx, ny), { gx: nx, gy: ny, type: role, discovered: false });
-          order.push([nx, ny]);
-          placed = true;
+
+  if (biomeIdx === 0) {
+    buildBiome1Graph(rooms, order, key);
+  } else {
+    let cx = 0, cy = 0;
+    rooms.set(key(0, 0), { gx: 0, gy: 0, type: 'start', discovered: true });
+    order.push([0, 0]);
+    const spineLen = Math.max(4, b.roomCount - 1);
+    const spineRoomCount = b.hasBoss ? Math.max(4, b.roomCount - 1) : spineLen;
+    for (let i = 1; i < spineRoomCount; i++) {
+      const cands = [];
+      if (!rooms.has(key(cx + 1, cy))) { cands.push([cx + 1, cy], [cx + 1, cy], [cx + 1, cy]); }
+      if (!rooms.has(key(cx, cy + 1)) && cy < 1) cands.push([cx, cy + 1]);
+      if (!rooms.has(key(cx, cy - 1)) && cy > -1 && i > 1) cands.push([cx, cy - 1]);
+      const pick = cands.length ? cands[Math.floor(Math.random() * cands.length)] : [cx + 1, cy];
+      cx = pick[0]; cy = pick[1];
+      const isSpineEnd = i === spineRoomCount - 1;
+      const rtype = (!b.hasBoss && isSpineEnd) ? (b.hasMidBoss ? 'midboss' : 'exit') : 'combat';
+      rooms.set(key(cx, cy), { gx: cx, gy: cy, type: rtype, discovered: false });
+      order.push([cx, cy]);
+    }
+    const sideRoles = ['treasure', 'shop', biomeIdx >= 1 ? 'cursed' : 'scroll_shrine', 'secret_vault'];
+    for (const role of sideRoles) {
+      let placed = false;
+      const prefDirs = role === 'secret_vault' ? [[1, 0], [-1, 0], [0, -1], [0, 1]] : [[0, -1], [0, 1], [1, 0], [-1, 0]];
+      for (let pass = 0; pass < 2 && !placed; pass++) {
+        for (let tries = 0; tries < 24 && !placed; tries++) {
+          const anc = order[Math.floor(Math.random() * Math.max(1, order.length - 1))];
+          const ancRoom = rooms.get(key(anc[0], anc[1]));
+          if (ancRoom && (ancRoom.type === 'boss' || ancRoom.type === 'midboss')) continue;
+          const dirs = (role === 'secret_vault' && pass === 0) ? [[1, 0], [-1, 0]] : prefDirs;
+          const d = dirs[Math.floor(Math.random() * dirs.length)];
+          const nx = anc[0] + d[0], ny = anc[1] + d[1];
+          if (!rooms.has(key(nx, ny)) && nx >= 0 && Math.abs(ny) <= 2) {
+            rooms.set(key(nx, ny), { gx: nx, gy: ny, type: role, discovered: false });
+            order.push([nx, ny]);
+            placed = true;
+          }
         }
       }
-    }
-    // Deterministic fallback so every biome ALWAYS gets its Secret Lore Vault
-    if (!placed && role === 'secret_vault') {
-      outer: for (const [ax, ay] of order) {
-        const ar = rooms.get(key(ax, ay));
-        if (ar.type === 'boss' || ar.type === 'midboss') continue;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
-          const nx = ax + dx, ny = ay + dy;
-          if (!rooms.has(key(nx, ny)) && nx >= 0) {
-            rooms.set(key(nx, ny), { gx: nx, gy: ny, type: 'secret_vault', discovered: false });
-            order.push([nx, ny]);
-            break outer;
+      if (!placed && role === 'secret_vault') {
+        outer: for (const [ax, ay] of order) {
+          const ar = rooms.get(key(ax, ay));
+          if (ar.type === 'boss' || ar.type === 'midboss') continue;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
+            const nx = ax + dx, ny = ay + dy;
+            if (!rooms.has(key(nx, ny)) && nx >= 0) {
+              rooms.set(key(nx, ny), { gx: nx, gy: ny, type: 'secret_vault', discovered: false });
+              order.push([nx, ny]);
+              break outer;
+            }
           }
         }
       }
@@ -2181,7 +2279,6 @@ function generateBiome(biomeIdx) {
       .filter((r) => r.type !== 'start' && (bfsDist.get(key(r.gx, r.gy)) || 0) === maxBfs)
       .sort((a, c) => ((Math.abs(c.gx) + Math.abs(c.gy)) * 10 + c.gx) - ((Math.abs(a.gx) + Math.abs(a.gy)) * 10 + a.gx));
 
-    // Pass 1: Extend horizontally (right or left) from a max-BFS room into an isolated leaf -> strictly maxBfs + 1!
     let bossPlaced = false;
     for (const avoidSecret of [true, false]) {
       for (const anc of furthestRooms) {
@@ -2189,7 +2286,6 @@ function generateBiome(biomeIdx) {
         for (const dx of [1, -1]) {
           const bx = anc.gx + dx, by = anc.gy;
           if (bx < 1 || rooms.has(key(bx, by))) continue;
-          // Ensure anc is the SOLE neighbor (so boss is a dedicated leaf at maxBfs + 1 with nothing below/above!)
           const otherNeighbor = rooms.has(key(bx + dx, by)) || rooms.has(key(bx, by + 1)) || rooms.has(key(bx, by - 1));
           if (!otherNeighbor) {
             rooms.set(key(bx, by), { gx: bx, gy: by, type: 'boss', discovered: false });
@@ -2203,7 +2299,6 @@ function generateBiome(biomeIdx) {
       if (bossPlaced) break;
     }
 
-    // Pass 2: Promote a furthest max-BFS room with no room beneath it directly to Boss (relocating its side role if any)
     if (!bossPlaced) {
       const target = furthestRooms.find((r) => !rooms.has(key(r.gx, r.gy + 1)) && r.type !== 'secret_vault')
         || furthestRooms.find((r) => !rooms.has(key(r.gx, r.gy + 1)))
@@ -2215,8 +2310,6 @@ function generateBiome(biomeIdx) {
           if (swapRoom) swapRoom.type = oldType;
         }
         target.type = 'boss';
-        // Remove any room directly beneath if somehow present? No, vertical shafts already skip boss rooms,
-        // and we pave solid floor across target!
         bossPlaced = true;
       }
     }
@@ -2237,6 +2330,7 @@ function generateBiome(biomeIdx) {
   let playerSpawn = { x: 80, y: 180 }, bossSpawn = null, midBossSpawn = null;
   const secretDef = LDTK_SECRET_ROOMS.find((s) => s.biomeHint === b.id) || LDTK_SECRET_ROOMS[biomeIdx % LDTK_SECRET_ROOMS.length];
 
+  const pickTmpl = (list) => list[Math.floor(Math.random() * list.length)];
   for (const r of rooms.values()) {
     const ox = (r.gx - minX) * ROOM_W, oy = (r.gy - minY) * ROOM_H;
     r.ox = ox; r.oy = oy;
@@ -2247,16 +2341,23 @@ function generateBiome(biomeIdx) {
       for (let ty = 0; ty < ROOM_H; ty++) {
         for (let tx = 0; tx < ROOM_W; tx++) {
           let v = secretDef.intGrid[ty * ROOM_W + tx] || 0;
-          // Seal outer side edges initially so only real connected neighbors get carved open
           if (tx === 0 || tx === ROOM_W - 1) v = 1;
           setT(ox + tx, oy + ty, v);
         }
       }
       continue;
     }
-    const tmpl = (r.type === 'boss' || r.type === 'midboss')
-      ? BOSS_TMPL
-      : (r.type === 'combat' ? COMBAT_TMPLS[Math.floor(Math.random() * COMBAT_TMPLS.length)] : SPECIAL_TMPL);
+    let tmpl = SPECIAL_TMPL;
+    if (r.type === 'boss' || r.type === 'midboss') tmpl = BOSS_TMPL;
+    else if (r.type === 'combat') tmpl = pickTmpl(COMBAT_TMPLS);
+    else if (r.type === 'hallway') tmpl = pickTmpl(HALLWAY_TMPLS);
+    else if (r.type === 'shaft') tmpl = pickTmpl(SHAFT_TMPLS);
+    else if (r.type === 'chest_alcove' || r.type === 'treasure') tmpl = pickTmpl(CHEST_ALCOVE_TMPLS);
+    else if (r.type === 'secret_alcove') tmpl = pickTmpl(SECRET_ALCOVE_TMPLS);
+    else if (r.type === 'start') tmpl = START_TMPL;
+    else if (r.type === 'shop') tmpl = SHOP_TMPL;
+    else if (r.type === 'exit') tmpl = EXIT_TMPL;
+
     for (let ty = 0; ty < ROOM_H; ty++) {
       for (let tx = 0; tx < ROOM_W; tx++) {
         const ch = tmpl[ty][tx];
@@ -2271,12 +2372,24 @@ function generateBiome(biomeIdx) {
     }
   }
 
-  // Carve doorways & vertical shafts (never carve drop-through shafts through Final Boss floor/ceiling!)
+  // Smart horizontal tunnel & vertical ceiling-piercing shaft carvers!
   for (const r of rooms.values()) {
     const right = rooms.get(key(r.gx + 1, r.gy));
     if (right) {
-      for (let dy = ROOM_H - 5; dy < ROOM_H - 2; dy++) { setT(r.ox + ROOM_W - 1, r.oy + dy, 0); setT(r.ox + ROOM_W, r.oy + dy, 0); }
-      setT(r.ox + ROOM_W - 1, r.oy + ROOM_H - 2, 1); setT(r.ox + ROOM_W, r.oy + ROOM_H - 2, 1);
+      for (let stepL = 0; stepL < 9; stepL++) {
+        const lx = r.ox + ROOM_W - 1 - stepL;
+        const curT = getT(lx, r.oy + ROOM_H - 3);
+        if (stepL >= 1 && (curT === 0 || curT === 2)) break;
+        for (let dy = ROOM_H - 5; dy < ROOM_H - 2; dy++) setT(lx, r.oy + dy, 0);
+        setT(lx, r.oy + ROOM_H - 2, 1);
+      }
+      for (let stepR = 0; stepR < 9; stepR++) {
+        const rx = r.ox + ROOM_W + stepR;
+        const curR = getT(rx, r.oy + ROOM_H - 3);
+        if (stepR >= 1 && (curR === 0 || curR === 2)) break;
+        for (let dy = ROOM_H - 5; dy < ROOM_H - 2; dy++) setT(rx, r.oy + dy, 0);
+        setT(rx, r.oy + ROOM_H - 2, 1);
+      }
       const noDoor = ['boss', 'midboss'].includes(r.type) || ['boss', 'midboss'].includes(right.type);
       if (!noDoor) {
         doors.push({ x: (r.ox + ROOM_W) * TILE, y: (r.oy + ROOM_H - 2) * TILE });
@@ -2284,14 +2397,21 @@ function generateBiome(biomeIdx) {
     }
     const below = rooms.get(key(r.gx, r.gy + 1));
     if (below && r.type !== 'boss' && below.type !== 'boss') {
+      r.hasDownShaft = true;
       const sx = r.ox + Math.floor(ROOM_W / 2) - 2;
       for (let dx = 0; dx < 4; dx++) {
-        for (let dy = ROOM_H - 2; dy < ROOM_H + 2; dy++) setT(sx + dx, r.oy + dy, 0);
-        setT(sx + dx, r.oy + ROOM_H + 11, 0);
-        setT(sx + dx, r.oy + ROOM_H - 2, 2);
-        setT(sx + dx, r.oy + ROOM_H + 2, 2);
-        setT(sx + dx, r.oy + ROOM_H + 6, 2);
-        setT(sx + dx, r.oy + ROOM_H + 9, 2);
+        const colX = sx + dx;
+        for (let dyU = ROOM_H - 3; dyU < ROOM_H; dyU++) setT(colX, r.oy + dyU, 0);
+        for (let dyD = 0; dyD < 8; dyD++) {
+          const gyD = r.oy + ROOM_H + dyD;
+          const tD = getT(colX, gyD);
+          if (dyD >= 2 && (tD === 0 || tD === 2)) break;
+          setT(colX, gyD, 0);
+        }
+        if (getT(colX, r.oy + ROOM_H + 11) === 3) setT(colX, r.oy + ROOM_H + 11, 0);
+        for (const platY of [r.oy + ROOM_H - 2, r.oy + ROOM_H + 2, r.oy + ROOM_H + 6, r.oy + ROOM_H + 9]) {
+          if (getT(colX, platY) === 0) setT(colX, platY, 2);
+        }
       }
     }
   }
@@ -2308,10 +2428,20 @@ function generateBiome(biomeIdx) {
   }
 
   const combatRooms = [];
+  const enemyRooms = [];
+  const maxShrines = biomeIdx === 0 ? 6 : 3;
   let shrines = 0;
   for (const [gx, gy] of order) {
     const r = rooms.get(key(gx, gy));
-    const fy = (r.oy + ROOM_H - 2) * TILE, midX = (r.ox + ROOM_W / 2) * TILE;
+    const floorTy = r.oy + ROOM_H - 2;
+    const fy = floorTy * TILE;
+    let midTx = r.ox + Math.floor(ROOM_W / 2);
+    if (r.hasDownShaft && getT(midTx, floorTy) !== 1) {
+      if (getT(r.ox + 15, floorTy) === 1 && getT(r.ox + 15, floorTy - 1) === 0) midTx = r.ox + 15;
+      else if (getT(r.ox + 8, floorTy) === 1 && getT(r.ox + 8, floorTy - 1) === 0) midTx = r.ox + 8;
+    }
+    const midX = (midTx + 0.5) * TILE;
+
     if (r.type === 'start') {
       playerSpawn = { x: (r.ox + 5) * TILE, y: fy };
       interactables.push({ kind: 'teleporter', x: (r.ox + 11) * TILE, y: fy, label: 'Start Shrine' });
@@ -2319,19 +2449,30 @@ function generateBiome(biomeIdx) {
       if (biomeIdx === 0) interactables.push({ kind: 'scroll', x: (r.ox + 17) * TILE, y: fy });
     } else if (r.type === 'combat') {
       combatRooms.push(r);
-      if (shrines < 3 && combatRooms.length % 2 === 0) {
-        interactables.push({ kind: 'teleporter', x: (r.ox + 4) * TILE, y: fy, label: `Biome Shrine ${shrines}` });
+      enemyRooms.push(r);
+      if (shrines < maxShrines && combatRooms.length % 2 === 1) {
+        interactables.push({ kind: 'teleporter', x: (r.ox + 4) * TILE, y: fy, label: biomeIdx === 0 ? `Highland Shrine ${shrines}` : `Biome Shrine ${shrines}` });
         shrines++;
       }
-    } else if (r.type === 'treasure') {
+    } else if (r.type === 'hallway' || r.type === 'shaft') {
+      enemyRooms.push(r);
+      if (r.type === 'shaft' && shrines < maxShrines) {
+        interactables.push({ kind: 'teleporter', x: (r.ox + 8) * TILE, y: fy, label: `Shaft Shrine ${shrines}` });
+        shrines++;
+      }
+    } else if (r.type === 'treasure' || r.type === 'chest_alcove') {
       interactables.push({ kind: 'chest', x: midX, y: fy, tier: biomeIdx + 2 });
+    } else if (r.type === 'secret_alcove') {
+      interactables.push({ kind: 'secret_chest', x: midX, y: fy, tier: biomeIdx + 3, label: 'Hidden Alcove Stash' });
+      const rtx = getT(r.ox + 8, floorTy - 1) === 0 ? (r.ox + 8) : (r.ox + 15);
+      interactables.push({ kind: 'wall_rune', x: (rtx + 0.5) * TILE, y: fy - 6, reward: 'food', used: false });
     } else if (r.type === 'scroll_shrine') {
       interactables.push({ kind: 'scroll', x: midX, y: fy });
     } else if (r.type === 'cursed') {
       interactables.push({ kind: 'cursed_chest', x: midX, y: fy, tier: biomeIdx + 3 });
     } else if (r.type === 'shop') {
       interactables.push({ kind: 'shop', x: midX, y: fy, tier: biomeIdx + 2 });
-      interactables.push({ kind: 'teleporter', x: (r.ox + 5) * TILE, y: fy, label: 'Apothecary Shrine' });
+      interactables.push({ kind: 'teleporter', x: (r.ox + 6) * TILE, y: fy, label: 'Apothecary Shrine' });
     } else if (r.type === 'exit') {
       interactables.push({ kind: 'biome_exit', x: (r.ox + ROOM_W - 6) * TILE, y: fy });
       interactables.push({ kind: 'teleporter', x: (r.ox + 5) * TILE, y: fy, label: 'Exit Shrine' });
@@ -2367,9 +2508,9 @@ function generateBiome(biomeIdx) {
       }
     }
   }
-  if (combatRooms.length) {
-    const sr = combatRooms[Math.floor(Math.random() * combatRooms.length)];
-    // Place bonus scroll cleanly on solid floor or safe platform inside combat room (never inside walls or spikes)
+  const propRooms = enemyRooms.length ? enemyRooms : combatRooms;
+  if (propRooms.length) {
+    const sr = combatRooms.length ? combatRooms[Math.floor(Math.random() * combatRooms.length)] : propRooms[0];
     let scrollX = (sr.ox + Math.floor(ROOM_W / 2)) * TILE;
     let scrollY = (sr.oy + ROOM_H - 2) * TILE;
     for (let tx = sr.ox + 5; tx <= sr.ox + ROOM_W - 6; tx++) {
@@ -2385,15 +2526,14 @@ function generateBiome(biomeIdx) {
     }
     interactables.push({ kind: 'scroll', x: scrollX, y: scrollY });
 
-    // Spawn 1-2 Dual-Stat Landrace Scrolls alongside regular Power Scrolls
+    // Spawn 2 Dual-Stat Landrace Scrolls
     const dualPairs = [[0, 1], [0, 2], [1, 2]];
-    const dualCount = Math.min(2, combatRooms.length);
+    const dualCount = Math.min(2, propRooms.length);
     for (let di = 0; di < dualCount; di++) {
-      const dr = combatRooms[(di * 2 + 1) % combatRooms.length];
+      const dr = propRooms[(di * 3 + 1) % propRooms.length];
       const pair = dualPairs[Math.floor(Math.random() * dualPairs.length)];
-      let dtx = dr.ox + (di === 0 ? 5 : ROOM_W - 6);
-      // Avoid placing on spikes
-      if (getT(dtx, dr.oy + ROOM_H - 3) === 3) dtx = dr.ox + 4;
+      let dtx = dr.ox + (di === 0 ? 7 : ROOM_W - 8);
+      if (getT(dtx, dr.oy + ROOM_H - 3) === 3 || getT(dtx, dr.oy + ROOM_H - 3) === 1) dtx = dr.ox + Math.floor(ROOM_W / 2);
       interactables.push({
         kind: 'dual_scroll',
         x: (dtx + 0.5) * TILE,
@@ -2403,36 +2543,29 @@ function generateBiome(biomeIdx) {
       });
     }
 
-    // Place 2 destructible glowing Secret Wall Runes snapped FLUSH to a real solid wall or floor tile (never floating!)
+    // Place destructible glowing Secret Wall Runes snapped FLUSH to a real solid wall or floor tile!
     const runeRewards = ['food', 'gold', 'trichome'];
-    for (let ri = 0; ri < 2; ri++) {
-      const rr = combatRooms[(ri + 1) % combatRooms.length] || combatRooms[0];
+    const runeTotal = biomeIdx === 0 ? 4 : 2;
+    for (let ri = 0; ri < runeTotal; ri++) {
+      const rr = propRooms[(ri * 2 + 1) % propRooms.length] || propRooms[0];
       const wallCands = [];
       const floorCands = [];
       for (let ty = rr.oy + 2; ty <= rr.oy + ROOM_H - 3; ty++) {
         for (let tx = rr.ox + 1; tx <= rr.ox + ROOM_W - 2; tx++) {
           if (getT(tx, ty) !== 0) continue;
-          // Reachable height: 1 or 2 tiles above a solid floor or one-way platform, and NOT over spikes
           const below1 = getT(tx, ty + 1);
           const below2 = getT(tx, ty + 2);
           if (below1 === 3 || below2 === 3) continue;
           const reachable = (below1 === 1 || below1 === 2) || (below1 === 0 && (below2 === 1 || below2 === 2));
           if (!reachable) continue;
-
           const leftSolid = getT(tx - 1, ty) === 1;
           const rightSolid = getT(tx + 1, ty) === 1;
           let cand = null;
-          if (leftSolid) {
-            cand = { x: tx * TILE + 5, y: (ty + 0.5) * TILE, isWall: true };
-          } else if (rightSolid) {
-            cand = { x: (tx + 1) * TILE - 5, y: (ty + 0.5) * TILE, isWall: true };
-          } else if (below1 === 1 && tx >= rr.ox + 3 && tx <= rr.ox + ROOM_W - 4) {
-            cand = { x: (tx + 0.5) * TILE, y: (ty + 1) * TILE - 6, isWall: false };
-          }
+          if (leftSolid) cand = { x: tx * TILE + 5, y: (ty + 0.5) * TILE, isWall: true };
+          else if (rightSolid) cand = { x: (tx + 1) * TILE - 5, y: (ty + 0.5) * TILE, isWall: true };
+          else if (below1 === 1 && tx >= rr.ox + 3 && tx <= rr.ox + ROOM_W - 4) cand = { x: (tx + 0.5) * TILE, y: (ty + 1) * TILE - 6, isWall: false };
           if (!cand) continue;
-          // Keep clear of existing interactables
-          const tooClose = interactables.some((it) => Math.hypot(it.x - cand.x, it.y - cand.y) < 34);
-          if (tooClose) continue;
+          if (interactables.some((it) => Math.hypot(it.x - cand.x, it.y - cand.y) < 34)) continue;
           if (cand.isWall) wallCands.push(cand);
           else floorCands.push(cand);
         }
@@ -2451,14 +2584,14 @@ function generateBiome(biomeIdx) {
     }
   }
 
-  // Budget enemy director
+  // Budget enemy director (spread across combat chambers, hallways & vertical shafts!)
   let budget = b.budget, guard = 0;
-  while (budget > 0 && combatRooms.length && guard++ < 75) {
-    const cr = combatRooms[Math.floor(Math.random() * combatRooms.length)];
+  while (budget > 0 && propRooms.length && guard++ < 140) {
+    const cr = propRooms[Math.floor(Math.random() * propRooms.length)];
     const eid = b.enemies[Math.floor(Math.random() * b.enemies.length)];
     const ed = ENEMY_DEFS[eid];
-    if (ed.cost > budget && guard < 55) continue;
-    for (let t = 0; t < 20; t++) {
+    if (ed.cost > budget && guard < 100) continue;
+    for (let t = 0; t < 24; t++) {
       const tx = cr.ox + 3 + Math.floor(Math.random() * (ROOM_W - 6));
       const ty = cr.oy + 3 + Math.floor(Math.random() * (ROOM_H - 5));
       if (getT(tx, ty) !== 0) continue;
@@ -2492,7 +2625,7 @@ function generateBiome(biomeIdx) {
     en.laserT = 0; en.laserWarn = 0; en.laserX = en.x; en.laserY = en.y;
   }
 
-  return { biome: b, isGH: false, explorerRevealed: false, wTiles, hTiles, tiles, rooms, minX, minY, lights, doors, interactables, enemies, playerSpawn, bossSpawn, midBossSpawn };
+  return { biome: b, isGH: false, explorerRevealed: false, mapDirty: true, mapCanvas: null, wTiles, hTiles, tiles, rooms, minX, minY, lights, doors, interactables, enemies, playerSpawn, bossSpawn, midBossSpawn };
 }
 
 function generateGreenhouse(nextIdx) {
@@ -2505,13 +2638,13 @@ function generateGreenhouse(nextIdx) {
   for (let y = 0; y < hTiles; y++) { tiles[y * wTiles] = 1; tiles[y * wTiles + wTiles - 1] = 1; }
   for (let x = 10; x < 38; x++) tiles[7 * wTiles + x] = 2;
   const fy = (hTiles - 2) * TILE;
-  const rooms = new Map([['0,0', { gx: 0, gy: 0, type: 'greenhouse', discovered: true, rect: { x: 0, y: 0, w: wTiles * TILE, h: hTiles * TILE } }]]);
+  const rooms = new Map([['0,0', { gx: 0, gy: 0, ox: 0, oy: 0, rw: wTiles, rh: hTiles, type: 'greenhouse', discovered: true, rect: { x: 0, y: 0, w: wTiles * TILE, h: hTiles * TILE } }]]);
   const b = { id: 'emerald_triangle', name: 'The Global Greenhouse', region: 'Safe Passage (Timer Paused)', subtitle: 'Timed & Streak Vaults · Fountain · Cultivator · Alchemist · Reforger',
     skyTop: '#0d241c', skyBot: '#1f402e', far: '#143024', mid: '#1a3b26', glow: '#73ff9e', spore: 'rgba(166,255,184,0.7)', style: 'greenhouse' };
   const timedSec = TIMED_DOOR_SECONDS[Math.min(prevIdx, TIMED_DOOR_SECONDS.length - 1)];
   const streakReq = KILL_DOOR_TARGETS[Math.min(prevIdx, KILL_DOOR_TARGETS.length - 1)];
   return {
-    biome: b, isGH: true, explorerRevealed: true, wTiles, hTiles, tiles, rooms, minX: 0, minY: 0,
+    biome: b, isGH: true, explorerRevealed: true, mapDirty: true, mapCanvas: null, wTiles, hTiles, tiles, rooms, minX: 0, minY: 0,
     lights: [6, 13, 20, 27, 34, 41].map((tx) => ({ x: (tx + 0.5) * TILE, y: 4.5 * TILE, color: '#73ff9e' })),
     doors: [], enemies: [], bossSpawn: null, midBossSpawn: null, playerSpawn: { x: 3.5 * TILE, y: fy },
     interactables: [
@@ -3778,9 +3911,15 @@ function updatePlayer(dt) {
       if (!r.discovered) {
         r.discovered = true;
         newlyDiscovered = true;
+        level.mapDirty = true;
         if (r.type === 'secret_vault') {
           showToast('SECRET LORE VAULT DISCOVERED!', '#38f2e6');
           SFX.play('scroll');
+        } else if (r.type === 'secret_alcove') {
+          showToast('HIDDEN SECRET ALCOVE DISCOVERED!', '#38f2e6');
+          SFX.play('scroll');
+        } else if (r.type === 'chest_alcove' || r.type === 'treasure') {
+          showToast('TREASURE ALCOVE FOUND!', '#ffd13d');
         }
       }
     }
@@ -3791,6 +3930,7 @@ function updatePlayer(dt) {
     if (disc / level.rooms.size >= 0.80) {
       level.explorerRevealed = true;
       for (const r of level.rooms.values()) r.discovered = true;
+      level.mapDirty = true;
       SFX.play('scroll');
       showBanner("EXPLORER'S INSTINCT!", 'Full Biome Map & Hidden Rooms Revealed!');
     }
@@ -6539,142 +6679,237 @@ function drawHUD() {
     ctx.restore();
   }
 
-  // === TOP-RIGHT MINIMAP (232x138 compact / 468x286 expanded with [M] + icons & legend!) ===
-  const mw = mapExpanded ? 468 : 232, mh = mapExpanded ? 286 : 138;
-  const mx = VIEW_W - mw - 18, my = 18;
-  let maxGx = level.minX, maxGy = level.minY;
-  for (const r of level.rooms.values()) {
-    if (r.gx > maxGx) maxGx = r.gx;
-    if (r.gy > maxGy) maxGy = r.gy;
-  }
-  const cols = Math.max(1, maxGx - level.minX + 1);
-  const rows = Math.max(1, maxGy - level.minY + 1);
-  const gap = mapExpanded ? 7 : 5;
-  const footSpace = mapExpanded ? 54 : 26;
-  const availW = mw - 32, availH = mh - 28 - footSpace;
-  const cw = Math.min(mapExpanded ? 52 : 26, Math.max(16, Math.floor((availW - (cols - 1) * gap) / cols)));
-  const ch = Math.min(mapExpanded ? 34 : 16, Math.max(12, Math.floor((availH - (rows - 1) * gap) / rows)));
-  const totalMapW = cols * cw + (cols - 1) * gap;
-  const totalMapH = rows * ch + (rows - 1) * gap;
-  const offX = mx + Math.round((mw - totalMapW) / 2);
-  const offY = my + 16 + Math.round((availH - totalMapH) / 2);
+  // === TOP-RIGHT / CENTERED EXPANDED DEAD CELLS TILE-SILHOUETTE MINIMAP ===
+  const mw = mapExpanded ? 740 : 264, mh = mapExpanded ? 390 : 150;
+  const mx = mapExpanded ? Math.round((VIEW_W - mw) / 2) : (VIEW_W - mw - 18);
+  const my = mapExpanded ? 136 : 18;
+  const footSpace = mapExpanded ? 56 : 24;
+  const padX = mapExpanded ? 24 : 12, padTop = mapExpanded ? 28 : 10;
+  const availW = mw - padX * 2, availH = mh - padTop - footSpace;
 
-  drawRoundedRect(ctx, mx, my, mw, mh, 9);
-  ctx.fillStyle = 'rgba(7, 11, 14, 0.90)';
+  // Rebuild cached 1-pixel-per-tile Dead Cells silhouette canvas only when discovery changes!
+  if (!level.mapCanvas || level.mapDirty) {
+    const mc = level.mapCanvas || document.createElement('canvas');
+    mc.width = level.wTiles;
+    mc.height = level.hTiles;
+    const mctx = mc.getContext('2d');
+    const imgData = mctx.createImageData(level.wTiles, level.hTiles);
+    const d = imgData.data;
+    const wt = level.wTiles, ht = level.hTiles, tArr = level.tiles;
+
+    // Build fast per-tile room lookup (roomIdx + 1; 0 = none)
+    const roomList = Array.from(level.rooms.values());
+    const roomGrid = new Uint8Array(wt * ht);
+    for (let ri = 0; ri < roomList.length; ri++) {
+      const r = roomList[ri];
+      const rW = r.rw || ROOM_W, rH = r.rh || ROOM_H;
+      const rOx = r.ox || 0, rOy = r.oy || 0;
+      for (let ty = 0; ty < rH; ty++) {
+        const rowOff = (rOy + ty) * wt + rOx;
+        for (let tx = 0; tx < rW; tx++) roomGrid[rowOff + tx] = ri + 1;
+      }
+    }
+
+    const roomColor = (r, isPlat) => {
+      if (!r.discovered) {
+        if ((r.type === 'secret_vault' || r.type === 'secret_alcove') && Run.assist && Run.assist.revealSecrets) {
+          return isPlat ? [95, 195, 200, 140] : [42, 138, 148, 115];
+        }
+        return isPlat ? [72, 98, 145, 92] : [42, 62, 102, 86];
+      }
+      if (isPlat) return [150, 170, 248, 248];
+      if (r.type === 'start') return [52, 172, 118, 245];
+      if (r.type === 'treasure' || r.type === 'chest_alcove' || r.type === 'scroll_shrine') return [208, 156, 38, 245];
+      if (r.type === 'secret_vault' || r.type === 'secret_alcove') return [34, 176, 182, 245];
+      if (r.type === 'cursed') return [166, 56, 198, 245];
+      if (r.type === 'shop') return [44, 152, 198, 245];
+      if (r.type === 'midboss') return [196, 58, 134, 245];
+      if (r.type === 'exit' || r.type === 'boss') return [202, 56, 72, 245];
+      return [48, 86, 182, 245];
+    };
+
+    const openDisc = new Uint8Array(wt * ht);
+    const openUndisc = new Uint8Array(wt * ht);
+    for (let gy = 0; gy < ht; gy++) {
+      for (let gx = 0; gx < wt; gx++) {
+        const idx = gy * wt + gx;
+        const tv = tArr[idx];
+        const rIdx = roomGrid[idx];
+        if (!rIdx || tv === 1) continue;
+        const r = roomList[rIdx - 1];
+        if (r.discovered) openDisc[idx] = 1;
+        else openUndisc[idx] = 1;
+        const c = roomColor(r, tv === 2);
+        const p4 = idx * 4;
+        d[p4] = c[0]; d[p4 + 1] = c[1]; d[p4 + 2] = c[2]; d[p4 + 3] = c[3];
+      }
+    }
+
+    // Crisp 1-tile Dead Cells white border on solid masonry adjacent to discovered open space!
+    for (let gy = 0; gy < ht; gy++) {
+      for (let gx = 0; gx < wt; gx++) {
+        const idx = gy * wt + gx;
+        if (tArr[idx] !== 1) continue;
+        const adjD = (gx > 0 && openDisc[idx - 1]) || (gx + 1 < wt && openDisc[idx + 1])
+          || (gy > 0 && openDisc[idx - wt]) || (gy + 1 < ht && openDisc[idx + wt]);
+        if (adjD) {
+          const p4 = idx * 4;
+          d[p4] = 238; d[p4 + 1] = 246; d[p4 + 2] = 255; d[p4 + 3] = 250;
+          continue;
+        }
+        const adjU = (gx > 0 && openUndisc[idx - 1]) || (gx + 1 < wt && openUndisc[idx + 1])
+          || (gy > 0 && openUndisc[idx - wt]) || (gy + 1 < ht && openUndisc[idx + wt]);
+        if (adjU) {
+          const p4 = idx * 4;
+          d[p4] = 118; d[p4 + 1] = 144; d[p4 + 2] = 186; d[p4 + 3] = 74;
+        }
+      }
+    }
+
+    mctx.putImageData(imgData, 0, 0);
+    level.mapCanvas = mc;
+    level.mapDirty = false;
+  }
+
+  drawRoundedRect(ctx, mx, my, mw, mh, 10);
+  ctx.fillStyle = mapExpanded ? 'rgba(20, 29, 44, 0.96)' : 'rgba(18, 26, 40, 0.92)';
   ctx.fill();
-  ctx.strokeStyle = level.explorerRevealed ? '#ffd13d' : 'rgba(97, 219, 138, 0.78)';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = level.explorerRevealed ? '#ffd13d' : 'rgba(120, 214, 175, 0.78)';
+  ctx.lineWidth = mapExpanded ? 2.0 : 1.5;
   ctx.stroke();
 
-  for (const r of level.rooms.values()) {
-    const rx = offX + (r.gx - level.minX) * (cw + gap);
-    const ry = offY + (r.gy - level.minY) * (ch + gap);
-    let col = r.discovered ? 'rgba(62, 112, 87, 0.88)' : 'rgba(36, 46, 46, 0.45)';
-    if (r.type === 'secret_vault') {
-      col = r.discovered ? '#26b8b0' : 'rgba(56, 242, 230, 0.36)';
-    } else if (r.discovered) {
-      if (r.type === 'start') col = '#44bd72';
-      else if (r.type === 'treasure' || r.type === 'scroll_shrine') col = '#d9a826';
-      else if (r.type === 'cursed') col = '#a938c7';
-      else if (r.type === 'shop') col = '#32a8cf';
-      else if (r.type === 'exit' || r.type === 'boss' || r.type === 'midboss') col = '#cf3c48';
-    }
-    drawRoundedRect(ctx, rx, ry, cw, ch, 4);
-    ctx.fillStyle = col;
-    ctx.fill();
-    if (r.type === 'secret_vault') {
-      ctx.strokeStyle = '#ffd13d';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
+  if (mapExpanded) {
+    let discCount = 0;
+    for (const r of level.rooms.values()) if (r.discovered) discCount++;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 13px ${UI_FONT}`;
+    ctx.fillStyle = '#e8f5ff';
+    ctx.fillText(`${level.biome.name.toUpperCase()} — BIOME MAP`, mx + 16, my + 16);
+    ctx.textAlign = 'right';
+    ctx.font = `700 12px ${UI_FONT}`;
+    ctx.fillStyle = level.explorerRevealed ? '#ffd13d' : '#94d9ff';
+    ctx.fillText(`Explored: ${discCount} / ${level.rooms.size} Rooms`, mx + mw - 16, my + 16);
+  }
 
-    const inRoom = player.x >= r.rect.x && player.x <= r.rect.x + r.rect.w && player.y >= r.rect.y && player.y <= r.rect.y + r.rect.h;
+  const tPx = Math.min(availW / level.wTiles, availH / level.hTiles, mapExpanded ? 4.4 : 2.1);
+  const drawW = Math.round(level.wTiles * tPx);
+  const drawH = Math.round(level.hTiles * tPx);
+  const offX = mx + Math.round((mw - drawW) / 2);
+  const offY = my + padTop + Math.round((availH - drawH) / 2);
 
-    // Room-type badges/icons inside discovered rooms on Expanded [M] Minimap
-    if (mapExpanded && (r.discovered || r.type === 'secret_vault')) {
-      let hasWarp = false, hasUnusedScroll = false;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(level.mapCanvas, offX, offY, drawW, drawH);
+  ctx.restore();
+
+  // Room-type badges inside discovered rooms on Expanded [M] Map
+  if (mapExpanded) {
+    for (const r of level.rooms.values()) {
+      const showSecret = (r.type === 'secret_vault' || r.type === 'secret_alcove') && (r.discovered || (Run.assist && Run.assist.revealSecrets));
+      if (!r.discovered && !showSecret) continue;
+      let hasWarp = false, hasUnusedScroll = false, hasUnusedChest = false;
       for (const it of level.interactables) {
         if (it.x >= r.rect.x && it.x <= r.rect.x + r.rect.w && it.y >= r.rect.y && it.y <= r.rect.y + r.rect.h) {
           if (it.kind === 'teleporter') hasWarp = true;
           if (!it.used && (it.kind === 'scroll' || it.kind === 'dual_scroll')) hasUnusedScroll = true;
+          if (!it.used && (it.kind === 'chest' || it.kind === 'secret_chest')) hasUnusedChest = true;
         }
       }
       let badge = '';
-      if (r.type === 'treasure' || r.type === 'scroll_shrine') badge = '★';
+      if (r.type === 'treasure' || r.type === 'chest_alcove' || r.type === 'scroll_shrine') badge = '★';
       else if (r.type === 'shop') badge = '$';
       else if (r.type === 'cursed') badge = '☠';
-      else if (r.type === 'secret_vault') badge = '❖';
+      else if (r.type === 'secret_vault' || r.type === 'secret_alcove') badge = '❖';
       else if (r.type === 'midboss') badge = '⚔';
       else if (r.type === 'exit' || r.type === 'boss') badge = '♛';
-      else if (hasUnusedScroll) badge = '★';
+      else if (hasUnusedScroll || hasUnusedChest) badge = '★';
       else if (hasWarp && r.type !== 'start') badge = '⚡';
 
+      const cx = offX + (r.ox + ROOM_W * 0.5) * tPx;
+      const cy = offY + (r.oy + ROOM_H * 0.60) * tPx;
       if (badge) {
+        ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `800 ${Math.min(15, ch - 8)}px ${UI_FONT}`;
+        ctx.font = `900 ${Math.max(11, Math.min(16, Math.round(ROOM_H * tPx * 0.44)))}px ${UI_FONT}`;
+        ctx.strokeStyle = 'rgba(8, 12, 20, 0.94)';
+        ctx.lineWidth = 3.5;
+        ctx.strokeText(badge, cx, cy);
         ctx.fillStyle = '#ffffff';
-        ctx.fillText(badge, rx + (inRoom ? cw * 0.34 : cw * 0.5), ry + ch * 0.52);
+        ctx.fillText(badge, cx, cy);
+        ctx.restore();
       }
-      // Show subtle warp lightning corner icon when a special room ALSO contains a Warp Shrine
       if (hasWarp && badge !== '⚡') {
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'top';
-        ctx.font = `700 10px ${UI_FONT}`;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 10px ${UI_FONT}`;
+        ctx.strokeStyle = 'rgba(8, 12, 20, 0.92)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeText('⚡', offX + (r.ox + ROOM_W * 0.28) * tPx, cy);
         ctx.fillStyle = '#99f6ff';
-        ctx.fillText('⚡', rx + cw - 2, ry + 2);
+        ctx.fillText('⚡', offX + (r.ox + ROOM_W * 0.28) * tPx, cy);
+        ctx.restore();
       }
-    }
-
-    if (inRoom) {
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#07120e';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      const dotX = mapExpanded ? rx + cw * 0.72 : rx + cw / 2;
-      ctx.arc(dotX, ry + ch / 2, mapExpanded ? 4.8 : 3.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
     }
   }
+
+  // Exact live tile-accurate Player Dot (glowing emerald-white beacon!)
+  const pDotX = offX + (player.x / TILE) * tPx;
+  const pDotY = offY + ((player.y - 10) / TILE) * tPx;
+  ctx.save();
+  ctx.fillStyle = 'rgba(102, 255, 168, 0.35)';
+  ctx.beginPath();
+  ctx.arc(pDotX, pDotY, mapExpanded ? 7.5 : 5.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#07121c';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(pDotX, pDotY, mapExpanded ? 4.4 : 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 
   // Expanded Minimap Compact Legend Row
   if (mapExpanded) {
     const legY = my + mh - 36;
-    ctx.strokeStyle = 'rgba(130, 210, 170, 0.25)';
+    ctx.strokeStyle = 'rgba(150, 195, 240, 0.25)';
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(mx + 12, legY - 11); ctx.lineTo(mx + mw - 12, legY - 11); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx + 14, legY - 12); ctx.lineTo(mx + mw - 14, legY - 12); ctx.stroke();
 
     const legendItems = [
-      { col: '#44bd72', lbl: 'Start' },
-      { col: '#d9a826', lbl: '★ Scroll' },
-      { col: '#32a8cf', lbl: '$ Shop' },
-      { col: '#26b8b0', lbl: '❖ Secret' },
-      { col: '#a938c7', lbl: '☠ Cursed' },
-      { col: '#cf3c48', lbl: '♛ Boss/Exit' },
+      { col: '#34ac76', lbl: 'Start' },
+      { col: '#3056b6', lbl: 'Hall / Shaft' },
+      { col: '#d09c26', lbl: '★ Chest / Scroll' },
+      { col: '#2cb0b6', lbl: '❖ Secret Vault' },
+      { col: '#2c98c6', lbl: '$ Shop' },
+      { col: '#a638c6', lbl: '☠ Cursed' },
+      { col: '#ca3848', lbl: '♛ Exit / Boss' },
     ];
-    let lx = mx + 12;
-    ctx.font = `600 11px ${UI_FONT}`;
+    let lx = mx + 16;
+    ctx.font = `600 11.5px ${UI_FONT}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     for (const item of legendItems) {
       drawRoundedRect(ctx, lx, legY - 4.5, 9, 9, 2);
       ctx.fillStyle = item.col;
       ctx.fill();
-      lx += 12;
-      ctx.fillStyle = '#d4f2e2';
+      lx += 13;
+      ctx.fillStyle = '#dbeeff';
       ctx.fillText(item.lbl, lx, legY);
-      lx += Math.ceil(ctx.measureText(item.lbl).width) + 10;
+      lx += Math.ceil(ctx.measureText(item.lbl).width) + 14;
     }
   }
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = `600 12.5px ${UI_FONT}`;
-  ctx.fillStyle = level.explorerRevealed ? '#ffe57f' : '#c8f5d6';
+  ctx.fillStyle = level.explorerRevealed ? '#ffe57f' : '#c8e8ff';
   ctx.fillText(
     mapExpanded ? '[M] Close Map   ·   ⚡ Warp Shrine   ·   ⚔ Mid-Boss' : (level.explorerRevealed ? '[M] Map (Full!)' : '[M] Biome Map'),
-    mx + 12,
+    mx + 14,
     my + mh - 14
   );
 

@@ -792,62 +792,125 @@ func _draw_minimap(c: Control, font: Font) -> void:
 	if not world_ref or world_ref.level_data.is_empty():
 		return
 	var rooms: Dictionary = world_ref.level_data["rooms"]
-	var min_r: Vector2i = world_ref.level_data["min_room"]
-	var cell_w: float = 44.0 if _map_expanded else 26.0
-	var cell_h: float = 28.0 if _map_expanded else 16.0
-	var map_w: float = 440.0 if _map_expanded else 224.0
-	var map_h: float = 276.0 if _map_expanded else 136.0
-	var ox: float = 1280.0 - map_w - 18.0
-	var oy: float = 18.0
+	var tiles: PackedInt32Array = world_ref.level_data.get("tiles", PackedInt32Array())
+	var w_tiles: int = int(world_ref.level_data.get("width_tiles", 0))
+	var h_tiles: int = int(world_ref.level_data.get("height_tiles", 0))
+	if w_tiles <= 0 or h_tiles <= 0 or tiles.is_empty():
+		return
 
-	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.04, 0.06, 0.06, 0.90))
-	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.38, 0.86, 0.54, 0.88), false, 2.0)
+	var map_w: float = 640.0 if _map_expanded else 248.0
+	var map_h: float = 360.0 if _map_expanded else 148.0
+	var ox: float = (1280.0 - map_w) * 0.5 if _map_expanded else (1280.0 - map_w - 18.0)
+	var oy: float = 132.0 if _map_expanded else 18.0
 
+	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.08, 0.11, 0.17, 0.94))
+	c.draw_rect(Rect2(ox, oy, map_w, map_h), Color(0.42, 0.86, 0.62, 0.88), false, 2.0)
+
+	var foot_h: float = 46.0 if _map_expanded else 24.0
+	var pad: float = 18.0 if _map_expanded else 10.0
+	var avail_w: float = map_w - pad * 2.0
+	var avail_h: float = map_h - pad - foot_h
+	var t_px: float = minf(avail_w / float(w_tiles), avail_h / float(h_tiles))
+	t_px = maxf(1.2, minf(t_px, 4.2 if _map_expanded else 2.2))
+	var draw_w: float = float(w_tiles) * t_px
+	var draw_h: float = float(h_tiles) * t_px
+	var base_x: float = ox + (map_w - draw_w) * 0.5
+	var base_y: float = oy + pad * 0.6 + (avail_h - draw_h) * 0.5
+
+	# Pass 1: Draw carved tile silhouettes per room (Dead Cells crisp blue/themed halls + white wall borders!)
+	var step_t: int = 1 if _map_expanded or w_tiles <= 140 else 2
 	for pos in rooms.keys():
 		var rnode: Dictionary = rooms[pos]
 		var discovered: bool = bool(rnode.get("discovered", false))
 		var rtype: String = str(rnode["type"])
-		var rx: float = ox + 20.0 + float(pos.x - min_r.x) * (cell_w + 5.0)
-		var ry: float = oy + 20.0 + float(pos.y - min_r.y) * (cell_h + 5.0)
-		if rx + cell_w > ox + map_w - 8.0 or ry + cell_h > oy + map_h - (44.0 if _map_expanded else 24.0):
-			continue
-
-		var col: Color = Color(0.24, 0.44, 0.34, 0.88) if discovered else Color(0.14, 0.18, 0.18, 0.48)
-		var tag: String = ""
+		var o_tile: Vector2i = rnode["tile_origin"]
+		var fill_col: Color = Color(0.20, 0.34, 0.68, 0.95) if discovered else Color(0.14, 0.20, 0.32, 0.34)
+		var plat_col: Color = Color(0.56, 0.64, 0.94, 0.92) if discovered else Color(0.26, 0.34, 0.48, 0.32)
 		if discovered:
 			match rtype:
 				"start":
-					col = Color(0.36, 0.86, 0.54)
+					fill_col = Color(0.24, 0.66, 0.48, 0.96)
+				"treasure", "chest_alcove", "scroll_shrine":
+					fill_col = Color(0.76, 0.58, 0.16, 0.96)
+				"ldtk_secret", "secret_alcove":
+					fill_col = Color(0.16, 0.66, 0.68, 0.96)
+				"cursed":
+					fill_col = Color(0.62, 0.24, 0.78, 0.96)
+				"shop":
+					fill_col = Color(0.20, 0.58, 0.78, 0.96)
+				"midboss":
+					fill_col = Color(0.74, 0.24, 0.52, 0.96)
+				"exit", "boss":
+					fill_col = Color(0.76, 0.22, 0.28, 0.96)
+		elif rtype == "ldtk_secret" or rtype == "secret_alcove":
+			fill_col = Color(0.16, 0.56, 0.58, 0.32)
+
+		var rw_t: int = w_tiles if rtype == "greenhouse" else BiomeGenerator.ROOM_W
+		var rh_t: int = h_tiles if rtype == "greenhouse" else BiomeGenerator.ROOM_H
+		for ty in range(0, rh_t, step_t):
+			for tx in range(0, rw_t, step_t):
+				var gx: int = o_tile.x + tx
+				var gy: int = o_tile.y + ty
+				var tv: int = tiles[gy * w_tiles + gx]
+				var px: float = base_x + float(gx) * t_px
+				var py: float = base_y + float(gy) * t_px
+				var sz: float = t_px * float(step_t) + 0.4
+				if tv == BiomeGenerator.Tile.SOLID:
+					if not discovered:
+						continue
+					# Crisp white architectural border if adjacent to open air!
+					var adj_open: bool = false
+					if gx > 0 and tiles[gy * w_tiles + (gx - 1)] != BiomeGenerator.Tile.SOLID:
+						adj_open = true
+					elif gx + 1 < w_tiles and tiles[gy * w_tiles + (gx + 1)] != BiomeGenerator.Tile.SOLID:
+						adj_open = true
+					elif gy > 0 and tiles[(gy - 1) * w_tiles + gx] != BiomeGenerator.Tile.SOLID:
+						adj_open = true
+					elif gy + 1 < h_tiles and tiles[(gy + 1) * w_tiles + gx] != BiomeGenerator.Tile.SOLID:
+						adj_open = true
+					if adj_open:
+						c.draw_rect(Rect2(px, py, sz, sz), Color(0.92, 0.96, 1.0, 0.95))
+				elif tv == BiomeGenerator.Tile.PLATFORM:
+					c.draw_rect(Rect2(px, py, sz, sz), plat_col)
+				else:
+					c.draw_rect(Rect2(px, py, sz, sz), fill_col)
+
+		# Expanded [M] room-type badge centered in discovered special rooms
+		if _map_expanded and (discovered or rtype == "ldtk_secret" or rtype == "secret_alcove"):
+			var tag: String = ""
+			match rtype:
+				"start":
 					tag = "S"
-				"treasure", "scroll_shrine":
-					col = Color(0.98, 0.82, 0.24)
+				"treasure", "chest_alcove", "scroll_shrine":
 					tag = "*"
-				"ldtk_secret":
-					col = Color(0.24, 0.96, 0.88)
+				"ldtk_secret", "secret_alcove":
 					tag = "+"
 				"cursed":
-					col = Color(0.84, 0.30, 0.94)
 					tag = "!"
 				"shop":
-					col = Color(0.32, 0.82, 0.96)
 					tag = "$"
 				"midboss":
-					col = Color(0.96, 0.38, 0.72)
 					tag = "M"
-				"exit", "boss":
-					col = Color(0.96, 0.32, 0.36)
-					tag = "B" if rtype == "boss" else "E"
-		c.draw_rect(Rect2(rx, ry, cell_w, cell_h), col)
+				"exit":
+					tag = "E"
+				"boss":
+					tag = "B"
+			if tag != "":
+				var bpos: Vector2 = Vector2(
+					base_x + (float(o_tile.x) + float(BiomeGenerator.ROOM_W) * 0.5) * t_px - 4.0,
+					base_y + (float(o_tile.y) + float(BiomeGenerator.ROOM_H) * 0.62) * t_px
+				)
+				c.draw_string_outline(font, bpos, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.04, 0.06, 0.10, 0.95))
+				c.draw_string(font, bpos, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 
-		if _map_expanded and tag != "":
-			c.draw_string(font, Vector2(rx + 6, ry + 19), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.04, 0.06, 0.08))
-
-		# Player indicator dot
-		if world_ref.player and is_instance_valid(world_ref.player):
-			var wr: Rect2 = rnode["world_rect"]
-			if wr.has_point(world_ref.player.global_position):
-				c.draw_circle(Vector2(rx + cell_w * 0.5, ry + cell_h * 0.5), 4.5, Color.WHITE)
+	# Exact tile-accurate live player dot
+	if world_ref.player and is_instance_valid(world_ref.player):
+		var p_tx: float = world_ref.player.global_position.x / float(GameData.TILE_SIZE)
+		var p_ty: float = (world_ref.player.global_position.y - 12.0) / float(GameData.TILE_SIZE)
+		var pdot: Vector2 = Vector2(base_x + p_tx * t_px, base_y + p_ty * t_px)
+		c.draw_circle(pdot, 5.2 if _map_expanded else 3.8, Color(0.05, 0.09, 0.14))
+		c.draw_circle(pdot, 3.8 if _map_expanded else 2.6, Color(0.42, 1.0, 0.68))
 
 	if _map_expanded:
-		c.draw_string(font, Vector2(ox + 12, oy + map_h - 26), "S:Start  *:Loot  $:Shop  +:Secret  !:Curse  E/B:Exit/Boss", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.84, 0.94, 0.88))
-	c.draw_string(font, Vector2(ox + 10, oy + map_h - 8), "[M] Close Map" if _map_expanded else "[M] Biome Map", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.80, 0.96, 0.86))
+		c.draw_string(font, Vector2(ox + 14, oy + map_h - 26), "S:Start  *:Chest/Scroll  $:Shop  +:Secret  !:Curse  E/B:Exit/Boss", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.84, 0.94, 0.98))
+	c.draw_string(font, Vector2(ox + 12, oy + map_h - 8), "[M] Close Map" if _map_expanded else "[M] Biome Map", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.80, 0.96, 0.92))

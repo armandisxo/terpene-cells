@@ -34,7 +34,7 @@ const STAT_META: Dictionary = {
 	},
 }
 
-const TIMED_DOOR_SECONDS: Array = [120.0, 330.0, 540.0, 900.0]
+const TIMED_DOOR_SECONDS: Array = [150.0, 360.0, 570.0, 900.0]
 const KILL_DOOR_TARGETS: Array = [15, 22, 30, 30]
 
 const BOSS_CELL_CONFIG: Array = [
@@ -89,10 +89,10 @@ const BIOMES: Array = [
 		"id": "hindu_kush",
 		"name": "Hindu Kush Highlands",
 		"region": "Afghanistan & Pakistan",
-		"subtitle": "Ancient Landrace Mountain Shrines",
+		"subtitle": "Ancient Landrace Mountain Shrines & Catacomb Halls",
 		"difficulty": 1.0,
-		"room_count": 7,
-		"enemy_budget": 16,
+		"room_count": 21,
+		"enemy_budget": 52,
 		"has_boss": false,
 		"sky_top": Color(0.08, 0.09, 0.16),
 		"sky_bottom": Color(0.22, 0.16, 0.20),
