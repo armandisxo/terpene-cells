@@ -10,6 +10,8 @@ var _time: float = 0.0
 var _on_floor: bool = false
 var _player_near: bool = false
 var _gear_sprite: Sprite2D = null
+var _fx_particles: Array[Dictionary] = []
+var _fx_timer: float = 0.0
 
 
 func setup(cfg: Dictionary) -> void:
@@ -105,6 +107,20 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	elif kind == "gear":
+		_fx_timer -= delta
+		if _fx_timer <= 0.0:
+			_fx_timer = 0.14
+			_emit_gear_ambient_particle()
+		var kept_fx: Array[Dictionary] = []
+		for fp in _fx_particles:
+			fp["life"] = float(fp["life"]) - delta
+			if float(fp["life"]) > 0.0:
+				var fv: Vector2 = fp["vel"]
+				fv.y += float(fp.get("grav", 0.0)) * delta
+				fp["vel"] = fv
+				fp["pos"] = fp["pos"] + fv * delta
+				kept_fx.append(fp)
+		_fx_particles = kept_fx
 		_player_near = dist < 34.0
 		if _player_near and Input.is_action_just_pressed("interact"):
 			var is_skill: bool = not gear_data.has("slot")
@@ -123,6 +139,80 @@ func _physics_process(delta: float) -> void:
 			return
 
 	queue_redraw()
+
+
+func _emit_gear_ambient_particle() -> void:
+	var gid: String = str(gear_data.get("id", ""))
+	var base_p: Vector2 = Vector2(randf_range(-8.0, 8.0), randf_range(-17.0, -6.0))
+	var col: Color = gear_data.get("color", Color(0.95, 0.85, 0.35))
+	var vel: Vector2 = Vector2(randf_range(-10.0, 10.0), randf_range(-24.0, -10.0))
+	var grav: float = -12.0
+	var shape: String = "dot"
+	match gid:
+		"dab_scythe":
+			col = Color(1.0, 0.64, 0.14) if randf() < 0.75 else Color(1.0, 0.88, 0.34)
+			vel = Vector2(randf_range(-5.0, 5.0), randf_range(4.0, 16.0))
+			grav = 105.0
+			shape = "drop"
+		"hash_hammer":
+			col = Color(0.78, 0.38, 1.0) if randf() < 0.7 else Color(0.94, 0.76, 1.0)
+			vel = Vector2(randf_range(-14.0, 14.0), randf_range(-22.0, -6.0))
+			grav = 32.0
+			shape = "shard"
+		"ganja_glaive":
+			col = Color(0.28, 0.98, 0.68) if randf() < 0.7 else Color(0.78, 1.0, 0.92)
+			vel = Vector2(randf_range(-22.0, 22.0), randf_range(-18.0, -6.0))
+			grav = -14.0
+			shape = "leaf"
+		"kush_cleaver":
+			col = Color(1.0, 0.88, 0.28) if randf() < 0.6 else Color(0.45, 0.98, 0.56)
+			vel = Vector2(randf_range(-10.0, 10.0), randf_range(-28.0, -14.0))
+			grav = -20.0
+			shape = "spark"
+		"haze_repeater":
+			col = Color(0.92, 0.38, 1.0) if randf() < 0.5 else Color(0.32, 0.94, 1.0)
+			vel = Vector2(randf_range(-26.0, 26.0), randf_range(-22.0, 10.0))
+			grav = 0.0
+			shape = "spark"
+		"terpene_bow":
+			col = Color(0.34, 0.98, 0.82)
+			vel = Vector2(randf_range(-10.0, 10.0), randf_range(-14.0, 10.0))
+			grav = 48.0
+			shape = "drop"
+		"hemp_buckler":
+			col = Color(0.42, 0.96, 0.58) if randf() < 0.5 else Color(0.76, 0.50, 1.0)
+			shape = "spark"
+		"kief_grenade":
+			col = Color(1.0, 0.78, 0.22)
+			vel = Vector2(randf_range(-16.0, 16.0), randf_range(-30.0, -14.0))
+			grav = -24.0
+			shape = "spark"
+		"mist_turret":
+			col = Color(0.35, 0.96, 0.68)
+			vel = Vector2(randf_range(-12.0, 12.0), randf_range(-24.0, -10.0))
+			grav = -16.0
+			shape = "leaf"
+		"resin_trap":
+			col = Color(0.84, 0.48, 1.0)
+			vel = Vector2(randf_range(-8.0, 8.0), randf_range(4.0, 14.0))
+			grav = 75.0
+			shape = "drop"
+		"haze_nova":
+			col = Color(0.42, 0.98, 0.94)
+			vel = Vector2(randf_range(-20.0, 20.0), randf_range(-20.0, 20.0))
+			grav = 0.0
+			shape = "spark"
+	_fx_particles.append({
+		"pos": base_p,
+		"vel": vel,
+		"grav": grav,
+		"life": randf_range(0.32, 0.62),
+		"max_life": 0.62,
+		"color": col,
+		"size": randf_range(1.5, 2.6),
+		"shape": shape,
+		"rot": randf_range(0.0, TAU),
+	})
 
 
 func _get_player() -> Node2D:
@@ -156,6 +246,31 @@ func _draw() -> void:
 			_gear_sprite.position = Vector2(0.0, bob - 11.0)
 		else:
 			draw_rect(Rect2(-6, bob - 14, 12, 12), c)
+		for fp in _fx_particles:
+			var fc: Color = fp["color"]
+			var fr: float = clampf(float(fp["life"]) / float(fp["max_life"]), 0.0, 1.0)
+			var fpos: Vector2 = fp["pos"]
+			var fsz: float = float(fp["size"]) * (0.45 + fr * 0.55)
+			var fcol: Color = Color(fc.r, fc.g, fc.b, fr)
+			var sh: String = str(fp.get("shape", "dot"))
+			if sh == "drop":
+				draw_circle(fpos, fsz, fcol)
+				draw_line(fpos, fpos + Vector2(0.0, -fsz * 1.9), fcol, 1.2)
+			elif sh == "spark":
+				draw_line(fpos - Vector2(fsz * 1.5, 0), fpos + Vector2(fsz * 1.5, 0), fcol, 1.1)
+				draw_line(fpos - Vector2(0, fsz * 1.5), fpos + Vector2(0, fsz * 1.5), fcol, 1.1)
+			elif sh == "shard":
+				var r1: float = float(fp.get("rot", 0.0)) + _time * 4.0
+				var v1: Vector2 = Vector2(cos(r1), sin(r1)) * (fsz * 1.5)
+				var v2: Vector2 = Vector2(-sin(r1), cos(r1)) * (fsz * 0.8)
+				draw_colored_polygon(PackedVector2Array([fpos + v1, fpos + v2, fpos - v1, fpos - v2]), fcol)
+			elif sh == "leaf":
+				var r2: float = float(fp.get("rot", 0.0)) + _time * 3.0
+				var d1: Vector2 = Vector2(cos(r2), sin(r2)) * (fsz * 1.7)
+				var d2: Vector2 = Vector2(-sin(r2), cos(r2)) * (fsz * 0.65)
+				draw_colored_polygon(PackedVector2Array([fpos + d1, fpos + d2, fpos - d1 * 0.9, fpos - d2]), fcol)
+			else:
+				draw_circle(fpos, fsz, fcol)
 		if _player_near:
 			var font: Font = ThemeDB.fallback_font
 			var rtag: String = str(gear_data.get("rarity", "Common"))

@@ -640,6 +640,15 @@ static func _set_tile(tiles: PackedInt32Array, width_tiles: int, x: int, y: int,
 		tiles[idx] = val
 
 
+static func _get_tile(tiles: PackedInt32Array, width_tiles: int, height_tiles: int, x: int, y: int) -> int:
+	if x < 0 or y < 0 or x >= width_tiles or y >= height_tiles:
+		return Tile.SOLID
+	var idx: int = y * width_tiles + x
+	if idx >= 0 and idx < tiles.size():
+		return tiles[idx]
+	return Tile.EMPTY
+
+
 static func _tile_center(gx: int, gy: int) -> Vector2:
 	return Vector2((float(gx) + 0.5) * float(GameData.TILE_SIZE), (float(gy) + 0.5) * float(GameData.TILE_SIZE))
 
